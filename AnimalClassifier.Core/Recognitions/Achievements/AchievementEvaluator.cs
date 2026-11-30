@@ -15,7 +15,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             ArgumentNullException.ThrowIfNull(facts);
 
             var firstFinds = FirstFinds(facts);
-            var levels = MeasureLevels(facts, firstFinds);
+            var levels = MeasureLevels(facts.KnownCount, firstFinds.Count);
 
             return new AchievementProgress
             {
@@ -42,7 +42,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             return new RecognitionAchievements
             {
                 // The first level needs no animal, so no recognition reached it.
-                NewLevel = MeasureLevels(facts, firstFinds)
+                NewLevel = MeasureLevels(facts.KnownCount, firstFinds.Count)
                     .Skip(1)
                     .FirstOrDefault(level => level.IsReached && firstFinds[level.AnimalsNeeded - 1].Id == recognitionId),
                 NewBadges = Badges.All
@@ -58,17 +58,14 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         private static List<RecognitionFacts> FirstFinds(AchievementFacts facts) =>
             facts.Finds.DistinctBy(r => facts.KnownAnimal(r.FoundAnimal)).ToList();
 
-        private static List<AchievementLevel> MeasureLevels(AchievementFacts facts, List<RecognitionFacts> firstFinds) =>
-            Levels.For(facts.KnownCount)
+        private static List<AchievementLevel> MeasureLevels(int knownCount, int foundCount) =>
+            Levels.For(knownCount)
                 .Select((level, index) => new AchievementLevel
                 {
                     Number = index + 1,
                     Name = level.Name,
                     AnimalsNeeded = level.AnimalsNeeded,
-                    IsReached = firstFinds.Count >= level.AnimalsNeeded,
-                    DateReached = level.AnimalsNeeded > 0 && firstFinds.Count >= level.AnimalsNeeded
-                        ? firstFinds[level.AnimalsNeeded - 1].DateRecognized
-                        : null
+                    IsReached = foundCount >= level.AnimalsNeeded
                 })
                 .ToList();
 

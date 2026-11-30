@@ -52,7 +52,6 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(KnownAnimals.Count, progress.KnownCount);
             Assert.Equal(1, progress.Level.Number);
             Assert.True(progress.Level.IsReached);
-            Assert.Null(progress.Level.DateReached);
             Assert.Equal(2, progress.NextLevel?.Number);
             Assert.Equal(Badges.All.Select(badge => badge.Id), progress.Badges.Select(badge => badge.Id));
             Assert.All(progress.Badges, badge =>
@@ -77,7 +76,6 @@ namespace AnimalClassifier.Tests.Recognitions
 
             Assert.Equal(3, progress.FoundCount);
             Assert.Equal("Spotter", progress.Level.Name);
-            Assert.Equal(Start.AddDays(3), progress.Level.DateReached);
             Assert.Equal(Levels.LastLevelName, progress.NextLevel?.Name);
         }
 
