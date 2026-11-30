@@ -23,7 +23,13 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         /// The least score at which the model's right answer earns
         /// <see cref="SharpEye"/>.
         /// </summary>
-        public const float SharpEyeScore = 0.95f;
+        public const float SharpEyeScore = SharpEyePercent / 100f;
+
+        // Each is also told to the user in its badge's description.
+        private const int SharpEyePercent = 95;
+        private const int TeacherGoal = 10;
+        private const int CorrectorGoal = 5;
+        private const int OnARollGoal = 7;
 
         public static IReadOnlyList<Badge> All { get; } =
         [
@@ -32,7 +38,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
             // Right in what it named, as the collection takes it: the user
             // said so, or did not say otherwise.
-            new CountedBadge(SharpEye, "Sharp eye", "Get a right answer the model was at least 95% sure of.", 1,
+            new CountedBadge(SharpEye, "Sharp eye", $"Get a right answer the model was at least {SharpEyePercent}% sure of.", 1,
                 facts => facts.Finds
                     .Where(r => r.PredictionScore >= SharpEyeScore
                         && facts.KnownAnimal(r.FoundAnimal) == facts.KnownAnimal(r.RecognizedAnimal))
@@ -41,10 +47,10 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             new CountedBadge(FilmMaker, "Film-maker", "Find an animal in a video.", 1,
                 facts => facts.Finds.Where(r => MediaFile.IsVideo(r.FileName)).Select(WhenMade)),
 
-            new CountedBadge(Teacher, "Teacher", "Tell us whether the model was right 10 times.", 10,
+            new CountedBadge(Teacher, "Teacher", $"Tell us whether the model was right {TeacherGoal} times.", TeacherGoal,
                 facts => WhenFeedbackGiven(facts, verdict: null)),
 
-            new CountedBadge(Corrector, "Corrector", "Name the right animal 5 times when the model was wrong.", 5,
+            new CountedBadge(Corrector, "Corrector", $"Name the right animal {CorrectorGoal} times when the model was wrong.", CorrectorGoal,
                 facts => WhenFeedbackGiven(facts, FeedbackVerdict.WrongAnimal)),
 
             new CountedBadge(Discoverer, "Discoverer", "Show the model an animal it does not know yet.", 1,
@@ -55,7 +61,8 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
                     .Where(r => r.DateAcceptedForTraining is not null)
                     .Select(r => new Occasion(r.DateAcceptedForTraining!.Value, r.Id))),
 
-            new StreakBadge(OnARoll, "On a roll", "Recognise animals 7 days in a row.", 7)
+            // Whatever was found, so that an unclear photo does not break a run.
+            new StreakBadge(OnARoll, "On a roll", $"Upload an image or video {OnARollGoal} days in a row. Your best run counts.", OnARollGoal)
         ];
 
         private static Occasion WhenMade(RecognitionFacts recognition) => new(recognition.DateRecognized, recognition.Id);

@@ -217,6 +217,14 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(Start.AddDays(10), earned.DateEarned);
         }
 
+        [Fact]
+        public void OnARoll_CountsRecognitionsThatFindNothing()
+        {
+            var progress = Evaluate([Recognition("Cat", day: 0), Recognition("Cat", day: 1, modelWasSure: false)]);
+
+            Assert.Equal(2, Badge(progress, Badges.OnARoll).Progress);
+        }
+
         // 14:00 and 16:00 in UTC are on one day there, and either side of
         // midnight in Tokyo, which makes two days in a row of one.
         [Fact]
