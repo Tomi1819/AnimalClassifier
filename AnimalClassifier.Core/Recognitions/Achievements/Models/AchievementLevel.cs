@@ -22,12 +22,5 @@ namespace AnimalClassifier.Core.Recognitions.Achievements.Models
         public int AnimalsNeeded { get; set; }
 
         public bool IsReached { get; set; }
-
-        /// <summary>
-        /// When the recognition was made that found the last of the animals it
-        /// needs. Null for one not reached yet, and for the first, which needs
-        /// none.
-        /// </summary>
-        public DateTime? DateReached { get; set; }
     }
 }

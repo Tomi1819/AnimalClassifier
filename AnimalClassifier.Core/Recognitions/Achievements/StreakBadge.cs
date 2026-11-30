@@ -15,7 +15,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
         // The recognitions come in the order they were made, so their days do
         // too, and a run is broken by the first day missed.
-        public override (int Progress, DateTime? DateEarned) Measure(AchievementFacts facts)
+        public override (int Progress, Occasion? Earned) Measure(AchievementFacts facts)
         {
             var longest = 0;
             var run = 0;
@@ -36,7 +36,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
                 if (run == Goal)
                 {
-                    return (Goal, recognition.DateRecognized);
+                    return (Goal, new Occasion(recognition.DateRecognized, recognition.Id));
                 }
             }
 

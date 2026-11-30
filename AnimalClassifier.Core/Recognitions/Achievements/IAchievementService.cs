@@ -22,8 +22,10 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
         /// <summary>
         /// What one of the user's recognitions earned them, as it stands now,
-        /// which the dashboard tells them once it is made, and again once
-        /// they say whether the model was right.
+        /// which the dashboard tells them whenever it shows the recognition,
+        /// and again once they say whether the model was right. Finds count
+        /// from when their recognitions were made, as the collection dates
+        /// them, so confirming an old one can leave the level with a newer one.
         /// </summary>
         /// <param name="timeZoneId">As for <see cref="GetAchievementsAsync"/>.</param>
         /// <exception cref="RequestRefusedException">When no time zone has the name.</exception>

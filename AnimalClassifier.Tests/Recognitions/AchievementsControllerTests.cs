@@ -230,6 +230,26 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Empty(earned.NewBadges);
         }
 
+        // Every find was needed for the level, but only the last reached it,
+        // and it still did once another animal is found.
+        [Fact]
+        public async Task GetRecognitionAchievements_OfOlderFinds_KeepTheLevelWithTheOneThatReachedIt()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            var first = await AddRecognitionAsync(account.UserId, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-6), predictionScore: 0.9f);
+            var second = await AddRecognitionAsync(account.UserId, "Dog", dateRecognized: DateTime.UtcNow.AddDays(-4), predictionScore: 0.9f);
+            var third = await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-2), predictionScore: 0.9f);
+
+            Assert.Null((await GetRecognitionAchievementsAsync(user, first)).NewLevel);
+            Assert.Null((await GetRecognitionAchievementsAsync(user, second)).NewLevel);
+
+            var fourth = await AddRecognitionAsync(account.UserId, "Wolf", predictionScore: 0.9f);
+
+            Assert.Equal("Spotter", (await GetRecognitionAchievementsAsync(user, third)).NewLevel?.Name);
+            Assert.Null((await GetRecognitionAchievementsAsync(user, fourth)).NewLevel);
+        }
+
         [Fact]
         public async Task GetRecognitionAchievements_OfAnAnimalFoundBefore_EarnsNothing()
         {
