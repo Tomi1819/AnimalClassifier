@@ -256,22 +256,82 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(3, Badge(progress, Badges.OnARoll).Progress);
         }
 
+        // Two levels, with a find between them and an animal found again.
         [Fact]
-        public void Without_LeavesOutTheRecognition_AndWhatOnlyItEarned()
+        public void EvaluateRecognition_GivesEachLevelToTheFindThatReachedItAlone()
         {
-            var cat = Recognition("Cat", day: 0);
-            var facts = Facts([cat, Recognition("Dog", day: 1), Recognition("Fox", day: 2)]);
+            string[] animals = ["Cat", "Dog", "Dog", "Fox", "Wolf", "Coyote", "Cat"];
+            var recognitions = animals.Select((animal, day) => Recognition(animal, day: day * 2)).ToList();
 
-            var without = AchievementEvaluator.Evaluate(facts.Without(cat.Id));
+            Assert.Equal(
+                [null, null, null, "Spotter", null, Levels.LastLevelName, null],
+                recognitions.Select(recognition => EvaluateRecognition(recognitions, recognition).NewLevel?.Name));
+        }
 
-            Assert.False(facts.Without(cat.Id).Contains(cat.Id));
-            Assert.Equal(2, without.FoundCount);
-            Assert.Equal(1, without.Level.Number);
-            Assert.Equal(Start.AddDays(1), Badge(without, Badges.FirstFind).DateEarned);
+        // Confirmed after newer finds, it counts from when it was made, so the
+        // level stays with the newest.
+        [Fact]
+        public void EvaluateRecognition_OfAnOldFindConfirmedLater_LeavesTheLevelWithTheNewest()
+        {
+            var confirmed = Recognition("Cat", day: 0, verdict: FeedbackVerdict.Correct, feedbackDay: 9);
+            var newest = Recognition("Fox", day: 4);
+            var recognitions = new[] { confirmed, Recognition("Dog", day: 2), newest };
+
+            Assert.Null(EvaluateRecognition(recognitions, confirmed).NewLevel);
+            Assert.Equal("Spotter", EvaluateRecognition(recognitions, newest).NewLevel?.Name);
+        }
+
+        // Feedback given on the newest first, so that the oldest one's reaches
+        // the goal, and then once more on another.
+        [Fact]
+        public void EvaluateRecognition_GivesACountedBadgeToTheOneThatReachedItsGoalAlone()
+        {
+            var goal = Badges.All.Single(badge => badge.Id == Badges.Teacher).Goal;
+            var recognitions = Enumerable.Range(0, goal)
+                .Select(day => Recognition("Cat", day: day * 2, verdict: FeedbackVerdict.Correct, feedbackDay: 100 - day))
+                .Append(Recognition("Cat", day: goal * 2, verdict: FeedbackVerdict.Correct, feedbackDay: 101))
+                .ToList();
+
+            Assert.Equal([recognitions[0].Id], EarnersOf(Badges.Teacher, recognitions));
+        }
+
+        // Two on the last day needed, and one on the day after it.
+        [Fact]
+        public void EvaluateRecognition_GivesOnARollToTheFirstRecognitionOfTheLastDayNeededAlone()
+        {
+            var goal = Badges.All.Single(badge => badge.Id == Badges.OnARoll).Goal;
+            var recognitions = Enumerable.Range(0, goal)
+                .Append(goal - 1)
+                .Append(goal)
+                .Select(day => Recognition("Cat", day: day))
+                .ToList();
+
+            Assert.Equal([recognitions[goal - 1].Id], EarnersOf(Badges.OnARoll, recognitions));
+        }
+
+        // Made and accepted at the same moments, which the order they were
+        // recorded in settles.
+        [Fact]
+        public void EvaluateRecognition_OfTwoAtTheSameMoment_GivesTheBadgeToTheOneRecordedFirst()
+        {
+            var first = Recognition("Cat", verdict: FeedbackVerdict.Correct, dateAccepted: Start);
+            var second = Recognition("Cat", verdict: FeedbackVerdict.Correct, dateAccepted: Start);
+
+            Assert.Equal([first.Id], EarnersOf(Badges.HelpingHand, [second, first]));
+            Assert.Equal([first.Id], EarnersOf(Badges.FirstFind, [second, first]));
         }
 
         private static AchievementProgress Evaluate(IReadOnlyList<RecognitionFacts> recognitions, TimeZoneInfo? timeZone = null) =>
             AchievementEvaluator.Evaluate(Facts(recognitions, timeZone));
+
+        private static RecognitionAchievements EvaluateRecognition(IReadOnlyList<RecognitionFacts> recognitions, RecognitionFacts recognition) =>
+            AchievementEvaluator.EvaluateRecognition(Facts(recognitions), recognition.Id);
+
+        // The ids of the recognitions said to have earned the badge.
+        private static IEnumerable<int> EarnersOf(string badgeId, IReadOnlyList<RecognitionFacts> recognitions) =>
+            recognitions
+                .Where(recognition => EvaluateRecognition(recognitions, recognition).NewBadges.Any(badge => badge.Id == badgeId))
+                .Select(recognition => recognition.Id);
 
         private static AchievementFacts Facts(IReadOnlyList<RecognitionFacts> recognitions, TimeZoneInfo? timeZone = null) =>
             new(recognitions, KnownAnimals, timeZone ?? TimeZoneInfo.Utc);

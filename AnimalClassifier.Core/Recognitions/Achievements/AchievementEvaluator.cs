@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Core.Recognitions.Achievements
 {
+    using AnimalClassifier.Core.Data.Queries;
     using AnimalClassifier.Core.Recognitions.Achievements.Models;
 
     /// <summary>
@@ -13,26 +14,8 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         {
             ArgumentNullException.ThrowIfNull(facts);
 
-            // When each animal was first found, in the order they were: the
-            // recognitions come in the order they were made, so the first of
-            // each animal's is the earliest.
-            var firstFinds = facts.Finds
-                .DistinctBy(r => facts.KnownAnimal(r.FoundAnimal))
-                .Select(r => r.DateRecognized)
-                .ToList();
-
-            var levels = Levels.For(facts.KnownCount)
-                .Select((level, index) => new AchievementLevel
-                {
-                    Number = index + 1,
-                    Name = level.Name,
-                    AnimalsNeeded = level.AnimalsNeeded,
-                    IsReached = firstFinds.Count >= level.AnimalsNeeded,
-                    DateReached = level.AnimalsNeeded > 0 && firstFinds.Count >= level.AnimalsNeeded
-                        ? firstFinds[level.AnimalsNeeded - 1]
-                        : null
-                })
-                .ToList();
+            var firstFinds = FirstFinds(facts);
+            var levels = MeasureLevels(facts, firstFinds);
 
             return new AchievementProgress
             {
@@ -41,24 +24,70 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
                 Level = levels.Last(level => level.IsReached),
                 NextLevel = levels.FirstOrDefault(level => !level.IsReached),
                 Levels = levels,
-                Badges = Badges.All.Select(badge => Measure(badge, facts)).ToList()
+                Badges = Badges.All.Select(badge => Measure(badge, facts).Progress).ToList()
             };
         }
 
-        private static BadgeProgress Measure(Badge badge, AchievementFacts facts)
+        /// <summary>
+        /// What one of the recognitions earned: the level it found the last
+        /// animal for, and the badges whose goal it reached. No other
+        /// recognition earned the same, though others counted towards it.
+        /// </summary>
+        public static RecognitionAchievements EvaluateRecognition(AchievementFacts facts, int recognitionId)
         {
-            var (progress, dateEarned) = badge.Measure(facts);
+            ArgumentNullException.ThrowIfNull(facts);
 
-            return new BadgeProgress
+            var firstFinds = FirstFinds(facts);
+
+            return new RecognitionAchievements
+            {
+                // The first level needs no animal, so no recognition reached it.
+                NewLevel = MeasureLevels(facts, firstFinds)
+                    .Skip(1)
+                    .FirstOrDefault(level => level.IsReached && firstFinds[level.AnimalsNeeded - 1].Id == recognitionId),
+                NewBadges = Badges.All
+                    .Select(badge => Measure(badge, facts))
+                    .Where(badge => badge.EarnedBy == recognitionId)
+                    .Select(badge => badge.Progress)
+                    .ToList()
+            };
+        }
+
+        // The recognition that first found each animal, in the order they were
+        // made.
+        private static List<RecognitionFacts> FirstFinds(AchievementFacts facts) =>
+            facts.Finds.DistinctBy(r => facts.KnownAnimal(r.FoundAnimal)).ToList();
+
+        private static List<AchievementLevel> MeasureLevels(AchievementFacts facts, List<RecognitionFacts> firstFinds) =>
+            Levels.For(facts.KnownCount)
+                .Select((level, index) => new AchievementLevel
+                {
+                    Number = index + 1,
+                    Name = level.Name,
+                    AnimalsNeeded = level.AnimalsNeeded,
+                    IsReached = firstFinds.Count >= level.AnimalsNeeded,
+                    DateReached = level.AnimalsNeeded > 0 && firstFinds.Count >= level.AnimalsNeeded
+                        ? firstFinds[level.AnimalsNeeded - 1].DateRecognized
+                        : null
+                })
+                .ToList();
+
+        private static (BadgeProgress Progress, int? EarnedBy) Measure(Badge badge, AchievementFacts facts)
+        {
+            var (progress, earned) = badge.Measure(facts);
+
+            var badgeProgress = new BadgeProgress
             {
                 Id = badge.Id,
                 Name = badge.Name,
                 Description = badge.Description,
                 Goal = badge.Goal,
                 Progress = progress,
-                IsEarned = dateEarned is not null,
-                DateEarned = dateEarned
+                IsEarned = earned is not null,
+                DateEarned = earned?.Date
             };
+
+            return (badgeProgress, earned?.RecognitionId);
         }
     }
 }

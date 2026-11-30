@@ -10,9 +10,8 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
     // Nothing is stored: the user's recognitions are read in one query, a
     // short row each, and the rules run over them here, where they can be
-    // tested without a database. What one recognition earned is what the
-    // user has with it and would not have without it, so nothing needs to
-    // remember what they were told before.
+    // tested without a database. The rules also say which recognition earned
+    // what, so nothing needs to remember what the user was told before.
     public class AchievementService : IAchievementService
     {
         private readonly IRecognitionAchievementQueries recognitionAchievements;
@@ -35,26 +34,9 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         {
             var facts = await ReadFactsAsync(userId, timeZoneId, cancellationToken);
 
-            if (!facts.Contains(recognitionId))
-            {
-                throw new NotFoundException(RecognitionNotFound);
-            }
-
-            var withIt = AchievementEvaluator.Evaluate(facts);
-            var withoutIt = AchievementEvaluator.Evaluate(facts.Without(recognitionId));
-
-            var earnedWithoutIt = withoutIt.Badges
-                .Where(badge => badge.IsEarned)
-                .Select(badge => badge.Id)
-                .ToHashSet(StringComparer.Ordinal);
-
-            return new RecognitionAchievements
-            {
-                NewLevel = withIt.Level.Number > withoutIt.Level.Number ? withIt.Level : null,
-                NewBadges = withIt.Badges
-                    .Where(badge => badge.IsEarned && !earnedWithoutIt.Contains(badge.Id))
-                    .ToList()
-            };
+            return facts.Contains(recognitionId)
+                ? AchievementEvaluator.EvaluateRecognition(facts, recognitionId)
+                : throw new NotFoundException(RecognitionNotFound);
         }
 
         // The time zone is checked first, so that a request refused for it

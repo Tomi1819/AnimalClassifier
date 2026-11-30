@@ -15,17 +15,13 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
         /// <param name="recognitions">In any order.</param>
         public AchievementFacts(IReadOnlyList<RecognitionFacts> recognitions, IEnumerable<string> knownAnimals, TimeZoneInfo timeZone)
-            : this(recognitions, knownAnimals.DistinctBy(animal => animal, StringComparer.OrdinalIgnoreCase)
-                                             .ToDictionary(animal => animal, StringComparer.OrdinalIgnoreCase), timeZone)
-        {
-        }
-
-        private AchievementFacts(IReadOnlyList<RecognitionFacts> recognitions, Dictionary<string, string> knownAnimals, TimeZoneInfo timeZone)
         {
             // Put in order here, rather than trusted to come in it, as the
             // rules of the levels and the days in a row depend on it.
             Recognitions = recognitions.OrderBy(r => r.DateRecognized).ThenBy(r => r.Id).ToList();
-            this.knownAnimals = knownAnimals;
+            this.knownAnimals = knownAnimals
+                .DistinctBy(animal => animal, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(animal => animal, StringComparer.OrdinalIgnoreCase);
             TimeZone = timeZone;
         }
 
@@ -59,12 +55,5 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             animalName is not null && knownAnimals.TryGetValue(animalName, out var known) ? known : null;
 
         public bool Contains(int recognitionId) => Recognitions.Any(r => r.Id == recognitionId);
-
-        /// <summary>
-        /// The same facts as if the recognition had never been made, which
-        /// tells what it earned.
-        /// </summary>
-        public AchievementFacts Without(int recognitionId) =>
-            new(Recognitions.Where(r => r.Id != recognitionId).ToList(), knownAnimals, TimeZone);
     }
 }

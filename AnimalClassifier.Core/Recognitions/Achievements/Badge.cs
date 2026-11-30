@@ -43,8 +43,8 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
         /// <summary>
         /// How far the user is towards it, which is no more than the goal, and
-        /// when they reached the goal; null while they have not.
+        /// the occasion that reached the goal; null while none has.
         /// </summary>
-        public abstract (int Progress, DateTime? DateEarned) Measure(AchievementFacts facts);
+        public abstract (int Progress, Occasion? Earned) Measure(AchievementFacts facts);
     }
 }
