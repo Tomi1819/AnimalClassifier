@@ -494,8 +494,8 @@ level, and every badge with how far they are towards it:
 {
   "foundCount": 23,
   "knownCount": 90,
-  "level": { "number": 4, "name": "Tracker", "animalsNeeded": 20, "isReached": true, "dateReached": "2026-10-02T09:15:00Z" },
-  "nextLevel": { "number": 5, "name": "Ranger", "animalsNeeded": 35, "isReached": false, "dateReached": null },
+  "level": { "number": 4, "name": "Tracker", "animalsNeeded": 20, "isReached": true },
+  "nextLevel": { "number": 5, "name": "Ranger", "animalsNeeded": 35, "isReached": false },
   "levels": [ ... ],
   "badges": [
     { "id": "teacher", "name": "Teacher", "description": "Tell us whether the model was right 10 times.", "goal": 10, "progress": 4, "isEarned": false, "dateEarned": null }
@@ -529,7 +529,7 @@ out, so a model that knows fewer animals has fewer levels.
 | `corrector` | Naming another animal the model knows, 5 times |
 | `discoverer` | Naming an animal the model does not know |
 | `helping-hand` | Feedback shared for training, and accepted by an administrator |
-| `on-a-roll` | Recognitions on 7 days in a row |
+| `on-a-roll` | Recognitions on 7 days in a row, whether or not they find an animal |
 
 The days in a row are counted in the time zone, which is UTC unless given; one
 the server does not know is answered `400 Bad Request`. The progress towards
@@ -537,23 +537,36 @@ them is the longest run so far, which does not depend on what day it is.
 
 Nothing of it is stored. It is worked out from the user's recognitions each
 time it is read, cleared ones and videos included, so recognitions made before
-the achievements existed count too, feedback changed since counts as it is
-now, and deleting a recognition takes back what only it earned. A badge's
-`dateEarned` is when its goal was reached, as the recognitions and their
-feedback date it. No other user's recognitions change it.
+the achievements existed count too, and a badge's `dateEarned` is when its goal
+was reached, as the recognitions and their feedback date it. No other user's
+recognitions change it.
+
+So an achievement can also be lost: when a recognition it needs is deleted,
+when feedback it needs is changed or withdrawn (which for `helping-hand` means
+until an administrator accepts it again), when the days in a row are counted in
+another time zone, or when a model that knows other animals changes how many
+are found or needed. To keep them for good, they would have to be stored, and
+before such a model is put in place, as those already lost cannot all be worked
+out afterwards.
 
 `GET /api/achievements/recognitions/{id}?timeZone=Europe/Sofia` answers what
-one of the user's recognitions earned them, which the dashboard shows once an
-upload is recognised, and again once the user says whether the model was right:
+one of the user's recognitions earned them, which the dashboard shows with each
+result, new or from the history, and again once the user says whether the model
+was right:
 
 ```json
 { "newLevel": { "number": 2, "name": "Spotter", ... }, "newBadges": [ { "id": "first-find", ... } ] }
 ```
 
-What it earned is what the user has with it and would not have without it, so
-`newLevel` is null and `newBadges` empty when it earned nothing. A recognition
-that does not exist, or is another user's, is answered `404 Not Found`, as the
-two are not told apart.
+Each level and badge is earned by one recognition alone: a level by the one
+that first found the last animal it needs, and a badge by the one that reached
+its goal. Others that counted towards it did not earn it, so `newLevel` is null
+and `newBadges` empty for most. A find counts from when its recognition was
+made, as the collection dates it, rather than from when it was confirmed, so
+confirming an old one can leave the level with a newer one. Feedback counts
+from when it was last given, and training from when it was accepted. A
+recognition that does not exist, or is another user's, is answered
+`404 Not Found`, as the two are not told apart.
 
 ### Feedback on a recognition
 
