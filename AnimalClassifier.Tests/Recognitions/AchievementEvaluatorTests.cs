@@ -235,6 +235,27 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(2, tokyo.Progress);
         }
 
+        // Given last first, with the last two made at the same moment.
+        [Fact]
+        public void Recognitions_AreInTheOrderTheyWereMade_WhateverOrderTheyAreGivenIn()
+        {
+            var first = Recognition("Cat", day: 0);
+            var second = Recognition("Dog", day: 1);
+            var third = Recognition("Fox", day: 1);
+
+            var facts = Facts([third, second, first]);
+
+            Assert.Equal([first, second, third], facts.Recognitions);
+        }
+
+        [Fact]
+        public void OnARoll_CountsTheDaysInARow_WhateverOrderTheyAreGivenIn()
+        {
+            var progress = Evaluate([Recognition("Cat", day: 2), Recognition("Cat", day: 0), Recognition("Cat", day: 1)]);
+
+            Assert.Equal(3, Badge(progress, Badges.OnARoll).Progress);
+        }
+
         [Fact]
         public void Without_LeavesOutTheRecognition_AndWhatOnlyItEarned()
         {
@@ -252,9 +273,8 @@ namespace AnimalClassifier.Tests.Recognitions
         private static AchievementProgress Evaluate(IReadOnlyList<RecognitionFacts> recognitions, TimeZoneInfo? timeZone = null) =>
             AchievementEvaluator.Evaluate(Facts(recognitions, timeZone));
 
-        // In the order they were made, as the query reads them.
         private static AchievementFacts Facts(IReadOnlyList<RecognitionFacts> recognitions, TimeZoneInfo? timeZone = null) =>
-            new(recognitions.OrderBy(r => r.DateRecognized).ThenBy(r => r.Id).ToList(), KnownAnimals, timeZone ?? TimeZoneInfo.Utc);
+            new(recognitions, KnownAnimals, timeZone ?? TimeZoneInfo.Utc);
 
         private static BadgeProgress Badge(AchievementProgress progress, string id) =>
             progress.Badges.Single(badge => badge.Id == id);

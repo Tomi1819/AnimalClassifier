@@ -10,8 +10,7 @@ namespace AnimalClassifier.Core.Data.Queries
     {
         /// <summary>
         /// Every one of the user's recognitions, cleared ones and videos
-        /// included, as the collection counts them, in the order they were
-        /// made: by when, and then by the order they were recorded in.
+        /// included, as the collection counts them, in no particular order.
         /// </summary>
         Task<IReadOnlyList<RecognitionFacts>> GetFactsAsync(string userId, float minimumScore, CancellationToken cancellationToken);
     }

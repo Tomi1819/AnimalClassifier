@@ -19,8 +19,6 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
             await context.AnimalRecognitionLogs.AsNoTracking()
                 .Where(l => l.UserId == userId)
                 .SelectFinds(minimumScore)
-                .OrderBy(f => f.DateRecognized)
-                .ThenBy(f => f.Id)
                 .Select(f => new RecognitionFacts
                 {
                     Id = f.Id,

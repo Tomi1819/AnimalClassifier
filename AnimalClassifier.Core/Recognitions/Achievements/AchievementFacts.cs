@@ -13,7 +13,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         // the model writes it, matched the way the database's collation does.
         private readonly Dictionary<string, string> knownAnimals;
 
-        /// <param name="recognitions">In the order they were made, as <see cref="IRecognitionAchievementQueries"/> reads them.</param>
+        /// <param name="recognitions">In any order.</param>
         public AchievementFacts(IReadOnlyList<RecognitionFacts> recognitions, IEnumerable<string> knownAnimals, TimeZoneInfo timeZone)
             : this(recognitions, knownAnimals.DistinctBy(animal => animal, StringComparer.OrdinalIgnoreCase)
                                              .ToDictionary(animal => animal, StringComparer.OrdinalIgnoreCase), timeZone)
@@ -22,14 +22,17 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
 
         private AchievementFacts(IReadOnlyList<RecognitionFacts> recognitions, Dictionary<string, string> knownAnimals, TimeZoneInfo timeZone)
         {
-            Recognitions = recognitions;
+            // Put in order here, rather than trusted to come in it, as the
+            // rules of the levels and the days in a row depend on it.
+            Recognitions = recognitions.OrderBy(r => r.DateRecognized).ThenBy(r => r.Id).ToList();
             this.knownAnimals = knownAnimals;
             TimeZone = timeZone;
         }
 
         /// <summary>
         /// Every one of the user's recognitions, cleared ones and videos
-        /// included, in the order they were made.
+        /// included, in the order they were made: by when, and then by the
+        /// order they were recorded in, as the collection orders them.
         /// </summary>
         public IReadOnlyList<RecognitionFacts> Recognitions { get; }
 
