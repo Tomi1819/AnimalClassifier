@@ -101,7 +101,7 @@ services:
   # opened on this machine or the router. Which hostnames reach the website is
   # set in Cloudflare's dashboard; with none set, it serves nothing.
   tunnel:
-    image: cloudflare/cloudflared:2026.10.7
+    image: cloudflare/cloudflared:2026.11.2
     # The token from the environment, so it is not in the command line that
     # `docker ps` and the process list show.
     command: tunnel --no-autoupdate run
