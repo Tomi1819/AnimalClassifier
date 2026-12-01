@@ -1,7 +1,7 @@
 # The API, built in one image and run from a much smaller one, so that neither
 # the SDK nor the source code ends up where the app runs.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
 WORKDIR /src
 
 # The project files alone first, so that the packages are downloaded again only
@@ -29,13 +29,13 @@ RUN dotnet publish AnimalClassifier/AnimalClassifier.csproj \
 # with `--target migrations`. Building it runs the app's startup code as far as
 # its settings, which asks for a connection string, though this one is never used.
 FROM build AS migrations-build
-RUN dotnet tool install dotnet-ef --version 10.0.14 --tool-path /tools \
+RUN dotnet tool install dotnet-ef --version 10.0.15 --tool-path /tools \
     && ConnectionStrings__DefaultConnection="Server=unused" /tools/dotnet-ef migrations bundle \
         --project AnimalClassifier.Infrastructure --startup-project AnimalClassifier \
         --runtime linux-x64 --configuration Release --output /efbundle
 
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14-noble AS migrations
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble AS migrations
 WORKDIR /app
 COPY --from=migrations-build /efbundle .
 COPY --from=build /publish/appsettings.json .
@@ -53,7 +53,7 @@ ENTRYPOINT ["./efbundle"]
 
 
 # Last, so that a build naming no target gets the API.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14-noble AS api
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble AS api
 
 # What OpenCV's native library needs that this image does not already have.
 RUN apt-get update \
