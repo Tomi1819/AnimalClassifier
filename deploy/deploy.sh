@@ -90,6 +90,28 @@ back_up_database() {
         ls -1t $BACKUP_DIR/pre-deploy-*.bak | tail -n +$((BACKUPS_KEPT + 1)) | xargs -r rm --"
 }
 
+# A newer SQL Server upgrades the database's files as it starts, and the older one
+# cannot open them again, so no rollback could undo that. The database's image is
+# therefore only changed by hand, after a backup kept off this machine: set it in
+# this directory's compose.yaml, run `docker compose up --detach sqlserver`, and
+# once it is healthy, run the deployment again. Until then a deployment that would
+# start the database on another image than the one it runs on is refused, whether
+# the compose file names another image or the same name now means a newer one.
+check_database_image() {
+    local container wanted running_id wanted_id running_name
+    container=$(docker compose ps --all --quiet sqlserver)
+    [[ -n $container ]] || return 0
+
+    wanted=$(docker compose --file compose.yaml.next --env-file .env.next config --images sqlserver)
+    running_id=$(docker inspect --format '{{.Image}}' "$container")
+    wanted_id=$(docker image inspect --format '{{.Id}}' "$wanted" 2> /dev/null || true)
+
+    if [[ $running_id != "$wanted_id" ]]; then
+        running_name=$(docker inspect --format '{{.Config.Image}}' "$container")
+        fail "The database would start on a different image from the one it runs (now $running_name, next $wanted; one name stands for a newer image once that is pulled). Change it by hand first, as the comment above check_database_image in $0 says."
+    fi
+}
+
 # Every image of what was deployed except this version and the one before it,
 # which a rollback by hand may want back.
 remove_old_images() {
@@ -153,6 +175,8 @@ grep --quiet --line-regexp "$tag_variable=$commit" .env.next \
 # printing them.
 docker compose --file compose.yaml.next --env-file .env.next config --quiet \
     || fail "The new compose file does not work with this machine's .env."
+
+check_database_image
 
 log "Pulling the images."
 docker compose --file compose.yaml.next --env-file .env.next pull --quiet "${services[@]}"
