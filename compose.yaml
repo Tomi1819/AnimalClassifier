@@ -9,7 +9,9 @@ name: animalclassifier
 
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2025-latest
+    # An exact version, as a newer one upgrades the database's files for good. It
+    # is changed by hand on the server first: see check_database_image in deploy.sh.
+    image: mcr.microsoft.com/mssql/server:2025-CU10-ubuntu-24.04
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Express
