@@ -11,39 +11,39 @@ namespace AnimalClassifier.Core.Recognitions.Training.Models
     /// </summary>
     public class FeedbackReviewItem
     {
-        public int Id { get; set; }
+        public required int Id { get; init; }
 
         /// <summary>
         /// A link the image is loaded by, which runs out after an hour; see
         /// <see cref="IMediaLinkService"/>.
         /// </summary>
-        public string ImagePath { get; set; } = string.Empty;
+        public required string ImagePath { get; init; }
 
-        public string RecognizedAnimal { get; set; } = string.Empty;
+        public required string RecognizedAnimal { get; init; }
 
-        public float PredictionScore { get; set; }
+        public required float PredictionScore { get; init; }
 
         [JsonConverter(typeof(JsonStringEnumConverter<FeedbackVerdict>))]
-        public FeedbackVerdict Verdict { get; set; }
+        public required FeedbackVerdict Verdict { get; init; }
 
         /// <summary>
         /// The animal the image would be trained as.
         /// </summary>
-        public string Label { get; set; } = string.Empty;
+        public required string Label { get; init; }
 
         /// <summary>
         /// Whether the model knows <see cref="Label"/> already. One it does
         /// not would be a new animal for it to learn.
         /// </summary>
-        public bool IsKnownAnimal { get; set; }
+        public required bool IsKnownAnimal { get; init; }
 
-        public string? Comment { get; set; }
+        public string? Comment { get; init; }
 
         [JsonConverter(typeof(JsonStringEnumConverter<FeedbackReviewStatus>))]
-        public FeedbackReviewStatus ReviewStatus { get; set; }
+        public required FeedbackReviewStatus ReviewStatus { get; init; }
 
-        public DateTime DateSubmitted { get; set; }
+        public required DateTime DateSubmitted { get; init; }
 
-        public DateTime? DateReviewed { get; set; }
+        public DateTime? DateReviewed { get; init; }
     }
 }

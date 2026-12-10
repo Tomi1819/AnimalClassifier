@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Core.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
 
     /// <summary>
@@ -17,7 +18,7 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// One page of the log, most recent first, with the accounts each
         /// entry names and the total number of entries.
         /// </summary>
-        Task<(IReadOnlyList<AdminAuditLog> Logs, int TotalCount)> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken);
+        Task<PagedResult<AdminAuditLog>> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken);
 
         /// <summary>
         /// Takes one user out of the log, whether they made a change or had

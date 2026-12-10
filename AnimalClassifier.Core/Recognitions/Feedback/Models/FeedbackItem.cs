@@ -7,20 +7,20 @@ namespace AnimalClassifier.Core.Recognitions.Feedback.Models
     /// </summary>
     public class FeedbackItem
     {
-        public int RecognitionId { get; set; }
+        public required int RecognitionId { get; init; }
 
         /// <summary>
         /// A link the image is loaded by, which runs out after an hour; see
         /// <see cref="IMediaLinkService"/>.
         /// </summary>
-        public string ImagePath { get; set; } = string.Empty;
+        public required string ImagePath { get; init; }
 
-        public string RecognizedAnimal { get; set; } = string.Empty;
+        public required string RecognizedAnimal { get; init; }
 
-        public float PredictionScore { get; set; }
+        public required float PredictionScore { get; init; }
 
-        public DateTime DateRecognized { get; set; }
+        public required DateTime DateRecognized { get; init; }
 
-        public FeedbackDetails Feedback { get; set; } = null!;
+        public required FeedbackDetails Feedback { get; init; }
     }
 }

@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Infrastructure.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
     using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,7 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
             this.context = context;
         }
 
-        public async Task<(IReadOnlyList<ApplicationUser> Users, int TotalCount)> GetPageAsync(string? search, int page, int pageSize, CancellationToken cancellationToken)
+        public Task<PagedResult<ApplicationUser>> GetPageAsync(string? search, int page, int pageSize, CancellationToken cancellationToken)
         {
             var users = context.Users.AsNoTracking();
 
@@ -22,13 +23,9 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
                 users = users.Where(u => u.Email!.Contains(search) || u.FullName.Contains(search));
             }
 
-            var totalCount = await users.CountAsync(cancellationToken);
-            var pageOfUsers = await users
+            return users
                 .OrderByDescending(u => u.DateRegistered)
-                .TakePage(page, pageSize)
-                .ToListAsync(cancellationToken);
-
-            return (pageOfUsers, totalCount);
+                .ToPageAsync(page, pageSize, cancellationToken);
         }
     }
 }

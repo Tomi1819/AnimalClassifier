@@ -15,7 +15,7 @@ namespace AnimalClassifier.Core.Identity.Account
     {
         private readonly UserManager<ApplicationUser> userManager;
         private readonly IPasswordConfirmer passwordConfirmer;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitions;
         private readonly IAdminAuditLogRepository auditLogs;
         private readonly IUnitOfWork unitOfWork;
         private readonly IFileStorageService fileStorageService;
@@ -23,7 +23,7 @@ namespace AnimalClassifier.Core.Identity.Account
 
         public AccountDeletionService(UserManager<ApplicationUser> userManager,
                                       IPasswordConfirmer passwordConfirmer,
-                                      IRecognitionLogRepository recognitionLogs,
+                                      IRecognitionRepository recognitions,
                                       IAdminAuditLogRepository auditLogs,
                                       IUnitOfWork unitOfWork,
                                       IFileStorageService fileStorageService,
@@ -31,7 +31,7 @@ namespace AnimalClassifier.Core.Identity.Account
         {
             this.userManager = userManager;
             this.passwordConfirmer = passwordConfirmer;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitions = recognitions;
             this.auditLogs = auditLogs;
             this.unitOfWork = unitOfWork;
             this.fileStorageService = fileStorageService;
@@ -53,7 +53,7 @@ namespace AnimalClassifier.Core.Identity.Account
 
             await unitOfWork.ExecuteInTransactionAsync(async () =>
             {
-                await recognitionLogs.DeleteAllForUserAsync(user.Id);
+                await recognitions.DeleteAllForUserAsync(user.Id);
                 await auditLogs.DetachUserAsync(user.Id);
                 (await userManager.DeleteAsync(user)).ThrowIfFailed();
             });

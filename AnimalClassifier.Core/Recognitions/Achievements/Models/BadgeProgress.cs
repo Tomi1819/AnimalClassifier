@@ -9,33 +9,33 @@ namespace AnimalClassifier.Core.Recognitions.Achievements.Models
         /// <summary>
         /// What the frontend knows it by, such as <c>"first-find"</c>.
         /// </summary>
-        public string Id { get; set; } = string.Empty;
+        public required string Id { get; init; }
 
         /// <summary>
         /// Written to be shown as it stands.
         /// </summary>
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; init; }
 
         /// <summary>
         /// What earns it, written to be shown as it stands.
         /// </summary>
-        public string Description { get; set; } = string.Empty;
+        public required string Description { get; init; }
 
         /// <summary>
         /// How many times it is to be done.
         /// </summary>
-        public int Goal { get; set; }
+        public required int Goal { get; init; }
 
         /// <summary>
         /// How many times it has been done, up to the goal.
         /// </summary>
-        public int Progress { get; set; }
+        public required int Progress { get; init; }
 
-        public bool IsEarned { get; set; }
+        public required bool IsEarned { get; init; }
 
         /// <summary>
         /// When the goal was reached; null while it has not been.
         /// </summary>
-        public DateTime? DateEarned { get; set; }
+        public DateTime? DateEarned { get; init; }
     }
 }

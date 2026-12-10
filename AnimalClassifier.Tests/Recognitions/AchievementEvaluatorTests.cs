@@ -4,6 +4,7 @@ namespace AnimalClassifier.Tests.Recognitions
     using AnimalClassifier.Core.Data.Queries;
     using AnimalClassifier.Core.Recognitions.Achievements;
     using AnimalClassifier.Core.Recognitions.Achievements.Models;
+    using AnimalClassifier.Core.Recognitions.Classification;
 
     /// <summary>
     /// The rules of the levels and badges, over recognitions the test makes
@@ -14,7 +15,7 @@ namespace AnimalClassifier.Tests.Recognitions
     {
         private const string TokyoTimeZone = "Asia/Tokyo";
 
-        private static readonly IReadOnlyList<string> KnownAnimals = new StubImageClassifier().KnownAnimals;
+        private static readonly KnownAnimals KnownAnimals = new StubImageClassifier().KnownAnimals;
 
         private static readonly DateTime Start = new(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
 
@@ -82,7 +83,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public void Evaluate_EveryAnimalFound_IsAtTheLastLevel_WithNoneAfterIt()
         {
-            var progress = Evaluate(KnownAnimals.Select((animal, day) => Recognition(animal, day)).ToList());
+            var progress = Evaluate(KnownAnimals.Names.Select((animal, day) => Recognition(animal, day)).ToList());
 
             Assert.Equal(Levels.LastLevelName, progress.Level.Name);
             Assert.Null(progress.NextLevel);

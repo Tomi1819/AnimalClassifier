@@ -2,12 +2,12 @@
 {
     public class AdminUserItem
     {
-        public string Id { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public DateTime DateRegistered { get; set; }
-        public bool IsAdmin { get; set; }
-        public bool IsLocked { get; set; }
-        public int RecognitionCount { get; set; }
+        public required string Id { get; init; }
+        public required string FullName { get; init; }
+        public required string Email { get; init; }
+        public required DateTime DateRegistered { get; init; }
+        public required bool IsAdmin { get; init; }
+        public required bool IsLocked { get; init; }
+        public required int RecognitionCount { get; init; }
     }
 }

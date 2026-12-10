@@ -12,23 +12,23 @@ namespace AnimalClassifier.Core.Recognitions.Collection.Models
         /// Written by its name, such as <c>"FirstFind"</c>.
         /// </summary>
         [JsonConverter(typeof(JsonStringEnumConverter<FindStatus>))]
-        public FindStatus Status { get; set; }
+        public required FindStatus Status { get; init; }
 
         /// <summary>
         /// The animal it finds, or would once the user says the model was
         /// right, as the model writes it. Null when it finds none.
         /// </summary>
-        public string? AnimalName { get; set; }
+        public string? AnimalName { get; init; }
 
         /// <summary>
         /// How many animals the user has found, this one's included.
         /// </summary>
-        public int FoundCount { get; set; }
+        public required int FoundCount { get; init; }
 
         /// <summary>
         /// How many animals the model knows, which is how many there are to
         /// find.
         /// </summary>
-        public int KnownCount { get; set; }
+        public required int KnownCount { get; init; }
     }
 }

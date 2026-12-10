@@ -2,8 +2,8 @@
 {
     public class RegisterResponse
     {
-        public string UserId { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
+        public required string UserId { get; init; }
+        public required string FullName { get; init; }
+        public required string Email { get; init; }
     }
 }

@@ -5,8 +5,8 @@
     /// </summary>
     public class MostCommonAnimal
     {
-        public string AnimalName { get; set; } = string.Empty;
+        public required string AnimalName { get; init; }
 
-        public int Count { get; set; }
+        public required int Count { get; init; }
     }
 }

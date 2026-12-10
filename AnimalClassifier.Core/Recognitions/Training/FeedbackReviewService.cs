@@ -30,15 +30,9 @@ namespace AnimalClassifier.Core.Recognitions.Training
 
         public async Task<PagedResult<FeedbackReviewItem>> GetFeedbackAsync(FeedbackReviewStatus status, int page, CancellationToken cancellationToken)
         {
-            var (feedback, totalCount) = await feedbackRepository.GetPageForReviewAsync(status, page, PageSize, cancellationToken);
+            var feedback = await feedbackRepository.GetPageForReviewAsync(status, page, PageSize, cancellationToken);
 
-            return new PagedResult<FeedbackReviewItem>
-            {
-                Items = feedback.Select(ToReviewItem).ToList(),
-                Page = page,
-                PageSize = PageSize,
-                TotalCount = totalCount
-            };
+            return feedback.Map(ToReviewItem);
         }
 
         public Task AcceptAsync(int feedbackId) =>
@@ -57,8 +51,7 @@ namespace AnimalClassifier.Core.Recognitions.Training
                 throw new RequestRefusedException(unchanged);
             }
 
-            feedback.ReviewStatus = status;
-            feedback.DateReviewed = timeProvider.GetUtcNow().UtcDateTime;
+            feedback.Review(status, timeProvider.GetUtcNow().UtcDateTime);
 
             await unitOfWork.SaveChangesAsync();
         }

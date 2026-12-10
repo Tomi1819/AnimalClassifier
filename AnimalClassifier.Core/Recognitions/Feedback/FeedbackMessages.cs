@@ -6,7 +6,6 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
     /// </summary>
     public static class FeedbackMessages
     {
-        public const string RecognitionNotFound = "The recognition does not exist.";
         public const string FeedbackNotFound = "There is no feedback on this recognition.";
         public const string ImagesOnly = "Feedback can only be given on an image.";
         public const string InvalidVerdict = "Please say whether the model was right.";

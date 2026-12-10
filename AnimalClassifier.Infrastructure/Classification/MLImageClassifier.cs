@@ -18,15 +18,15 @@ namespace AnimalClassifier.Infrastructure.Classification
 
         // Read once, on first use, as the model is loaded once and never
         // changes while the app runs.
-        private readonly Lazy<IReadOnlyList<string>> knownAnimals;
+        private readonly Lazy<KnownAnimals> knownAnimals;
 
         public MLImageClassifier(PredictionEnginePool<ImageData, ImagePrediction> predictionEnginePool)
         {
             this.predictionEnginePool = predictionEnginePool;
-            knownAnimals = new Lazy<IReadOnlyList<string>>(ReadKnownAnimals);
+            knownAnimals = new Lazy<KnownAnimals>(ReadKnownAnimals);
         }
 
-        public IReadOnlyList<string> KnownAnimals => knownAnimals.Value;
+        public KnownAnimals KnownAnimals => knownAnimals.Value;
 
         public Prediction Classify(byte[] image)
         {
@@ -41,7 +41,7 @@ namespace AnimalClassifier.Infrastructure.Classification
 
         // The model names each of its scores after the animal it is for, so
         // the names are the animals it was trained on.
-        private IReadOnlyList<string> ReadKnownAnimals()
+        private KnownAnimals ReadKnownAnimals()
         {
             var engine = predictionEnginePool.GetPredictionEngine();
 
@@ -50,10 +50,7 @@ namespace AnimalClassifier.Infrastructure.Classification
                 var names = default(VBuffer<ReadOnlyMemory<char>>);
                 engine.OutputSchema[ScoreColumn].GetSlotNames(ref names);
 
-                return names.DenseValues()
-                            .Select(name => name.ToString())
-                            .Order(StringComparer.OrdinalIgnoreCase)
-                            .ToList();
+                return new KnownAnimals(names.DenseValues().Select(name => name.ToString()));
             }
             finally
             {

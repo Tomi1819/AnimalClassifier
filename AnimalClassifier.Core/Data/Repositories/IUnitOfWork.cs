@@ -10,6 +10,10 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// <summary>
         /// Saves everything added to a repository since the last save.
         /// </summary>
+        /// <exception cref="DuplicateKeyException">
+        /// When another request added the same first, which leaves nothing
+        /// waiting to be saved.
+        /// </exception>
         Task SaveChangesAsync();
 
         /// <summary>

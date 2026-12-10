@@ -35,7 +35,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var animals = await user.GetFromJsonAsync<List<string>>($"{FeedbackPath}/animals");
 
-            Assert.Equal(Factory.Classifier.KnownAnimals, animals);
+            Assert.Equal(Factory.Classifier.KnownAnimals.Names, animals);
         }
 
         [Fact]
@@ -164,8 +164,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GiveFeedback_WithABlankComment_KeepsNone()
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
-            var request = Correct();
-            request.Comment = "   ";
+            var request = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, Comment = "   " };
 
             var details = await ReadAsync<FeedbackDetails>(await GiveFeedbackAsync(user, recognition, request));
 
@@ -176,8 +175,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GiveFeedback_WithATooLongComment_IsRefused()
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
-            var request = Correct();
-            request.Comment = new string('a', RecognitionFeedback.MaxCommentLength + 1);
+            var request = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, Comment = new string('a', RecognitionFeedback.MaxCommentLength + 1) };
 
             var response = await GiveFeedbackAsync(user, recognition, request);
 
@@ -237,6 +235,20 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.False(feedback.AllowsTraining);
             Assert.Equal(FeedbackReviewStatus.Pending, feedback.ReviewStatus);
             Assert.Null(feedback.DateReviewed);
+        }
+
+        // Each finds no feedback yet, so all but the first to save would add
+        // another; they change that one instead, as they would a moment later.
+        [Fact]
+        public async Task GiveFeedback_ManyTimesAtOnce_KeepsOneFeedback()
+        {
+            var (user, recognition) = await SignInWithRecognitionAsync();
+
+            var responses = await Task.WhenAll(Enumerable.Range(0, 10)
+                .Select(_ => GiveFeedbackAsync(user, recognition, Correct())));
+
+            Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+            Assert.NotNull(await FindFeedbackAsync(recognition.Id));
         }
 
         [Fact]
@@ -354,14 +366,14 @@ namespace AnimalClassifier.Tests.Recognitions
         private static FeedbackRequest UnlistedAnimal(string animal) =>
             new() { Verdict = FeedbackVerdict.UnlistedAnimal, ActualAnimal = animal };
 
-        private async Task<(HttpClient User, AnimalRecognitionLog Recognition)> SignInWithRecognitionAsync()
+        private async Task<(HttpClient User, Recognition Recognition)> SignInWithRecognitionAsync()
         {
             var account = await RegisterAsync();
 
             return (await SignInAsync(account.Email), await AddRecognitionAsync(account.UserId));
         }
 
-        private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, AnimalRecognitionLog recognition, FeedbackRequest request) =>
+        private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
             user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request);
 
         private static async Task AssertRefusedAsync(HttpResponseMessage response, string message)

@@ -4,6 +4,7 @@ namespace AnimalClassifier.Tests.Identity
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity;
+    using AnimalClassifier.Core.Identity.Account;
     using AnimalClassifier.Core.Identity.Account.Models;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
@@ -591,6 +592,21 @@ namespace AnimalClassifier.Tests.Identity
             Assert.NotNull(archive.GetEntry(recognition.File));
         }
 
+        // As it would be for a caller who has gone away.
+        [Fact]
+        public async Task ExportData_Cancelled_Stops()
+        {
+            var account = await RegisterAsync();
+            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
+            await AddUploadAsync(account.UserId);
+
+            using var scope = Factory.Services.CreateScope();
+            var exporter = scope.ServiceProvider.GetRequiredService<IDataExportService>();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => exporter.ExportAsync(account.UserId, new CancellationToken(canceled: true)));
+        }
+
         [Fact]
         public async Task ExportData_LeavesOutOtherAccounts()
         {
@@ -723,7 +739,7 @@ namespace AnimalClassifier.Tests.Identity
 
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
-            Assert.False(await context.AnimalRecognitionLogs.AnyAsync(l => l.UserId == account.UserId));
+            Assert.False(await context.Recognitions.AnyAsync(r => r.UserId == account.UserId));
         }
 
         [Fact]

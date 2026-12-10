@@ -5,11 +5,11 @@ namespace AnimalClassifier.Core.Recognitions.Classification.Models
     /// </summary>
     public class Prediction
     {
-        public string Animal { get; set; } = string.Empty;
+        public required string Animal { get; init; }
 
         /// <summary>
         /// From 0 to 1.
         /// </summary>
-        public float Score { get; set; }
+        public required float Score { get; init; }
     }
 }

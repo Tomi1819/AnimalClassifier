@@ -81,8 +81,8 @@ namespace AnimalClassifier.Controllers
         /// </summary>
         [HttpGet("export")]
         [EnableRateLimiting(RateLimitPolicies.DataExport)]
-        public async Task<IActionResult> ExportData() =>
-            File(await dataExportService.ExportAsync(User.RequiredId()), MediaTypeNames.Application.Zip, ExportFileName());
+        public async Task<IActionResult> ExportData(CancellationToken cancellationToken) =>
+            File(await dataExportService.ExportAsync(User.RequiredId(), cancellationToken), MediaTypeNames.Application.Zip, ExportFileName());
 
         /// <summary>
         /// Nothing is answered, as there is no session left to carry on with.

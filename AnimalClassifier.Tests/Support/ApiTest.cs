@@ -125,7 +125,7 @@ namespace AnimalClassifier.Tests.Support
         /// <param name="predictionScore">
         /// How sure the model was, which is not recorded unless given.
         /// </param>
-        protected async Task<AnimalRecognitionLog> AddRecognitionAsync(
+        protected async Task<Recognition> AddRecognitionAsync(
             string userId,
             string animalName = "Cat",
             string? fileName = null,
@@ -136,20 +136,22 @@ namespace AnimalClassifier.Tests.Support
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
 
-            var log = new AnimalRecognitionLog
-            {
-                AnimalName = animalName,
-                FileName = fileName ?? $"{Guid.NewGuid():N}.jpg",
-                DateRecognized = dateRecognized ?? DateTime.UtcNow,
-                UserId = userId,
-                IsDeleted = isCleared,
-                PredictionScore = predictionScore
-            };
+            var recognition = new Recognition(
+                userId,
+                fileName ?? $"{Guid.NewGuid():N}.jpg",
+                animalName,
+                predictionScore,
+                framesProcessed: null,
+                dateRecognized ?? DateTime.UtcNow);
 
-            context.AnimalRecognitionLogs.Add(log);
+            context.Recognitions.Add(recognition);
+
+            // The app clears a whole history at once, in the database, so
+            // nothing in it clears a single recognition.
+            context.Entry(recognition).Property(r => r.IsCleared).CurrentValue = isCleared;
             await context.SaveChangesAsync();
 
-            return log;
+            return recognition;
         }
 
         protected async Task MakeAdministratorAsync(string userId)

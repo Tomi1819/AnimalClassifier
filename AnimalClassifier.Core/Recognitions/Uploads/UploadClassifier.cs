@@ -21,13 +21,13 @@ namespace AnimalClassifier.Core.Recognitions.Uploads
             this.classificationLimiter = classificationLimiter;
         }
 
-        public async Task<(byte[] Image, Prediction Prediction)> ClassifyImageAsync(byte[] upload, CancellationToken cancellationToken)
+        public async Task<ClassifiedImage> ClassifyImageAsync(byte[] upload, CancellationToken cancellationToken)
         {
             using var turn = await classificationLimiter.WaitTurnAsync(cancellationToken);
 
             var image = imageSanitizer.Sanitize(upload);
 
-            return (image, classifier.Classify(image));
+            return new ClassifiedImage(image, classifier.Classify(image));
         }
 
         // Stopped between frames, as nothing has been recorded yet.

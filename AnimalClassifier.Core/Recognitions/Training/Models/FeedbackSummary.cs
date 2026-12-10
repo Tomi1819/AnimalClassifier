@@ -8,36 +8,36 @@ namespace AnimalClassifier.Core.Recognitions.Training.Models
     /// </summary>
     public class FeedbackSummary
     {
-        public int TotalCount { get; set; }
+        public required int TotalCount { get; init; }
 
-        public int CorrectCount { get; set; }
+        public required int CorrectCount { get; init; }
 
-        public int WrongAnimalCount { get; set; }
+        public required int WrongAnimalCount { get; init; }
 
-        public int UnlistedAnimalCount { get; set; }
+        public required int UnlistedAnimalCount { get; init; }
 
         /// <summary>
         /// How much of the feedback that allows training waits for review.
         /// </summary>
-        public int PendingCount { get; set; }
+        public required int PendingCount { get; init; }
 
         /// <summary>
         /// How much of the feedback that allows training was accepted, which
         /// is what an export holds.
         /// </summary>
-        public int AcceptedCount { get; set; }
+        public required int AcceptedCount { get; init; }
 
-        public int RejectedCount { get; set; }
+        public required int RejectedCount { get; init; }
 
         /// <summary>
         /// The animals the model took for others most often, most first.
         /// </summary>
-        public List<CommonMistake> CommonMistakes { get; set; } = [];
+        public required IReadOnlyList<CommonMistake> CommonMistakes { get; init; }
 
         /// <summary>
         /// The animals the model does not know that users named most, most
         /// first, which are the ones to add to it.
         /// </summary>
-        public List<RequestedAnimal> RequestedAnimals { get; set; } = [];
+        public required IReadOnlyList<RequestedAnimal> RequestedAnimals { get; init; }
     }
 }

@@ -8,11 +8,11 @@
         /// <summary>
         /// Where the file is on disk, for the server to read.
         /// </summary>
-        public string PhysicalPath { get; set; } = string.Empty;
+        public required string PhysicalPath { get; init; }
 
         /// <summary>
         /// The name it was stored under, in its user's folder.
         /// </summary>
-        public string FileName { get; set; } = string.Empty;
+        public required string FileName { get; init; }
     }
 }

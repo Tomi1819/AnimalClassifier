@@ -10,23 +10,23 @@
         /// <summary>
         /// The recognition's id, as the history lists it.
         /// </summary>
-        public int VideoId { get; set; }
+        public required int VideoId { get; init; }
 
         /// <summary>
         /// How many of its frames were classified.
         /// </summary>
-        public int FramesProcessed { get; set; }
+        public required int FramesProcessed { get; init; }
 
         /// <summary>
         /// The animals seen clearly enough to count, strongest first. None for
         /// a video in which no animal was.
         /// </summary>
-        public List<AnimalSummary> TopAnimals { get; set; } = [];
+        public required IReadOnlyList<AnimalSummary> TopAnimals { get; init; }
 
         /// <summary>
         /// A link the video is loaded by, which runs out after an hour; see
         /// <see cref="IMediaLinkService"/>.
         /// </summary>
-        public string VideoPath { get; set; } = string.Empty;
+        public required string VideoPath { get; init; }
     }
 }

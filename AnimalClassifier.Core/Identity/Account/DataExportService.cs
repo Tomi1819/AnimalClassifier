@@ -21,31 +21,33 @@ namespace AnimalClassifier.Core.Identity.Account
 
         private readonly IAccountService accountService;
         private readonly IPasskeyService passkeyService;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitionRepository;
         private readonly IFileStorageService fileStorageService;
 
         public DataExportService(IAccountService accountService,
                                  IPasskeyService passkeyService,
-                                 IRecognitionLogRepository recognitionLogs,
+                                 IRecognitionRepository recognitionRepository,
                                  IFileStorageService fileStorageService)
         {
             this.accountService = accountService;
             this.passkeyService = passkeyService;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitionRepository = recognitionRepository;
             this.fileStorageService = fileStorageService;
         }
 
-        public async Task<Stream> ExportAsync(string userId)
+        // A caller who goes away stops it between files, as nothing is
+        // written but the archive no one will read.
+        public async Task<Stream> ExportAsync(string userId, CancellationToken cancellationToken)
         {
             // Everything is read before the archive is started, so that an
             // account that does not exist fails before any file is made.
             var account = await ReadAccountAsync(userId);
-            var recognitions = await ReadRecognitionsAsync(userId);
+            var recognitions = await ReadRecognitionsAsync(userId, cancellationToken);
             var files = fileStorageService.GetUserFiles(userId);
 
             // On disk rather than in memory, since uploaded videos can make
             // the archive large.
-            return await TemporaryFile.WriteAsync(archive => WriteArchiveAsync(archive, account, recognitions, files));
+            return await TemporaryFile.WriteAsync(archive => WriteArchiveAsync(archive, account, recognitions, files, cancellationToken));
         }
 
         private async Task<ExportedAccount> ReadAccountAsync(string userId)
@@ -64,48 +66,49 @@ namespace AnimalClassifier.Core.Identity.Account
             };
         }
 
-        private async Task<IEnumerable<ExportedRecognition>> ReadRecognitionsAsync(string userId)
+        private async Task<IReadOnlyList<ExportedRecognition>> ReadRecognitionsAsync(string userId, CancellationToken cancellationToken)
         {
-            var logs = await recognitionLogs.GetAllForUserAsync(userId);
+            var recognitions = await recognitionRepository.GetAllForUserAsync(userId, cancellationToken);
 
-            return logs.Select(ToExportedRecognition).ToList();
+            return recognitions.Select(ToExportedRecognition).ToList();
         }
 
         private static async Task WriteArchiveAsync(Stream destination,
                                                     ExportedAccount account,
-                                                    IEnumerable<ExportedRecognition> recognitions,
-                                                    IEnumerable<string> files)
+                                                    IReadOnlyList<ExportedRecognition> recognitions,
+                                                    IEnumerable<string> files,
+                                                    CancellationToken cancellationToken)
         {
             await using var zip = await ZipArchive.CreateAsync(destination, ZipArchiveMode.Create,
-                leaveOpen: true, entryNameEncoding: null);
+                leaveOpen: true, entryNameEncoding: null, cancellationToken);
 
-            await WriteJsonEntryAsync(zip, AccountEntryName, account);
-            await WriteJsonEntryAsync(zip, RecognitionsEntryName, recognitions);
+            await WriteJsonEntryAsync(zip, AccountEntryName, account, cancellationToken);
+            await WriteJsonEntryAsync(zip, RecognitionsEntryName, recognitions, cancellationToken);
 
             foreach (var file in files)
             {
                 // Images and videos are compressed already, and squeezing them
                 // again would cost time for nothing.
-                await zip.CreateEntryFromFileAsync(file, ToArchivePath(file), CompressionLevel.NoCompression);
+                await zip.CreateEntryFromFileAsync(file, ToArchivePath(file), CompressionLevel.NoCompression, cancellationToken);
             }
         }
 
-        private static async Task WriteJsonEntryAsync<T>(ZipArchive zip, string entryName, T value)
+        private static async Task WriteJsonEntryAsync<T>(ZipArchive zip, string entryName, T value, CancellationToken cancellationToken)
         {
-            await using var entry = await zip.CreateEntry(entryName).OpenAsync();
+            await using var entry = await zip.CreateEntry(entryName).OpenAsync(cancellationToken);
 
-            await JsonSerializer.SerializeAsync(entry, value, JsonOptions);
+            await JsonSerializer.SerializeAsync(entry, value, JsonOptions, cancellationToken);
         }
 
-        private static ExportedRecognition ToExportedRecognition(AnimalRecognitionLog log) => new()
+        private static ExportedRecognition ToExportedRecognition(Recognition recognition) => new()
         {
-            RecognizedAnimal = log.AnimalName,
-            PredictionScore = log.PredictionScore,
-            FramesProcessed = log.FramesProcessed,
-            DateRecognized = log.DateRecognized,
-            IsCleared = log.IsDeleted,
-            File = ToArchivePath(log.FileName),
-            Feedback = log.Feedback is null ? null : ToExportedFeedback(log.Feedback)
+            RecognizedAnimal = recognition.AnimalName,
+            PredictionScore = recognition.PredictionScore,
+            FramesProcessed = recognition.FramesProcessed,
+            DateRecognized = recognition.DateRecognized,
+            IsCleared = recognition.IsCleared,
+            File = ToArchivePath(recognition.FileName),
+            Feedback = recognition.Feedback is null ? null : ToExportedFeedback(recognition.Feedback)
         };
 
         private static ExportedFeedback ToExportedFeedback(RecognitionFeedback feedback) => new()

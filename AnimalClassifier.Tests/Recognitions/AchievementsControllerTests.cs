@@ -280,32 +280,31 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Contains(afterFeedback.NewBadges, badge => badge.Id == Badges.FirstFind);
         }
 
-        private static string RecognitionPath(AnimalRecognitionLog recognition) =>
+        private static string RecognitionPath(Recognition recognition) =>
             $"{AchievementsPath}/recognitions/{recognition.Id}";
 
         private static async Task<AchievementProgress> GetAchievementsAsync(HttpClient client, string? timeZone = null) =>
             await ReadAsync<AchievementProgress>(await client.GetAsync(
                 timeZone is null ? AchievementsPath : $"{AchievementsPath}?timeZone={Uri.EscapeDataString(timeZone)}"));
 
-        private static async Task<RecognitionAchievements> GetRecognitionAchievementsAsync(HttpClient client, AnimalRecognitionLog recognition) =>
+        private static async Task<RecognitionAchievements> GetRecognitionAchievementsAsync(HttpClient client, Recognition recognition) =>
             await ReadAsync<RecognitionAchievements>(await client.GetAsync(RecognitionPath(recognition)));
 
         private static BadgeProgress Badge(AchievementProgress achievements, string id) =>
             achievements.Badges.Single(badge => badge.Id == id);
 
-        private static async Task GiveFeedbackAsync(HttpClient user, AnimalRecognitionLog recognition, FeedbackRequest request) =>
+        private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
             (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
 
         // Straight in the database, as an administrator's review would leave
         // it; the review itself is tested in FeedbackReviewControllerTests.
-        private async Task ReviewFeedbackAsync(AnimalRecognitionLog recognition, FeedbackReviewStatus status)
+        private async Task ReviewFeedbackAsync(Recognition recognition, FeedbackReviewStatus status)
         {
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
 
             var feedback = await context.RecognitionFeedback.SingleAsync(f => f.RecognitionId == recognition.Id);
-            feedback.ReviewStatus = status;
-            feedback.DateReviewed = DateTime.UtcNow;
+            feedback.Review(status, DateTime.UtcNow);
 
             await context.SaveChangesAsync();
         }

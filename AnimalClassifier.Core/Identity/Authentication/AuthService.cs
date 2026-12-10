@@ -2,6 +2,7 @@ namespace AnimalClassifier.Core.Identity.Authentication
 {
     using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Data.Repositories;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
     using Microsoft.AspNetCore.Identity;
@@ -22,18 +23,21 @@ namespace AnimalClassifier.Core.Identity.Authentication
         private readonly IPasswordSignInChecker passwordSignInChecker;
         private readonly IAccessTokenIssuer tokenIssuer;
         private readonly IEmailConfirmationService emailConfirmationService;
+        private readonly IUnitOfWork unitOfWork;
         private readonly TimeProvider timeProvider;
 
         public AuthService(UserManager<ApplicationUser> userManager,
                            IPasswordSignInChecker passwordSignInChecker,
                            IAccessTokenIssuer tokenIssuer,
                            IEmailConfirmationService emailConfirmationService,
+                           IUnitOfWork unitOfWork,
                            TimeProvider timeProvider)
         {
             this.userManager = userManager;
             this.passwordSignInChecker = passwordSignInChecker;
             this.tokenIssuer = tokenIssuer;
             this.emailConfirmationService = emailConfirmationService;
+            this.unitOfWork = unitOfWork;
             this.timeProvider = timeProvider;
         }
 
@@ -57,8 +61,15 @@ namespace AnimalClassifier.Core.Identity.Authentication
                 DateRegistered = timeProvider.GetUtcNow().UtcDateTime
             };
 
-            (await userManager.CreateAsync(user, request.Password)).ThrowIfFailed();
-            (await userManager.AddToRoleAsync(user, User)).ThrowIfFailed();
+            // An account without the role every account has could do nothing,
+            // so the two stand or fall together.
+            await unitOfWork.ExecuteInTransactionAsync(async () =>
+            {
+                (await userManager.CreateAsync(user, request.Password)).ThrowIfFailed();
+                (await userManager.AddToRoleAsync(user, User)).ThrowIfFailed();
+            });
+
+            // Only once the account is there for the link to confirm.
             await emailConfirmationService.SendLinkAsync(user);
 
             return new RegisterResponse

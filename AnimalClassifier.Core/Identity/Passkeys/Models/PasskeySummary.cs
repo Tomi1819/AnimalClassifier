@@ -8,10 +8,10 @@ namespace AnimalClassifier.Core.Identity.Passkeys.Models
         /// <summary>
         /// The credential id, in the base64url form it travels in.
         /// </summary>
-        public string Id { get; set; } = string.Empty;
+        public required string Id { get; init; }
 
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; init; }
 
-        public DateTime DateAdded { get; set; }
+        public required DateTime DateAdded { get; init; }
     }
 }

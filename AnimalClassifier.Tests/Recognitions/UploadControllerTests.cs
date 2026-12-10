@@ -625,7 +625,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.DeleteAsync(RecognitionPath(recognition.Id));
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            Assert.Equal(HistoryMessages.RecognitionNotFound, (await response.Content.ReadFromJsonAsync<MessageResponse>())!.Message);
+            Assert.Equal(RecognitionMessages.RecognitionNotFound, (await response.Content.ReadFromJsonAsync<MessageResponse>())!.Message);
             var owner = await SignInAsync(other.Email);
             Assert.Equal(1, await owner.GetFromJsonAsync<int>(StatisticsTotalPath));
         }

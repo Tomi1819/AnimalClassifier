@@ -9,6 +9,7 @@
     using AnimalClassifier.Core.Recognitions.Uploads.Models;
     using Microsoft.Extensions.Logging;
     using System.Globalization;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
     using static AnimalClassifier.Core.Recognitions.Uploads.UploadMessages;
 
     public partial class UploadService : IUploadService
@@ -25,7 +26,7 @@
         private readonly IUploadClassifier uploadClassifier;
         private readonly IFileStorageService fileStorage;
         private readonly IMediaLinkService mediaLinks;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitions;
         private readonly IUnitOfWork unitOfWork;
         private readonly TimeProvider timeProvider;
         private readonly ILogger<UploadService> logger;
@@ -33,7 +34,7 @@
         public UploadService(IUploadClassifier uploadClassifier,
                              IFileStorageService fileStorage,
                              IMediaLinkService mediaLinks,
-                             IRecognitionLogRepository recognitionLogs,
+                             IRecognitionRepository recognitions,
                              IUnitOfWork unitOfWork,
                              TimeProvider timeProvider,
                              ILogger<UploadService> logger)
@@ -41,7 +42,7 @@
             this.uploadClassifier = uploadClassifier;
             this.fileStorage = fileStorage;
             this.mediaLinks = mediaLinks;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitions = recognitions;
             this.unitOfWork = unitOfWork;
             this.timeProvider = timeProvider;
             this.logger = logger;
@@ -58,10 +59,10 @@
             await using var content = new MemoryStream(image);
             var storedFile = await fileStorage.SaveAsync(userId, content, MediaFile.StoredImageExtension);
 
-            var log = await RemovingOnFailureAsync(storedFile, () =>
+            var recognition = await RemovingOnFailureAsync(storedFile, () =>
                 RecordAsync(userId, storedFile, prediction.Animal, prediction.Score, framesProcessed: null));
 
-            return ToImageUploadResult(log);
+            return ToImageUploadResult(recognition);
         }
 
         public async Task<VideoUploadResult> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken)
@@ -79,11 +80,11 @@
                 var topAnimals = VideoSummary.TopAnimals(frames);
                 var strongest = topAnimals.FirstOrDefault();
 
-                var log = await RecordAsync(userId, storedFile, strongest?.Animal ?? UnrecognisedAnimal, strongest?.Score ?? 0, frames.Count);
+                var recognition = await RecordAsync(userId, storedFile, strongest?.Animal ?? UnrecognisedAnimal, strongest?.Score ?? 0, frames.Count);
 
                 return new VideoUploadResult
                 {
-                    VideoId = log.Id,
+                    VideoId = recognition.Id,
                     FramesProcessed = frames.Count,
                     TopAnimals = topAnimals.Select(ToAnimalSummary).ToList(),
                     VideoPath = mediaLinks.CreateLink(userId, storedFile.FileName)
@@ -93,10 +94,10 @@
 
         public async Task<ImageUploadResult> GetImageUploadAsync(string userId, int recognitionId, CancellationToken cancellationToken)
         {
-            var log = await recognitionLogs.GetForUserAsync(userId, recognitionId, cancellationToken)
+            var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)
                 ?? throw new NotFoundException(RecognitionNotFound);
 
-            return ToImageUploadResult(log);
+            return ToImageUploadResult(recognition);
         }
 
         private async Task<StoredFile> StoreAsync(string userId, UploadedFile file)
@@ -106,22 +107,14 @@
             return await fileStorage.SaveAsync(userId, content, Path.GetExtension(file.FileName));
         }
 
-        private async Task<AnimalRecognitionLog> RecordAsync(string userId, StoredFile storedFile, string animal, float score, int? framesProcessed)
+        private async Task<Recognition> RecordAsync(string userId, StoredFile storedFile, string animal, float score, int? framesProcessed)
         {
-            var log = new AnimalRecognitionLog
-            {
-                UserId = userId,
-                FileName = storedFile.FileName,
-                AnimalName = animal,
-                PredictionScore = score,
-                FramesProcessed = framesProcessed,
-                DateRecognized = timeProvider.GetUtcNow().UtcDateTime
-            };
+            var recognition = new Recognition(userId, storedFile.FileName, animal, score, framesProcessed, timeProvider.GetUtcNow().UtcDateTime);
 
-            recognitionLogs.Add(log);
+            recognitions.Add(recognition);
             await unitOfWork.SaveChangesAsync();
 
-            return log;
+            return recognition;
         }
 
         // A file without a recognition would be nobody's to see or delete, so
@@ -163,13 +156,13 @@
             return buffer.ToArray();
         }
 
-        private ImageUploadResult ToImageUploadResult(AnimalRecognitionLog log) => new()
+        private ImageUploadResult ToImageUploadResult(Recognition recognition) => new()
         {
-            ImageId = log.Id,
-            ImagePath = mediaLinks.CreateLink(log.UserId, log.FileName),
-            RecognizedAnimal = log.AnimalName,
-            DateRecognized = log.DateRecognized,
-            PredictionScore = log.PredictionScore
+            ImageId = recognition.Id,
+            ImagePath = mediaLinks.CreateLink(recognition.UserId, recognition.FileName),
+            RecognizedAnimal = recognition.AnimalName,
+            DateRecognized = recognition.DateRecognized,
+            PredictionScore = recognition.PredictionScore
         };
 
         private static AnimalSummary ToAnimalSummary(Prediction animal) => new()

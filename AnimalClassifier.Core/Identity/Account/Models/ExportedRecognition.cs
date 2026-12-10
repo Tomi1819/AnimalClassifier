@@ -5,31 +5,31 @@ namespace AnimalClassifier.Core.Identity.Account.Models
     /// </summary>
     public class ExportedRecognition
     {
-        public string RecognizedAnimal { get; set; } = string.Empty;
+        public required string RecognizedAnimal { get; init; }
 
-        public float PredictionScore { get; set; }
+        public required float PredictionScore { get; init; }
 
         /// <summary>
         /// The number of frames examined; null for an image.
         /// </summary>
-        public int? FramesProcessed { get; set; }
+        public int? FramesProcessed { get; init; }
 
-        public DateTime DateRecognized { get; set; }
+        public required DateTime DateRecognized { get; init; }
 
         /// <summary>
         /// Whether the owner cleared it from their history. It is still kept,
         /// and counted by the statistics, so the copy includes it.
         /// </summary>
-        public bool IsCleared { get; set; }
+        public required bool IsCleared { get; init; }
 
         /// <summary>
         /// The uploaded image or video, as a path inside the archive.
         /// </summary>
-        public string File { get; set; } = string.Empty;
+        public required string File { get; init; }
 
         /// <summary>
         /// What the owner said of it; null when they said nothing.
         /// </summary>
-        public ExportedFeedback? Feedback { get; set; }
+        public ExportedFeedback? Feedback { get; init; }
     }
 }

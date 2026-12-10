@@ -14,7 +14,7 @@ namespace AnimalClassifier.Core.Data.Queries
         /// Whether case matters is the database's collation's to say, and SQL
         /// Server's default ignores it.
         /// </summary>
-        Task<IReadOnlyList<(string AnimalName, int Count)>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken);
+        Task<IReadOnlyList<AnimalCount>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken);
 
         /// <summary>
         /// The most recent recognitions of each of the animals, by the user, in
@@ -22,6 +22,6 @@ namespace AnimalClassifier.Core.Data.Queries
         /// Each animal's are together, most recent first.
         /// </summary>
         /// <param name="countPerAnimal">How many to read of each animal at most.</param>
-        Task<IReadOnlyList<AnimalRecognitionLog>> GetLatestByAnimalsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, int countPerAnimal, CancellationToken cancellationToken);
+        Task<IReadOnlyList<Recognition>> GetLatestByAnimalsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, int countPerAnimal, CancellationToken cancellationToken);
     }
 }

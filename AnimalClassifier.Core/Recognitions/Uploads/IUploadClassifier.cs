@@ -23,7 +23,7 @@ namespace AnimalClassifier.Core.Recognitions.Uploads
         /// <exception cref="ServiceBusyException">
         /// When too many uploads are waiting for a turn already.
         /// </exception>
-        Task<(byte[] Image, Prediction Prediction)> ClassifyImageAsync(byte[] upload, CancellationToken cancellationToken);
+        Task<ClassifiedImage> ClassifyImageAsync(byte[] upload, CancellationToken cancellationToken);
 
         /// <summary>
         /// Classifies the frames sampled from a stored video, one at a time.

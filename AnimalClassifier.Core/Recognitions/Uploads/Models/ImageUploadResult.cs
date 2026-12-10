@@ -10,18 +10,18 @@
         /// <summary>
         /// The recognition's id, which <c>GET api/upload/{id}</c> reads it back by.
         /// </summary>
-        public int ImageId { get; set; }
+        public required int ImageId { get; init; }
 
         /// <summary>
         /// A link the image is loaded by, which runs out after an hour; see
         /// <see cref="IMediaLinkService"/>.
         /// </summary>
-        public string ImagePath { get; set; } = string.Empty;
+        public required string ImagePath { get; init; }
 
-        public string RecognizedAnimal { get; set; } = string.Empty;
+        public required string RecognizedAnimal { get; init; }
 
-        public DateTime DateRecognized { get; set; }
+        public required DateTime DateRecognized { get; init; }
 
-        public float PredictionScore { get; set; }
+        public required float PredictionScore { get; init; }
     }
 }

@@ -37,9 +37,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var prediction = classifier.Classify(SolidImage());
 
-            Assert.Contains(prediction.Animal, classifier.KnownAnimals);
-            Assert.Equal(classifier.KnownAnimals.Order(StringComparer.OrdinalIgnoreCase), classifier.KnownAnimals);
-            Assert.Equal(classifier.KnownAnimals.Distinct().Count(), classifier.KnownAnimals.Count);
+            Assert.Contains(prediction.Animal, classifier.KnownAnimals.Names);
         }
 
         private MLImageClassifier CreateClassifier() =>

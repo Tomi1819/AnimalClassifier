@@ -22,6 +22,5 @@ namespace AnimalClassifier.Core.Recognitions.Uploads
         public const string ImageTooLarge = "The image is too large. It can be at most {0} megapixels.";
 
         public const string UnsupportedVideo = "Only MP4, MOV and AVI videos can be uploaded.";
-        public const string RecognitionNotFound = "The recognition does not exist.";
     }
 }

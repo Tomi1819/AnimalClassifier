@@ -9,12 +9,12 @@ namespace AnimalClassifier.Core.Recognitions.Achievements.Models
         /// <summary>
         /// The level it took them up to; null when it took them up none.
         /// </summary>
-        public AchievementLevel? NewLevel { get; set; }
+        public AchievementLevel? NewLevel { get; init; }
 
         /// <summary>
         /// The badges it earned them, in the order they are shown; none when
         /// it earned none.
         /// </summary>
-        public List<BadgeProgress> NewBadges { get; set; } = [];
+        public required IReadOnlyList<BadgeProgress> NewBadges { get; init; }
     }
 }

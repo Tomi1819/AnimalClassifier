@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Core.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
 
     /// <summary>
@@ -10,17 +11,17 @@ namespace AnimalClassifier.Core.Data.Repositories
     /// Counting them for the statistics is IRecognitionStatisticsQueries' to
     /// do, and searching them IRecognitionSearchQueries'.
     /// </summary>
-    public interface IRecognitionLogRepository
+    public interface IRecognitionRepository
     {
         /// <summary>
         /// Adds a recognition, which is stored on the next save.
         /// </summary>
-        void Add(AnimalRecognitionLog log);
+        void Add(Recognition recognition);
 
         /// <summary>
         /// One recognition, if it exists and belongs to the user.
         /// </summary>
-        Task<AnimalRecognitionLog?> GetForUserAsync(string userId, int id, CancellationToken cancellationToken);
+        Task<Recognition?> GetForUserAsync(string userId, int id, CancellationToken cancellationToken);
 
         /// <summary>
         /// One page of the recognitions belonging to one user that they have
@@ -28,13 +29,13 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// it, and how many there are on every page together.
         /// </summary>
         /// <param name="page">Which page, counted from 1.</param>
-        Task<(IReadOnlyList<AnimalRecognitionLog> Logs, int TotalCount)> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
+        Task<PagedResult<Recognition>> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
 
         /// <summary>
         /// Every recognition one user made, cleared ones included, most recent
         /// first, each with any feedback they gave on it.
         /// </summary>
-        Task<IReadOnlyList<AnimalRecognitionLog>> GetAllForUserAsync(string userId);
+        Task<IReadOnlyList<Recognition>> GetAllForUserAsync(string userId, CancellationToken cancellationToken);
 
         /// <summary>
         /// The number of recognitions in each of the given users' history, so
