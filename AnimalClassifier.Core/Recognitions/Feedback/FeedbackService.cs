@@ -40,15 +40,9 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
 
         public async Task<PagedResult<FeedbackItem>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken)
         {
-            var (feedback, totalCount) = await feedbackRepository.GetPageForUserAsync(userId, page, PageSize, cancellationToken);
+            var feedback = await feedbackRepository.GetPageForUserAsync(userId, page, PageSize, cancellationToken);
 
-            return new PagedResult<FeedbackItem>
-            {
-                Items = feedback.Select(ToFeedbackItem).ToList(),
-                Page = page,
-                PageSize = PageSize,
-                TotalCount = totalCount
-            };
+            return feedback.Map(ToFeedbackItem);
         }
 
         // A caller who goes away stops it before anything is written.

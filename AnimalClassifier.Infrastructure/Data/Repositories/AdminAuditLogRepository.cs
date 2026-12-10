@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Infrastructure.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
     using Microsoft.EntityFrameworkCore;
@@ -15,19 +16,13 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
 
         public void Add(AdminAuditLog log) => context.AdminAuditLogs.Add(log);
 
-        public async Task<(IReadOnlyList<AdminAuditLog> Logs, int TotalCount)> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken)
-        {
-            var totalCount = await context.AdminAuditLogs.CountAsync(cancellationToken);
-            var logs = await context.AdminAuditLogs
+        public Task<PagedResult<AdminAuditLog>> GetPageAsync(int page, int pageSize, CancellationToken cancellationToken) =>
+            context.AdminAuditLogs
                 .AsNoTracking()
                 .Include(l => l.Admin)
                 .Include(l => l.User)
                 .OrderByDescending(l => l.Id)
-                .TakePage(page, pageSize)
-                .ToListAsync(cancellationToken);
-
-            return (logs, totalCount);
-        }
+                .ToPageAsync(page, pageSize, cancellationToken);
 
         public async Task DetachUserAsync(string userId)
         {

@@ -38,26 +38,20 @@
 
         public async Task<PagedResult<AdminUserItem>> GetUsersAsync(string? search, int page, CancellationToken cancellationToken)
         {
-            var (pageOfUsers, totalCount) = await users.GetPageAsync(search, page, PageSize, cancellationToken);
-            var recognitionCounts = await recognitionLogs.CountHistoryByUserAsync(pageOfUsers.Select(u => u.Id), cancellationToken);
+            var pageOfUsers = await users.GetPageAsync(search, page, PageSize, cancellationToken);
+            var recognitionCounts = await recognitionLogs.CountHistoryByUserAsync(pageOfUsers.Items.Select(u => u.Id), cancellationToken);
             var adminIds = (await userManager.GetUsersInRoleAsync(Admin)).Select(u => u.Id).ToHashSet();
 
-            return new PagedResult<AdminUserItem>
+            return pageOfUsers.Map(user => new AdminUserItem
             {
-                Items = pageOfUsers.Select(user => new AdminUserItem
-                {
-                    Id = user.Id,
-                    FullName = user.FullName,
-                    Email = user.Email ?? string.Empty,
-                    DateRegistered = user.DateRegistered,
-                    IsAdmin = adminIds.Contains(user.Id),
-                    IsLocked = user.LockoutEnd > timeProvider.GetUtcNow(),
-                    RecognitionCount = recognitionCounts.GetValueOrDefault(user.Id)
-                }).ToList(),
-                Page = page,
-                PageSize = PageSize,
-                TotalCount = totalCount
-            };
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                DateRegistered = user.DateRegistered,
+                IsAdmin = adminIds.Contains(user.Id),
+                IsLocked = user.LockoutEnd > timeProvider.GetUtcNow(),
+                RecognitionCount = recognitionCounts.GetValueOrDefault(user.Id)
+            });
         }
 
         public Task LockUserAsync(string adminId, string userId) =>
@@ -82,21 +76,15 @@
 
         public async Task<PagedResult<AdminAuditLogItem>> GetAuditLogAsync(int page, CancellationToken cancellationToken)
         {
-            var (logs, totalCount) = await auditLogs.GetPageAsync(page, PageSize, cancellationToken);
+            var logs = await auditLogs.GetPageAsync(page, PageSize, cancellationToken);
 
-            return new PagedResult<AdminAuditLogItem>
+            return logs.Map(log => new AdminAuditLogItem
             {
-                Items = logs.Select(log => new AdminAuditLogItem
-                {
-                    Action = log.Action.ToString(),
-                    DatePerformed = log.DatePerformed,
-                    AdminEmail = DescribeAccount(log.Admin),
-                    UserEmail = DescribeAccount(log.User)
-                }).ToList(),
-                Page = page,
-                PageSize = PageSize,
-                TotalCount = totalCount
-            };
+                Action = log.Action.ToString(),
+                DatePerformed = log.DatePerformed,
+                AdminEmail = DescribeAccount(log.Admin),
+                UserEmail = DescribeAccount(log.User)
+            });
         }
 
         private async Task ChangeUserAsync(string adminId, string userId, AdminAction action, Func<ApplicationUser, Task<IdentityResult>> change)

@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Core.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
 
     /// <summary>
@@ -28,7 +29,7 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// it, and how many there are on every page together.
         /// </summary>
         /// <param name="page">Which page, counted from 1.</param>
-        Task<(IReadOnlyList<AnimalRecognitionLog> Logs, int TotalCount)> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
+        Task<PagedResult<AnimalRecognitionLog>> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
 
         /// <summary>
         /// Every recognition one user made, cleared ones included, most recent

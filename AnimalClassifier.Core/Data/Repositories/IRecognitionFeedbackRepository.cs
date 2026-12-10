@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Core.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
 
     /// <summary>
@@ -33,14 +34,14 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// first, each with its recognition, cleared ones included, and how
         /// much they have given in all.
         /// </summary>
-        Task<(IReadOnlyList<RecognitionFeedback> Feedback, int TotalCount)> GetPageForUserAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
+        Task<PagedResult<RecognitionFeedback>> GetPageForUserAsync(string userId, int page, int pageSize, CancellationToken cancellationToken);
 
         /// <summary>
         /// One page of the feedback that allows training and is in one state
         /// of review, in the order it was given, each with its recognition,
         /// and how much there is in that state in all.
         /// </summary>
-        Task<(IReadOnlyList<RecognitionFeedback> Feedback, int TotalCount)> GetPageForReviewAsync(FeedbackReviewStatus status, int page, int pageSize, CancellationToken cancellationToken);
+        Task<PagedResult<RecognitionFeedback>> GetPageForReviewAsync(FeedbackReviewStatus status, int page, int pageSize, CancellationToken cancellationToken);
 
         /// <summary>
         /// One feedback, if it exists and allows training. It is tracked, so a

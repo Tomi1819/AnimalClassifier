@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Infrastructure.Data.Repositories
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
     using Microsoft.EntityFrameworkCore;
@@ -22,20 +23,12 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
         public Task<AnimalRecognitionLog?> GetForUserAsync(string userId, int id, CancellationToken cancellationToken) =>
             Logs.FirstOrDefaultAsync(l => l.Id == id && l.UserId == userId, cancellationToken);
 
-        public async Task<(IReadOnlyList<AnimalRecognitionLog> Logs, int TotalCount)> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken)
-        {
-            var history = Logs.Where(l => l.UserId == userId && !l.IsDeleted);
-
-            var totalCount = await history.CountAsync(cancellationToken);
-            var logs = await history
+        public Task<PagedResult<AnimalRecognitionLog>> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) =>
+            Logs.Where(l => l.UserId == userId && !l.IsDeleted)
                 .Include(l => l.Feedback)
                 .OrderByDescending(l => l.DateRecognized)
                 .ThenByDescending(l => l.Id)
-                .TakePage(page, pageSize)
-                .ToListAsync(cancellationToken);
-
-            return (logs, totalCount);
-        }
+                .ToPageAsync(page, pageSize, cancellationToken);
 
         public async Task<IReadOnlyList<AnimalRecognitionLog>> GetAllForUserAsync(string userId) =>
             await Logs.Where(l => l.UserId == userId)

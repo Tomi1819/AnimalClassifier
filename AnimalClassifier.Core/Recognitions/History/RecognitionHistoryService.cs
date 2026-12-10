@@ -36,15 +36,9 @@ namespace AnimalClassifier.Core.Recognitions.History
 
         public async Task<PagedResult<RecognitionHistoryItem>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken)
         {
-            var (logs, totalCount) = await recognitionLogs.GetHistoryPageAsync(userId, page, PageSize, cancellationToken);
+            var logs = await recognitionLogs.GetHistoryPageAsync(userId, page, PageSize, cancellationToken);
 
-            return new PagedResult<RecognitionHistoryItem>
-            {
-                Items = logs.Select(ToHistoryItem).ToList(),
-                Page = page,
-                PageSize = PageSize,
-                TotalCount = totalCount
-            };
+            return logs.Map(ToHistoryItem);
         }
 
         public async Task ClearHistoryAsync(string userId)

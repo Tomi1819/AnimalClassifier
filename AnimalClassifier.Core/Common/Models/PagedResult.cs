@@ -19,5 +19,17 @@ namespace AnimalClassifier.Core.Common.Models
         /// How many items the whole list holds.
         /// </summary>
         public int TotalCount { get; set; }
+
+        /// <summary>
+        /// The same page, with each of its items made into another.
+        /// </summary>
+        public PagedResult<TResult> Map<TResult>(Func<T, TResult> map) =>
+            new()
+            {
+                Items = Items.Select(map).ToList(),
+                Page = Page,
+                PageSize = PageSize,
+                TotalCount = TotalCount
+            };
     }
 }
