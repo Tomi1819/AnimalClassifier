@@ -6,7 +6,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
     using AnimalClassifier.Core.Recognitions.Collection.Models;
     using AnimalClassifier.Core.Recognitions.Media;
     using Microsoft.Extensions.Options;
-    using static AnimalClassifier.Core.Recognitions.Collection.CollectionMessages;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
 
     // The database counts and picks the images, so what is read grows with the
     // animals the model knows rather than with every recognition the user made.

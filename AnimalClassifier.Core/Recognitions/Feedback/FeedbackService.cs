@@ -8,6 +8,7 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
     using AnimalClassifier.Core.Recognitions.Media;
     using static AnimalClassifier.Core.Recognitions.Feedback.FeedbackMessages;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
 
     public class FeedbackService : IFeedbackService
     {

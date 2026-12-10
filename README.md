@@ -786,7 +786,7 @@ AnimalClassifier.Core/             What the app does
     Passwords/                     The password rules, confirming one, and resetting a forgotten one
     Passkeys/                      Registering, using and removing passkeys
     Account/                       A signed-in user's own account: profile, name, password, export, deletion
-  Recognitions/                    Recognising animals, and reading the recognitions back; MediaFile sits here
+  Recognitions/                    Recognising animals, and reading the recognitions back; MediaFile and RecognitionMessages sit here
     Media/                         The expiring links an uploaded image or video is loaded by
     Classification/                What the model and the video reader are asked for, and the turns uploads wait for
     Uploads/                       Checking and storing an upload, and recording what was recognised in it

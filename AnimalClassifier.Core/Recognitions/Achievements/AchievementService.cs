@@ -6,7 +6,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
     using AnimalClassifier.Core.Recognitions.Classification;
     using AnimalClassifier.Core.Recognitions.Collection;
     using Microsoft.Extensions.Options;
-    using static AnimalClassifier.Core.Recognitions.Achievements.AchievementMessages;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
 
     // Nothing is stored: the user's recognitions are read in one query, a
     // short row each, and the rules run over them here, where they can be

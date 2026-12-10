@@ -9,6 +9,7 @@
     using AnimalClassifier.Core.Recognitions.Uploads.Models;
     using Microsoft.Extensions.Logging;
     using System.Globalization;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
     using static AnimalClassifier.Core.Recognitions.Uploads.UploadMessages;
 
     public partial class UploadService : IUploadService

@@ -9,7 +9,7 @@ namespace AnimalClassifier.Core.Recognitions.History
     using AnimalClassifier.Core.Recognitions.History.Models;
     using AnimalClassifier.Core.Recognitions.Media;
     using Microsoft.Extensions.Logging;
-    using static AnimalClassifier.Core.Recognitions.History.HistoryMessages;
+    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
 
     public partial class RecognitionHistoryService : IRecognitionHistoryService
     {
