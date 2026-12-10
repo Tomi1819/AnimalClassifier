@@ -1,4 +1,5 @@
 using AnimalClassifier.Cors;
+using AnimalClassifier.ErrorHandling;
 using AnimalClassifier.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,6 +42,9 @@ app.UseForwardedHeaders();
 
 // Next, so that a failure anywhere after it is answered in the same shape.
 app.UseExceptionHandler();
+
+// And one answered with a status alone, such as a request without a session.
+app.UseStatusCodePages(StatusCodeResponse.WriteAsync);
 
 app.UseSecurityHeaders();
 

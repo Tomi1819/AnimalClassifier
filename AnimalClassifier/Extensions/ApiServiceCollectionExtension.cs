@@ -23,6 +23,10 @@ namespace AnimalClassifier.Extensions
         /// <see cref="InvalidModelStateResponse"/>;
         /// </description></item>
         /// <item><description>
+        /// a failure ASP.NET Core answers with a status alone, by
+        /// <see cref="StatusCodeResponse"/>;
+        /// </description></item>
+        /// <item><description>
         /// anything else, by <see cref="UnexpectedExceptionHandler"/>.
         /// </description></item>
         /// </list>
@@ -31,7 +35,13 @@ namespace AnimalClassifier.Extensions
         {
             services.AddControllers(options => options.Filters.Add<DomainExceptionFilter>())
                 .ConfigureApiBehaviorOptions(options =>
-                    options.InvalidModelStateResponseFactory = InvalidModelStateResponse.Create);
+                {
+                    options.InvalidModelStateResponseFactory = InvalidModelStateResponse.Create;
+
+                    // A status alone, such as that of a body the API does not
+                    // read, is left for StatusCodeResponse to give its message.
+                    options.SuppressMapClientErrors = true;
+                });
 
             services.AddExceptionHandler<UnexpectedExceptionHandler>();
 

@@ -661,8 +661,11 @@ Every failure is answered with a message for the user, in one shape:
 | ------ | ---- |
 | `400 Bad Request` | The request was understood and refused, such as a wrong password or an unsupported file, or it could not be read, such as a number out of range. |
 | `401 Unauthorized` | Signing in failed, or the request's token is missing or no longer valid. |
-| `404 Not Found` | What the request names does not exist, or is not the caller's to see. |
+| `403 Forbidden` | The account lacks the role the request needs, such as an administrator's. |
+| `404 Not Found` | What the request names does not exist, or is not the caller's to see, or the API serves nothing at its address. |
+| `405 Method Not Allowed` | The address does not take the request's method. |
 | `413 Payload Too Large` | The request was larger than the endpoint reads, and was cut off unread. |
+| `415 Unsupported Media Type` | The request's body is of a type the endpoint does not read. |
 | `429 Too Many Requests` | A rate limit was reached. |
 | `500 Internal Server Error` | Something failed inside the app. It is logged, and the message says only that something went wrong. |
 | `503 Service Unavailable` | Too many uploads are waiting to be worked on already. Trying again shortly may well succeed. |
