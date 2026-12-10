@@ -4,12 +4,17 @@ namespace AnimalClassifier.Core.Identity.Authentication
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.Extensions.Options;
+    using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
-    using System.IdentityModel.Tokens.Jwt;
     using System.Security.Claims;
 
     public class AccessTokenIssuer : IAccessTokenIssuer
     {
+        // The handler JwtBearer validates tokens with. Each claim keeps the
+        // name given here, which is the one the frontend reads, and the only
+        // time written is the expiry.
+        private static readonly JsonWebTokenHandler TokenHandler = new() { SetDefaultTimesOnTokenCreation = false };
+
         private readonly UserManager<ApplicationUser> userManager;
         private readonly JwtSettings jwtSettings;
         private readonly TimeProvider timeProvider;
@@ -44,17 +49,23 @@ namespace AnimalClassifier.Core.Identity.Authentication
 
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
-            var token = new JwtSecurityToken(
-                issuer: jwtSettings.Issuer,
-                audience: jwtSettings.Audience,
-                expires: expiration,
-                claims: claims,
-                signingCredentials: new SigningCredentials(jwtSettings.CreateSigningKey(), SecurityAlgorithms.HmacSha256));
+            // The token holds its expiry in whole seconds, and the client is
+            // told the same time.
+            var expires = DateTimeOffset.FromUnixTimeSeconds(EpochTime.GetIntDate(expiration)).UtcDateTime;
+
+            var token = TokenHandler.CreateToken(new SecurityTokenDescriptor
+            {
+                Issuer = jwtSettings.Issuer,
+                Audience = jwtSettings.Audience,
+                Expires = expires,
+                Subject = new ClaimsIdentity(claims),
+                SigningCredentials = new SigningCredentials(jwtSettings.CreateSigningKey(), SecurityAlgorithms.HmacSha256)
+            });
 
             return new LoginResponse
             {
-                Token = new JwtSecurityTokenHandler().WriteToken(token),
-                Expiration = token.ValidTo,
+                Token = token,
+                Expiration = expires,
                 Roles = roles.ToList()
             };
         }
