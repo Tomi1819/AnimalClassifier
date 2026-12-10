@@ -9,7 +9,7 @@
     /// <summary>
     /// Figures about the signed-in user's own recognitions.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/statistics")]
     [ApiController]
     [Authorize]
     public class StatisticsController : ControllerBase

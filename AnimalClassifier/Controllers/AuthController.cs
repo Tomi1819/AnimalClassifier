@@ -15,7 +15,7 @@ namespace AnimalClassifier.Controllers
     using static AnimalClassifier.Core.Identity.EmailConfirmation.EmailConfirmationMessages;
     using static AnimalClassifier.Core.Identity.Passwords.PasswordMessages;
 
-    [Route("api/[controller]")]
+    [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {

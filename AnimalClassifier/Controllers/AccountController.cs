@@ -17,7 +17,7 @@ namespace AnimalClassifier.Controllers
     /// to it. Resetting a forgotten password is for someone who cannot sign in,
     /// so it lives on the auth controller instead.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/account")]
     [ApiController]
     [Authorize]
     public class AccountController : ControllerBase

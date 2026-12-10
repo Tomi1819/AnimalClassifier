@@ -8,7 +8,7 @@
     using Microsoft.AspNetCore.Mvc;
     using System.ComponentModel.DataAnnotations;
 
-    [Route("api/[controller]")]
+    [Route("api/admin")]
     [ApiController]
     [Authorize(Roles = RoleConstants.Admin)]
     public class AdminController : ControllerBase

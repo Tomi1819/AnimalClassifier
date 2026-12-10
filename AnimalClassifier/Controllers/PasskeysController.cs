@@ -11,7 +11,7 @@ namespace AnimalClassifier.Controllers
     /// owns it, so all of this is for a caller who is already signed in;
     /// signing in with a passkey lives on the auth controller.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/passkeys")]
     [ApiController]
     [Authorize]
     public class PasskeysController : ControllerBase
