@@ -2,7 +2,6 @@ namespace AnimalClassifier.Core.Recognitions.History
 {
     using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Common.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
 
     /// <summary>
     /// A user's own recognitions, as their history lists them.
@@ -14,7 +13,16 @@ namespace AnimalClassifier.Core.Recognitions.History
         /// any they have cleared.
         /// </summary>
         /// <param name="page">Which page, counted from 1.</param>
-        Task<PagedResult<RecognitionHistoryItem>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken);
+        Task<PagedResult<RecognitionDetails>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// One of a user's recognitions, whether or not it was cleared.
+        /// </summary>
+        /// <exception cref="NotFoundException">
+        /// When the user has no such recognition, which is also the answer for
+        /// another user's, so that ids cannot be tested for by asking.
+        /// </exception>
+        Task<RecognitionDetails> GetRecognitionAsync(string userId, int recognitionId, CancellationToken cancellationToken);
 
         /// <summary>
         /// Clears one user's history. The recognitions are kept, so the

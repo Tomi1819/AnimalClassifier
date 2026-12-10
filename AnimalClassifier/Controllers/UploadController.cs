@@ -35,15 +35,19 @@
         {
             var result = await uploadService.UploadImageAsync(User.RequiredId(), formFile.ToUploadedFile(), cancellationToken);
 
-            return CreatedAtAction(nameof(GetImageUpload), new { id = result.ImageId }, result);
+            return CreatedAtAction(nameof(GetRecognition), new { id = result.Id }, result);
         }
 
         [HttpPost("video")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(UploadValidator.MaxRequestSize)]
         [EnableRateLimiting(RateLimitPolicies.Upload)]
-        public async Task<IActionResult> UploadVideo([FromForm] IFormFile videoFile, CancellationToken cancellationToken) =>
-            Ok(await uploadService.UploadVideoAsync(User.RequiredId(), videoFile.ToUploadedFile(), cancellationToken));
+        public async Task<IActionResult> UploadVideo([FromForm] IFormFile videoFile, CancellationToken cancellationToken)
+        {
+            var result = await uploadService.UploadVideoAsync(User.RequiredId(), videoFile.ToUploadedFile(), cancellationToken);
+
+            return CreatedAtAction(nameof(GetRecognition), new { id = result.Id }, result);
+        }
 
         /// <summary>
         /// One page of the signed-in user's own recognitions, most recent
@@ -69,12 +73,12 @@
         }
 
         /// <summary>
-        /// One of the signed-in user's image uploads, which an upload's
-        /// answer points to.
+        /// One of the signed-in user's recognitions, image or video, which an
+        /// upload's answer points to.
         /// </summary>
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetImageUpload(int id, CancellationToken cancellationToken) =>
-            Ok(await uploadService.GetImageUploadAsync(User.RequiredId(), id, cancellationToken));
+        public async Task<IActionResult> GetRecognition(int id, CancellationToken cancellationToken) =>
+            Ok(await historyService.GetRecognitionAsync(User.RequiredId(), id, cancellationToken));
 
         /// <summary>
         /// Deletes one of the signed-in user's recognitions, image or video,

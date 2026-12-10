@@ -2,8 +2,8 @@ namespace AnimalClassifier.Tests.Recognitions
 {
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
     using AnimalClassifier.Infrastructure.Data;
     using AnimalClassifier.Tests.Support;
     using Microsoft.EntityFrameworkCore;
@@ -298,12 +298,12 @@ namespace AnimalClassifier.Tests.Recognitions
             var (other, othersRecognition) = await SignInWithRecognitionAsync();
             (await GiveFeedbackAsync(other, othersRecognition, Correct())).EnsureSuccessStatusCode();
 
-            var result = await user.GetFromJsonAsync<PagedResult<FeedbackItem>>(FeedbackPath);
+            var result = await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(FeedbackPath);
 
             Assert.Equal(2, result!.TotalCount);
-            Assert.Equal([first.Id, second.Id], result.Items.Select(item => item.RecognitionId));
+            Assert.Equal([first.Id, second.Id], result.Items.Select(item => item.Id));
             Assert.Equal(first.AnimalName, result.Items[0].RecognizedAnimal);
-            Assert.Equal("Wolf", result.Items[0].Feedback.ActualAnimal);
+            Assert.Equal("Wolf", result.Items[0].Feedback?.ActualAnimal);
         }
 
         // So that the user can still withdraw it.
@@ -315,8 +315,8 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.DeleteAsync(HistoryPath)).EnsureSuccessStatusCode();
 
-            var result = await user.GetFromJsonAsync<PagedResult<FeedbackItem>>(FeedbackPath);
-            Assert.Equal(recognition.Id, Assert.Single(result!.Items).RecognitionId);
+            var result = await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(FeedbackPath);
+            Assert.Equal(recognition.Id, Assert.Single(result!.Items).Id);
         }
 
         [Fact]
@@ -336,7 +336,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var result = await user.GetFromJsonAsync<PagedResult<FeedbackItem>>($"{FeedbackPath}?page={int.MaxValue}");
+            var result = await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{FeedbackPath}?page={int.MaxValue}");
 
             Assert.Empty(result!.Items);
         }
@@ -350,7 +350,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var without = await AddRecognitionAsync(account.UserId, dateRecognized: DateTime.UtcNow.AddMinutes(-1));
             (await GiveFeedbackAsync(user, withFeedback, UnlistedAnimal("Capybara"))).EnsureSuccessStatusCode();
 
-            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items;
+            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items;
 
             Assert.Equal([withFeedback.Id, without.Id], history.Select(item => item.Id));
             Assert.Equal("capybara", history[0].Feedback!.ActualAnimal);

@@ -20,11 +20,11 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
         IReadOnlyList<string> GetKnownAnimals();
 
         /// <summary>
-        /// One page of the feedback the user has given, most recently given
-        /// first, including on recognitions they have cleared from their
-        /// history, so that they can still withdraw it.
+        /// One page of the recognitions the user has given feedback on, each
+        /// with its feedback, most recently given first. Those cleared from
+        /// their history are included, so that they can still withdraw it.
         /// </summary>
-        Task<PagedResult<FeedbackItem>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken);
+        Task<PagedResult<RecognitionDetails>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken);
 
         /// <summary>
         /// Gives feedback on one of the user's recognitions, in place of any

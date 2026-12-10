@@ -38,11 +38,11 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
 
         public IReadOnlyList<string> GetKnownAnimals() => classifier.KnownAnimals.Names;
 
-        public async Task<PagedResult<FeedbackItem>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken)
+        public async Task<PagedResult<RecognitionDetails>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken)
         {
             var feedback = await feedbackRepository.GetPageForUserAsync(userId, page, PageSize, cancellationToken);
 
-            return feedback.Map(ToFeedbackItem);
+            return feedback.Map(ToDetails);
         }
 
         // A caller who goes away stops it before anything is written.
@@ -105,14 +105,9 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             return FeedbackDetails.From(feedback);
         }
 
-        private FeedbackItem ToFeedbackItem(RecognitionFeedback feedback) => new()
-        {
-            RecognitionId = feedback.RecognitionId,
-            ImagePath = mediaLinks.CreateLink(feedback.Recognition.UserId, feedback.Recognition.FileName),
-            RecognizedAnimal = feedback.Recognition.AnimalName,
-            PredictionScore = feedback.Recognition.PredictionScore,
-            DateRecognized = feedback.Recognition.DateRecognized,
-            Feedback = FeedbackDetails.From(feedback)
-        };
+        // The recognition, as every list shows one, with the feedback it was
+        // read with.
+        private RecognitionDetails ToDetails(RecognitionFeedback feedback) =>
+            RecognitionDetails.From(feedback.Recognition, mediaLinks.CreateLink(feedback.Recognition.UserId, feedback.Recognition.FileName));
     }
 }

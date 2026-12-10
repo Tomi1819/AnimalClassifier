@@ -337,6 +337,19 @@ glimpse; a video in which none does is recorded as `Unknown`.
 An upload that fails at any step leaves nothing behind: no file, and no
 recognition in the history.
 
+An upload is answered `201 Created`, with a `Location` header pointing to the
+recognition it made, and the recognition as every answer shows one:
+
+```json
+{ "id": 42, "mediaPath": "/api/media/...", "isVideo": false, "recognizedAnimal": "fox", "predictionScore": 0.93, "framesProcessed": null, "dateRecognized": "2026-12-11T09:15:00Z", "feedback": null }
+```
+
+A score is a number from 0 to 1. A video's `recognizedAnimal` is the animal
+seen in it most clearly, or `Unknown`, with its average score, and its answer
+adds `topAnimals`, each `{ animalName, averageScore }`, strongest first, which
+only its upload tells, as they are not kept. `GET /api/upload/{id}` answers any
+of the signed-in user's recognitions the same way, cleared or not.
+
 A request more than a megabyte larger than the largest file is cut off unread
 and answered `413 Payload Too Large`; one just over the limit is still read, so
 that it can be told how large a file may be. One account may upload only so
@@ -385,7 +398,8 @@ answered `404 Not Found`, as one that does not exist is.
 
 `GET /api/upload/history?page=1` answers one page of the signed-in user's
 recognitions, most recent first, 20 to a page, as
-`{ items, page, pageSize, totalCount }`. The page counts from 1, and is the
+`{ items, page, pageSize, totalCount }`, each a recognition as an upload's
+answer shows it. The page counts from 1, and is the
 first unless given; one past the last has no items. An administrator reads any
 user's the same way, from `GET /api/admin/users/{id}/history?page=1`.
 
@@ -586,8 +600,9 @@ animal. `PUT /api/feedback/{recognitionId}` takes:
 A comment is optional, of at most 500 characters. The answer is the feedback as
 it is kept. A recognition has one feedback at most, so giving it again replaces
 it, and `DELETE /api/feedback/{recognitionId}` withdraws it. `GET /api/feedback`
-lists one page of what the user has given, most recently given first, and each
-history entry carries its feedback as well.
+lists one page of the recognitions the user has given feedback on, each with
+its feedback, most recently given first, and each history entry carries its
+feedback as well.
 
 Only an image's recognition takes feedback. A video's names only the animal
 seen in it most, so it cannot say which frames were wrong, and has no image of
@@ -789,7 +804,7 @@ AnimalClassifier.Core/             What the app does
     Passwords/                     The password rules, confirming one, and resetting a forgotten one
     Passkeys/                      Registering, using and removing passkeys
     Account/                       A signed-in user's own account: profile, name, password, export, deletion
-  Recognitions/                    Recognising animals, and reading the recognitions back; MediaFile and RecognitionMessages sit here
+  Recognitions/                    Recognising animals, and reading the recognitions back; MediaFile, RecognitionMessages and RecognitionDetails, the shape every answer shows a recognition in, sit here
     Media/                         The expiring links an uploaded image or video is loaded by
     Classification/                What the model and the video reader are asked for, and the turns uploads wait for
     Uploads/                       Checking and storing an upload, and recording what was recognised in it

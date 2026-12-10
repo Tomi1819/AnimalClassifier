@@ -4,7 +4,7 @@
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity.Authentication.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Tests.Support;
     using System.Globalization;
     using System.Net;
@@ -58,7 +58,7 @@
             var account = await RegisterAsync();
             var recognition = await AddRecognitionAsync(account.UserId);
 
-            var result = await admin.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>($"{UsersPath}/{account.UserId}/history");
+            var result = await admin.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{UsersPath}/{account.UserId}/history");
 
             Assert.Equal(1, result!.TotalCount);
             Assert.Equal(recognition.Id, Assert.Single(result.Items).Id);

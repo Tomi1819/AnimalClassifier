@@ -2,7 +2,7 @@ namespace AnimalClassifier.Tests.Recognitions
 {
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Identity.Authentication.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.Media;
     using AnimalClassifier.Infrastructure.Storage;
     using AnimalClassifier.Tests.Support;
@@ -86,7 +86,7 @@ namespace AnimalClassifier.Tests.Recognitions
             await AddRecognitionAsync(account.UserId, fileName: fileName);
 
             var user = await SignInAsync(account.Email);
-            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
+            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
             Assert.StartsWith($"/{MediaLinkService.Route}/", item.MediaPath);
 
             return item.MediaPath;

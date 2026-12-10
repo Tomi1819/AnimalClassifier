@@ -5,8 +5,6 @@ namespace AnimalClassifier.Core.Recognitions.History
     using AnimalClassifier.Core.Common.Storage;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
-    using AnimalClassifier.Core.Recognitions.Feedback.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
     using AnimalClassifier.Core.Recognitions.Media;
     using Microsoft.Extensions.Logging;
     using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
@@ -34,11 +32,19 @@ namespace AnimalClassifier.Core.Recognitions.History
             this.logger = logger;
         }
 
-        public async Task<PagedResult<RecognitionHistoryItem>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken)
+        public async Task<PagedResult<RecognitionDetails>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken)
         {
             var history = await recognitions.GetHistoryPageAsync(userId, page, PageSize, cancellationToken);
 
-            return history.Map(ToHistoryItem);
+            return history.Map(ToDetails);
+        }
+
+        public async Task<RecognitionDetails> GetRecognitionAsync(string userId, int recognitionId, CancellationToken cancellationToken)
+        {
+            var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)
+                ?? throw new NotFoundException(RecognitionNotFound);
+
+            return ToDetails(recognition);
         }
 
         public async Task ClearHistoryAsync(string userId)
@@ -77,17 +83,8 @@ namespace AnimalClassifier.Core.Recognitions.History
             }
         }
 
-        private RecognitionHistoryItem ToHistoryItem(Recognition recognition) => new()
-        {
-            Id = recognition.Id,
-            MediaPath = mediaLinks.CreateLink(recognition.UserId, recognition.FileName),
-            RecognizedAnimal = recognition.AnimalName,
-            DateRecognized = recognition.DateRecognized,
-            PredictionScore = recognition.PredictionScore,
-            FramesProcessed = recognition.FramesProcessed,
-            IsVideo = MediaFile.IsVideo(recognition.FileName),
-            Feedback = recognition.Feedback is null ? null : FeedbackDetails.From(recognition.Feedback)
-        };
+        private RecognitionDetails ToDetails(Recognition recognition) =>
+            RecognitionDetails.From(recognition, mediaLinks.CreateLink(recognition.UserId, recognition.FileName));
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Cleared {Count} recognition(s) from the history of user {UserId}.")]
         private partial void LogHistoryCleared(int count, string userId);

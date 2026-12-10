@@ -6,7 +6,6 @@ namespace AnimalClassifier.Tests.Recognitions
     using AnimalClassifier.Core.Recognitions.Classification;
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
     using AnimalClassifier.Core.Recognitions.History;
-    using AnimalClassifier.Core.Recognitions.History.Models;
     using AnimalClassifier.Core.Recognitions.Media;
     using AnimalClassifier.Core.Recognitions.Uploads;
     using AnimalClassifier.Core.Recognitions.Uploads.Models;
@@ -94,13 +93,14 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.PostAsync(ImagePath, ImageForm(ImageNamed(fileName), fileName, contentType));
 
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-            var result = (await response.Content.ReadFromJsonAsync<ImageUploadResult>())!;
+            var result = (await response.Content.ReadFromJsonAsync<RecognitionDetails>())!;
             Assert.Equal(Factory.Classifier.Animal, result.RecognizedAnimal);
-            Assert.StartsWith($"/{MediaLinkService.Route}/", result.ImagePath);
-            Assert.DoesNotContain(account.UserId, result.ImagePath);
+            Assert.False(result.IsVideo);
+            Assert.StartsWith($"/{MediaLinkService.Route}/", result.MediaPath);
+            Assert.DoesNotContain(account.UserId, result.MediaPath);
 
-            var readBack = await user.GetFromJsonAsync<ImageUploadResult>(response.Headers.Location);
-            Assert.Equal(result.ImageId, readBack!.ImageId);
+            var readBack = await user.GetFromJsonAsync<RecognitionDetails>(response.Headers.Location);
+            Assert.Equal(result.Id, readBack!.Id);
         }
 
         // Whatever it came as, so that what is classified, shown and exported
@@ -126,10 +126,10 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var result = await ReadAsync<ImageUploadResult>(await user.PostAsync(ImagePath, ImageForm(Jpeg)));
+            var result = await ReadAsync<RecognitionDetails>(await user.PostAsync(ImagePath, ImageForm(Jpeg)));
 
-            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
-            Assert.Equal(result.ImageId, item.Id);
+            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
+            Assert.Equal(result.Id, item.Id);
             Assert.False(item.IsVideo);
         }
 
@@ -374,7 +374,26 @@ namespace AnimalClassifier.Tests.Recognitions
 
             Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
             Assert.Empty(UploadedFiles(account.UserId));
-            Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
+            Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
+        }
+
+        [Fact]
+        public async Task UploadVideo_IsRecognisedAndPointsToItself()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+
+            var response = await user.PostAsync(VideoPath, VideoForm());
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var result = (await response.Content.ReadFromJsonAsync<VideoRecognitionDetails>())!;
+            Assert.True(result.IsVideo);
+            Assert.Equal(Factory.Classifier.Animal, result.RecognizedAnimal);
+            Assert.StartsWith($"/{MediaLinkService.Route}/", result.MediaPath);
+
+            var readBack = await user.GetFromJsonAsync<RecognitionDetails>(response.Headers.Location);
+            Assert.Equal(result.Id, readBack!.Id);
+            Assert.True(readBack.IsVideo);
         }
 
         [Fact]
@@ -383,15 +402,15 @@ namespace AnimalClassifier.Tests.Recognitions
             var user = await SignInAsync((await RegisterAsync()).Email);
             Factory.FrameSampler.Frames = 4;
 
-            var result = await ReadAsync<VideoUploadResult>(await user.PostAsync(VideoPath, VideoForm()));
+            var result = await ReadAsync<VideoRecognitionDetails>(await user.PostAsync(VideoPath, VideoForm()));
 
             Assert.Equal(4, result.FramesProcessed);
             var animal = Assert.Single(result.TopAnimals);
-            Assert.Equal(Factory.Classifier.Animal, animal.Animal);
-            Assert.Equal("0.90", animal.AverageScore);
+            Assert.Equal(Factory.Classifier.Animal, animal.AnimalName);
+            Assert.Equal(Factory.Classifier.Score, animal.AverageScore, 0.0001f);
 
-            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
-            Assert.Equal(result.VideoId, item.Id);
+            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
+            Assert.Equal(result.Id, item.Id);
             Assert.True(item.IsVideo);
             Assert.Equal(4, item.FramesProcessed);
         }
@@ -432,7 +451,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var response = await user.PostAsync(VideoPath, AviForm("AVI "u8));
 
-            Assert.Equal(Factory.FrameSampler.Frames, (await ReadAsync<VideoUploadResult>(response)).FramesProcessed);
+            Assert.Equal(Factory.FrameSampler.Frames, (await ReadAsync<VideoRecognitionDetails>(response)).FramesProcessed);
         }
 
         // A RIFF file can hold sound as well as video, which only the type
@@ -453,10 +472,10 @@ namespace AnimalClassifier.Tests.Recognitions
             var user = await SignInAsync((await RegisterAsync()).Email);
             Factory.FrameSampler.Frames = VideoSummary.MinFrames - 1;
 
-            var result = await ReadAsync<VideoUploadResult>(await user.PostAsync(VideoPath, VideoForm()));
+            var result = await ReadAsync<VideoRecognitionDetails>(await user.PostAsync(VideoPath, VideoForm()));
 
             Assert.Empty(result.TopAnimals);
-            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
+            var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
             Assert.Equal(UploadService.UnrecognisedAnimal, item.RecognizedAnimal);
         }
 
@@ -483,7 +502,7 @@ namespace AnimalClassifier.Tests.Recognitions
             await AddRecognitionAsync((await RegisterAsync()).UserId);
             var user = await SignInAsync(account.Email);
 
-            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items;
+            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items;
 
             Assert.Equal([newer.Id, older.Id], history.Select(item => item.Id));
             Assert.True(history[0].IsVideo);
@@ -500,8 +519,8 @@ namespace AnimalClassifier.Tests.Recognitions
             }
             var user = await SignInAsync(account.Email);
 
-            var first = (await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!;
-            var second = (await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>($"{HistoryPath}?page=2"))!;
+            var first = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!;
+            var second = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{HistoryPath}?page=2"))!;
 
             Assert.Equal(RecognitionHistoryService.PageSize + 1, first.TotalCount);
             Assert.Equal(RecognitionHistoryService.PageSize, first.Items.Count);
@@ -528,7 +547,7 @@ namespace AnimalClassifier.Tests.Recognitions
             await AddRecognitionAsync(account.UserId);
             var user = await SignInAsync(account.Email);
 
-            var result = await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>($"{HistoryPath}?page={int.MaxValue}");
+            var result = await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{HistoryPath}?page={int.MaxValue}");
 
             Assert.Empty(result!.Items);
             Assert.Equal(1, result.TotalCount);
@@ -545,7 +564,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.DeleteAsync(HistoryPath);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-            Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items);
+            Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
         }
 
         [Fact]
@@ -570,7 +589,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.DeleteAsync(RecognitionPath(deleted.Id));
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>(HistoryPath))!.Items;
+            var history = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items;
             Assert.Equal(kept.Id, Assert.Single(history).Id);
             Assert.Equal(1, await user.GetFromJsonAsync<int>(StatisticsTotalPath));
         }
@@ -593,9 +612,9 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var upload = await ReadAsync<ImageUploadResult>(await user.PostAsync(ImagePath, ImageForm(Jpeg)));
+            var upload = await ReadAsync<RecognitionDetails>(await user.PostAsync(ImagePath, ImageForm(Jpeg)));
 
-            (await user.DeleteAsync(RecognitionPath(upload.ImageId))).EnsureSuccessStatusCode();
+            (await user.DeleteAsync(RecognitionPath(upload.Id))).EnsureSuccessStatusCode();
 
             Assert.Empty(UploadedFiles(account.UserId));
         }
@@ -611,7 +630,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.DeleteAsync(RecognitionPath(recognition.Id))).EnsureSuccessStatusCode();
 
-            Assert.Empty((await user.GetFromJsonAsync<PagedResult<FeedbackItem>>("/api/feedback"))!.Items);
+            Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>("/api/feedback"))!.Items);
         }
 
         // Told apart from one that does not exist by nothing, as reading one is.

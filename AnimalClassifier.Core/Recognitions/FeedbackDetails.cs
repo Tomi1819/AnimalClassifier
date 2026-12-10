@@ -1,4 +1,4 @@
-namespace AnimalClassifier.Core.Recognitions.Feedback.Models
+namespace AnimalClassifier.Core.Recognitions
 {
     using AnimalClassifier.Core.Data.Entities;
     using System.Text.Json.Serialization;
