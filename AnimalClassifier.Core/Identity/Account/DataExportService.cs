@@ -35,17 +35,19 @@ namespace AnimalClassifier.Core.Identity.Account
             this.fileStorageService = fileStorageService;
         }
 
-        public async Task<Stream> ExportAsync(string userId)
+        // A caller who goes away stops it between files, as nothing is
+        // written but the archive no one will read.
+        public async Task<Stream> ExportAsync(string userId, CancellationToken cancellationToken)
         {
             // Everything is read before the archive is started, so that an
             // account that does not exist fails before any file is made.
             var account = await ReadAccountAsync(userId);
-            var recognitions = await ReadRecognitionsAsync(userId);
+            var recognitions = await ReadRecognitionsAsync(userId, cancellationToken);
             var files = fileStorageService.GetUserFiles(userId);
 
             // On disk rather than in memory, since uploaded videos can make
             // the archive large.
-            return await TemporaryFile.WriteAsync(archive => WriteArchiveAsync(archive, account, recognitions, files));
+            return await TemporaryFile.WriteAsync(archive => WriteArchiveAsync(archive, account, recognitions, files, cancellationToken));
         }
 
         private async Task<ExportedAccount> ReadAccountAsync(string userId)
@@ -64,37 +66,38 @@ namespace AnimalClassifier.Core.Identity.Account
             };
         }
 
-        private async Task<IEnumerable<ExportedRecognition>> ReadRecognitionsAsync(string userId)
+        private async Task<IReadOnlyList<ExportedRecognition>> ReadRecognitionsAsync(string userId, CancellationToken cancellationToken)
         {
-            var recognitions = await recognitionRepository.GetAllForUserAsync(userId);
+            var recognitions = await recognitionRepository.GetAllForUserAsync(userId, cancellationToken);
 
             return recognitions.Select(ToExportedRecognition).ToList();
         }
 
         private static async Task WriteArchiveAsync(Stream destination,
                                                     ExportedAccount account,
-                                                    IEnumerable<ExportedRecognition> recognitions,
-                                                    IEnumerable<string> files)
+                                                    IReadOnlyList<ExportedRecognition> recognitions,
+                                                    IEnumerable<string> files,
+                                                    CancellationToken cancellationToken)
         {
             await using var zip = await ZipArchive.CreateAsync(destination, ZipArchiveMode.Create,
-                leaveOpen: true, entryNameEncoding: null);
+                leaveOpen: true, entryNameEncoding: null, cancellationToken);
 
-            await WriteJsonEntryAsync(zip, AccountEntryName, account);
-            await WriteJsonEntryAsync(zip, RecognitionsEntryName, recognitions);
+            await WriteJsonEntryAsync(zip, AccountEntryName, account, cancellationToken);
+            await WriteJsonEntryAsync(zip, RecognitionsEntryName, recognitions, cancellationToken);
 
             foreach (var file in files)
             {
                 // Images and videos are compressed already, and squeezing them
                 // again would cost time for nothing.
-                await zip.CreateEntryFromFileAsync(file, ToArchivePath(file), CompressionLevel.NoCompression);
+                await zip.CreateEntryFromFileAsync(file, ToArchivePath(file), CompressionLevel.NoCompression, cancellationToken);
             }
         }
 
-        private static async Task WriteJsonEntryAsync<T>(ZipArchive zip, string entryName, T value)
+        private static async Task WriteJsonEntryAsync<T>(ZipArchive zip, string entryName, T value, CancellationToken cancellationToken)
         {
-            await using var entry = await zip.CreateEntry(entryName).OpenAsync();
+            await using var entry = await zip.CreateEntry(entryName).OpenAsync(cancellationToken);
 
-            await JsonSerializer.SerializeAsync(entry, value, JsonOptions);
+            await JsonSerializer.SerializeAsync(entry, value, JsonOptions, cancellationToken);
         }
 
         private static ExportedRecognition ToExportedRecognition(Recognition recognition) => new()

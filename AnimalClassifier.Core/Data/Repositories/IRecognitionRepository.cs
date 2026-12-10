@@ -35,7 +35,7 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// Every recognition one user made, cleared ones included, most recent
         /// first, each with any feedback they gave on it.
         /// </summary>
-        Task<IReadOnlyList<Recognition>> GetAllForUserAsync(string userId);
+        Task<IReadOnlyList<Recognition>> GetAllForUserAsync(string userId, CancellationToken cancellationToken);
 
         /// <summary>
         /// The number of recognitions in each of the given users' history, so

@@ -23,6 +23,6 @@ namespace AnimalClassifier.Core.Identity.Account
         /// <exception cref="NotFoundException">
         /// When the account does not exist.
         /// </exception>
-        Task<Stream> ExportAsync(string userId);
+        Task<Stream> ExportAsync(string userId, CancellationToken cancellationToken);
     }
 }

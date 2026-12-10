@@ -30,12 +30,12 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
                 .ThenByDescending(r => r.Id)
                 .ToPageAsync(page, pageSize, cancellationToken);
 
-        public async Task<IReadOnlyList<Recognition>> GetAllForUserAsync(string userId) =>
+        public async Task<IReadOnlyList<Recognition>> GetAllForUserAsync(string userId, CancellationToken cancellationToken) =>
             await Recognitions
                 .Where(r => r.UserId == userId)
                 .Include(r => r.Feedback)
                 .OrderByDescending(r => r.DateRecognized)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
         public Task<Dictionary<string, int>> CountHistoryByUserAsync(IEnumerable<string> userIds, CancellationToken cancellationToken) =>
             Recognitions.Where(r => userIds.Contains(r.UserId) && !r.IsCleared)

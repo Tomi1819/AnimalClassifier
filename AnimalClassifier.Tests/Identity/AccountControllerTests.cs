@@ -4,6 +4,7 @@ namespace AnimalClassifier.Tests.Identity
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity;
+    using AnimalClassifier.Core.Identity.Account;
     using AnimalClassifier.Core.Identity.Account.Models;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
@@ -589,6 +590,21 @@ namespace AnimalClassifier.Tests.Identity
             var recognition = Assert.Single(await ReadJsonEntryAsync<List<ExportedRecognition>>(archive, RecognitionsEntry));
             Assert.Equal(UploadedFileEntry, recognition.File);
             Assert.NotNull(archive.GetEntry(recognition.File));
+        }
+
+        // As it would be for a caller who has gone away.
+        [Fact]
+        public async Task ExportData_Cancelled_Stops()
+        {
+            var account = await RegisterAsync();
+            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
+            await AddUploadAsync(account.UserId);
+
+            using var scope = Factory.Services.CreateScope();
+            var exporter = scope.ServiceProvider.GetRequiredService<IDataExportService>();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => exporter.ExportAsync(account.UserId, new CancellationToken(canceled: true)));
         }
 
         [Fact]
