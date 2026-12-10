@@ -85,7 +85,7 @@ namespace AnimalClassifier.Core.Recognitions.History
             DateRecognized = recognition.DateRecognized,
             PredictionScore = recognition.PredictionScore,
             FramesProcessed = recognition.FramesProcessed,
-            IsVideo = !MediaFile.IsImage(recognition.FileName),
+            IsVideo = MediaFile.IsVideo(recognition.FileName),
             Feedback = recognition.Feedback is null ? null : FeedbackDetails.From(recognition.Feedback)
         };
 
