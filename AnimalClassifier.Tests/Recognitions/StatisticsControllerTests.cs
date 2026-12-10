@@ -9,7 +9,7 @@
     public class StatisticsControllerTests : ApiTest
     {
         private const string TotalPath = "/api/statistics/total";
-        private const string TopAnimalsPath = "/api/statistics/top-animal";
+        private const string TopAnimalsPath = "/api/statistics/top-animals";
         private const string ActivityPath = "/api/statistics/activity";
         private const int Days = 7;
 

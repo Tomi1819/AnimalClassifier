@@ -66,7 +66,7 @@ namespace AnimalClassifier.Controllers
         public async Task<IActionResult> ExportTrainingData(CancellationToken cancellationToken) =>
             File(await trainingDataExporter.ExportAsync(cancellationToken), MediaTypeNames.Application.Zip, ExportFileName());
 
-        [HttpPost("{id}/accept")]
+        [HttpPost("{id:int}/accept")]
         public async Task<IActionResult> Accept(int id)
         {
             await reviewService.AcceptAsync(id);
@@ -74,7 +74,7 @@ namespace AnimalClassifier.Controllers
             return NoContent();
         }
 
-        [HttpPost("{id}/reject")]
+        [HttpPost("{id:int}/reject")]
         public async Task<IActionResult> Reject(int id)
         {
             await reviewService.RejectAsync(id);

@@ -15,7 +15,6 @@ namespace AnimalClassifier.Tests.Recognitions
     public class CollectionControllerTests : ApiTest
     {
         private const string CollectionPath = "/api/collection";
-        private const string FeedbackPath = "/api/feedback";
 
         // Sure enough to find an animal however the minimum is set.
         private const float SureScore = 1f;
@@ -256,7 +255,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task GetFind_WithoutToken_ReturnsUnauthorized()
         {
-            var response = await Factory.CreateClient().GetAsync($"{CollectionPath}/recognitions/1");
+            var response = await Factory.CreateClient().GetAsync("/api/recognitions/1/find");
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
@@ -380,7 +379,7 @@ namespace AnimalClassifier.Tests.Recognitions
             (await client.GetFromJsonAsync<CollectionProgress>(CollectionPath))!;
 
         private static string FindPath(Recognition recognition) =>
-            $"{CollectionPath}/recognitions/{recognition.Id}";
+            $"/api/recognitions/{recognition.Id}/find";
 
         private static async Task<CollectionFind> GetFindAsync(HttpClient client, Recognition recognition) =>
             (await client.GetFromJsonAsync<CollectionFind>(FindPath(recognition)))!;
@@ -390,7 +389,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
         // Through the endpoint the dashboard confirms an animal by.
         private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
-            (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
         /// <summary>
         /// Adds an image's recognition along with its file, without which a

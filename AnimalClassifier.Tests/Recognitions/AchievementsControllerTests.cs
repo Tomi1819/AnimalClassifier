@@ -23,7 +23,6 @@ namespace AnimalClassifier.Tests.Recognitions
     {
         private const string AchievementsPath = "/api/achievements";
         private const string CollectionPath = "/api/collection";
-        private const string FeedbackPath = "/api/feedback";
         private const string TokyoTimeZone = "Asia/Tokyo";
         private const string UnknownTimeZone = "Nowhere/Nothing";
 
@@ -164,7 +163,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task GetRecognitionAchievements_WithoutToken_ReturnsUnauthorized()
         {
-            var response = await Factory.CreateClient().GetAsync($"{AchievementsPath}/recognitions/1");
+            var response = await Factory.CreateClient().GetAsync("/api/recognitions/1/achievements");
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
@@ -185,7 +184,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await user.GetAsync($"{AchievementsPath}/recognitions/{int.MaxValue}");
+            var response = await user.GetAsync($"/api/recognitions/{int.MaxValue}/achievements");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -281,7 +280,7 @@ namespace AnimalClassifier.Tests.Recognitions
         }
 
         private static string RecognitionPath(Recognition recognition) =>
-            $"{AchievementsPath}/recognitions/{recognition.Id}";
+            $"/api/recognitions/{recognition.Id}/achievements";
 
         private static async Task<AchievementProgress> GetAchievementsAsync(HttpClient client, string? timeZone = null) =>
             await ReadAsync<AchievementProgress>(await client.GetAsync(
@@ -294,7 +293,7 @@ namespace AnimalClassifier.Tests.Recognitions
             achievements.Badges.Single(badge => badge.Id == id);
 
         private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
-            (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
         // Straight in the database, as an administrator's review would leave
         // it; the review itself is tested in FeedbackReviewControllerTests.

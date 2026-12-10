@@ -9,7 +9,7 @@ namespace AnimalClassifier.Controllers
     /// The animals the model knows, and which of them the signed-in user has
     /// found.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api")]
     [ApiController]
     [Authorize]
     public class CollectionController : ControllerBase
@@ -21,7 +21,7 @@ namespace AnimalClassifier.Controllers
             this.collectionService = collectionService;
         }
 
-        [HttpGet]
+        [HttpGet("collection")]
         public async Task<IActionResult> GetCollection(CancellationToken cancellationToken) =>
             Ok(await collectionService.GetCollectionAsync(User.RequiredId(), cancellationToken));
 
@@ -30,7 +30,7 @@ namespace AnimalClassifier.Controllers
         /// the dashboard tells them once it is made, and again once they say
         /// whether the model was right.
         /// </summary>
-        [HttpGet("recognitions/{recognitionId}")]
+        [HttpGet("recognitions/{recognitionId:int}/find")]
         public async Task<IActionResult> GetFind(int recognitionId, CancellationToken cancellationToken) =>
             Ok(await collectionService.GetFindAsync(User.RequiredId(), recognitionId, cancellationToken));
     }

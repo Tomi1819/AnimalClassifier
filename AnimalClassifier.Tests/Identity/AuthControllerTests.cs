@@ -25,7 +25,7 @@
         private const string LoginPath = "/api/auth/login";
         private const string ForgotPasswordPath = "/api/auth/forgot-password";
         private const string ResetPasswordPath = "/api/auth/reset-password";
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
         private const string AccountPath = "/api/account";
         private const string RegisterPath = "/api/auth/register";
 

@@ -28,7 +28,7 @@
         public async Task<IActionResult> GetTotal(CancellationToken cancellationToken) =>
             Ok(await statisticsService.GetTotalRecognitionsAsync(User.RequiredId(), cancellationToken));
 
-        [HttpGet("top-animal")]
+        [HttpGet("top-animals")]
         public async Task<IActionResult> GetTopAnimals(CancellationToken cancellationToken) =>
             Ok(await statisticsService.GetMostCommonAnimalsAsync(User.RequiredId(), cancellationToken));
 

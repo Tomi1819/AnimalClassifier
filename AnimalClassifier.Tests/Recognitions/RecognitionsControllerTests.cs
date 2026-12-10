@@ -30,11 +30,11 @@ namespace AnimalClassifier.Tests.Recognitions
     /// in one class run one at a time, so a test can set them without
     /// another seeing it.
     /// </summary>
-    public class UploadControllerTests : ApiTest
+    public class RecognitionsControllerTests : ApiTest
     {
-        private const string ImagePath = "/api/upload/image";
-        private const string VideoPath = "/api/upload/video";
-        private const string HistoryPath = "/api/upload/history";
+        private const string ImagePath = "/api/recognitions/images";
+        private const string VideoPath = "/api/recognitions/videos";
+        private const string HistoryPath = "/api/history";
         private const string StatisticsTotalPath = "/api/statistics/total";
         private const string JpegContentType = "image/jpeg";
         private const string Mp4ContentType = "video/mp4";
@@ -56,7 +56,7 @@ namespace AnimalClassifier.Tests.Recognitions
             .. "GPS 42.6977 N, 23.3219 E"u8
         ];
 
-        public UploadControllerTests(ApiFactory factory)
+        public RecognitionsControllerTests(ApiFactory factory)
             : base(factory)
         {
             Factory.Classifier.Fails = false;
@@ -482,13 +482,23 @@ namespace AnimalClassifier.Tests.Recognitions
         // Told apart from one that does not exist by nothing, so that ids
         // cannot be tested for by asking.
         [Fact]
-        public async Task GetImageUpload_AnotherUsers_ReturnsNotFound()
+        public async Task GetRecognition_AnotherUsers_ReturnsNotFound()
         {
             var other = await RegisterAsync();
             var recognition = await AddRecognitionAsync(other.Id);
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await user.GetAsync($"/api/upload/{recognition.Id}");
+            var response = await user.GetAsync(RecognitionPath(recognition.Id));
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetRecognition_ByWhatIsNotAnId_ReturnsNotFound()
+        {
+            var user = await SignInAsync((await RegisterAsync()).Email);
+
+            var response = await user.GetAsync("/api/recognitions/latest");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -626,7 +636,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var recognition = await AddRecognitionAsync(account.Id);
             var user = await SignInAsync(account.Email);
             var feedback = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, AllowsTraining = true };
-            (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", feedback)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"{RecognitionPath(recognition.Id)}/feedback", feedback)).EnsureSuccessStatusCode();
 
             (await user.DeleteAsync(RecognitionPath(recognition.Id))).EnsureSuccessStatusCode();
 
@@ -649,10 +659,10 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(1, await owner.GetFromJsonAsync<int>(StatisticsTotalPath));
         }
 
-        private static string RecognitionPath(int id) => $"/api/upload/{id}";
+        private static string RecognitionPath(int id) => $"/api/recognitions/{id}";
 
         private static MultipartFormDataContent ImageForm(byte[] content, string fileName = "cat.jpg", string contentType = JpegContentType) =>
-            Form("formFile", content, fileName, contentType);
+            Form("file", content, fileName, contentType);
 
         // What an MP4 file starts with, which is all that is checked of one
         // before its frames are read, which the stand-in does.
@@ -660,11 +670,11 @@ namespace AnimalClassifier.Tests.Recognitions
             VideoForm([0x00, 0x00, 0x00, 0x18, .. "ftypmp42"u8]);
 
         private static MultipartFormDataContent VideoForm(byte[] content) =>
-            Form("videoFile", content, "clip.mp4", Mp4ContentType);
+            Form("file", content, "clip.mp4", Mp4ContentType);
 
         // A RIFF file of the type given, as an AVI file is one of type AVI.
         private static MultipartFormDataContent AviForm(ReadOnlySpan<byte> riffType) =>
-            Form("videoFile", [.. "RIFF"u8, 0x04, 0x00, 0x00, 0x00, .. riffType], "clip.avi", "video/x-msvideo");
+            Form("file", [.. "RIFF"u8, 0x04, 0x00, 0x00, 0x00, .. riffType], "clip.avi", "video/x-msvideo");
 
         private static MultipartFormDataContent Form(string field, byte[] content, string fileName, string contentType)
         {

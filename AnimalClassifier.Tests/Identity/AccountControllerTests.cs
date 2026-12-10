@@ -34,11 +34,11 @@ namespace AnimalClassifier.Tests.Identity
         private const string NewPassword = "secret-two";
         private const string AccountPath = "/api/account";
         private const string ChangeNamePath = "/api/account/name";
-        private const string ChangePasswordPath = "/api/account/change-password";
+        private const string PasswordPath = "/api/account/password";
         private const string SignOutOtherSessionsPath = "/api/account/sign-out-other-sessions";
         private const string ExportPath = "/api/account/export";
         private const string ResendConfirmationEmailPath = "/api/account/resend-confirmation-email";
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
 
         // The archive's layout, which is what a user reading their copy relies on.
         private const string AccountEntry = "account.json";
@@ -836,7 +836,7 @@ namespace AnimalClassifier.Tests.Identity
             client.PutAsJsonAsync(ChangeNamePath, new ChangeNameRequest { FullName = fullName });
 
         private static Task<HttpResponseMessage> ChangePasswordAsync(HttpClient client, string currentPassword, string newPassword) =>
-            client.PostAsJsonAsync(ChangePasswordPath, new ChangePasswordRequest
+            client.PutAsJsonAsync(PasswordPath, new ChangePasswordRequest
             {
                 CurrentPassword = currentPassword,
                 NewPassword = newPassword
@@ -854,7 +854,7 @@ namespace AnimalClassifier.Tests.Identity
 
         // Through the API, as a user gives it.
         private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient client, int recognitionId, string actualAnimal) =>
-            client.PutAsJsonAsync($"/api/feedback/{recognitionId}", new FeedbackRequest
+            client.PutAsJsonAsync($"/api/recognitions/{recognitionId}/feedback", new FeedbackRequest
             {
                 Verdict = FeedbackVerdict.WrongAnimal,
                 ActualAnimal = actualAnimal,

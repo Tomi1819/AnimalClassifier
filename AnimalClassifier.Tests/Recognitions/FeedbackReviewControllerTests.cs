@@ -288,7 +288,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var user = await SignInAsync(account.Email);
             var recognition = await AddRecognitionAsync(account.Id, recognizedAnimal);
 
-            (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
             return await FeedbackIdOfAsync(recognition.Id);
         }
@@ -321,7 +321,7 @@ namespace AnimalClassifier.Tests.Recognitions
             await File.WriteAllBytesAsync(Path.Combine(uploadPath, account.Id, fileName), image);
 
             var recognition = await AddRecognitionAsync(account.Id, fileName: fileName);
-            (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
             return (await FeedbackIdOfAsync(recognition.Id), image);
         }

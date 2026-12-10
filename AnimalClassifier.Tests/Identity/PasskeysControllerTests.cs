@@ -17,15 +17,15 @@ namespace AnimalClassifier.Tests.Identity
     using static AnimalClassifier.Core.Identity.Passwords.PasswordMessages;
     using static AnimalClassifier.Core.Identity.SecurityAlerts.SecurityAlertEmail;
 
-    public class PasskeyControllerTests : ApiTest
+    public class PasskeysControllerTests : ApiTest
     {
-        private const string PasskeyPath = "/api/passkey";
-        private const string OptionsPath = "/api/passkey/options";
+        private const string PasskeyPath = "/api/passkeys";
+        private const string OptionsPath = "/api/passkeys/options";
         private const string SignInOptionsPath = "/api/auth/passkey/options";
         private const string SignInPath = "/api/auth/passkey/login";
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
 
-        public PasskeyControllerTests(ApiFactory factory)
+        public PasskeysControllerTests(ApiFactory factory)
             : base(factory)
         {
         }
@@ -150,7 +150,7 @@ namespace AnimalClassifier.Tests.Identity
 
             var response = await RegisterPasskeyAsync(client, await RequestOptionsAsync(client), "Laptop");
 
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
             var passkey = Assert.Single(await ReadPasskeysAsync(client));
             Assert.Equal("Laptop", passkey.Name);

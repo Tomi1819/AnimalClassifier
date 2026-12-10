@@ -21,7 +21,7 @@ namespace AnimalClassifier.Tests.Recognitions
     public class FeedbackControllerTests : ApiTest
     {
         private const string FeedbackPath = "/api/feedback";
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
 
         public FeedbackControllerTests(ApiFactory factory)
             : base(factory)
@@ -33,7 +33,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var animals = await user.GetFromJsonAsync<List<string>>($"{FeedbackPath}/animals");
+            var animals = await user.GetFromJsonAsync<List<string>>("/api/animals");
 
             Assert.Equal(Factory.Classifier.KnownAnimals.Names, animals);
         }
@@ -41,7 +41,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task GiveFeedback_WithoutToken_ReturnsUnauthorized()
         {
-            var response = await Factory.CreateClient().PutAsJsonAsync($"{FeedbackPath}/1", Correct());
+            var response = await Factory.CreateClient().PutAsJsonAsync(FeedbackOn(1), Correct());
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
@@ -190,7 +190,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
 
-            var response = await user.PutAsync($"{FeedbackPath}/{recognition.Id}", new StringContent(body, Encoding.UTF8, "application/json"));
+            var response = await user.PutAsync(FeedbackOn(recognition.Id), new StringContent(body, Encoding.UTF8, "application/json"));
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
@@ -257,7 +257,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var (user, recognition) = await SignInWithRecognitionAsync();
             (await GiveFeedbackAsync(user, recognition, Correct())).EnsureSuccessStatusCode();
 
-            var response = await user.DeleteAsync($"{FeedbackPath}/{recognition.Id}");
+            var response = await user.DeleteAsync(FeedbackOn(recognition.Id));
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
             Assert.Null(await FindFeedbackAsync(recognition.Id));
@@ -268,7 +268,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
 
-            var response = await user.DeleteAsync($"{FeedbackPath}/{recognition.Id}");
+            var response = await user.DeleteAsync(FeedbackOn(recognition.Id));
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -280,7 +280,7 @@ namespace AnimalClassifier.Tests.Recognitions
             (await GiveFeedbackAsync(user, recognition, Correct())).EnsureSuccessStatusCode();
             var other = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await other.DeleteAsync($"{FeedbackPath}/{recognition.Id}");
+            var response = await other.DeleteAsync(FeedbackOn(recognition.Id));
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
             Assert.NotNull(await FindFeedbackAsync(recognition.Id));
@@ -357,6 +357,8 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Null(history[1].Feedback);
         }
 
+        private static string FeedbackOn(int recognitionId) => $"/api/recognitions/{recognitionId}/feedback";
+
         private static FeedbackRequest Correct(bool allowsTraining = false) =>
             new() { Verdict = FeedbackVerdict.Correct, AllowsTraining = allowsTraining };
 
@@ -374,7 +376,7 @@ namespace AnimalClassifier.Tests.Recognitions
         }
 
         private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
-            user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request);
+            user.PutAsJsonAsync(FeedbackOn(recognition.Id), request);
 
         private static async Task AssertRefusedAsync(HttpResponseMessage response, string message)
         {

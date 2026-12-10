@@ -10,7 +10,7 @@ namespace AnimalClassifier.Controllers
     /// user's time zone, an IANA name such as <c>Europe/Sofia</c>, for the
     /// days counted in a row, and counts them in UTC without one.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api")]
     [ApiController]
     [Authorize]
     public class AchievementsController : ControllerBase
@@ -22,7 +22,7 @@ namespace AnimalClassifier.Controllers
             this.achievementService = achievementService;
         }
 
-        [HttpGet]
+        [HttpGet("achievements")]
         public async Task<IActionResult> GetAchievements(
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>
@@ -33,7 +33,7 @@ namespace AnimalClassifier.Controllers
         /// dashboard tells them once it is made, and again once they say
         /// whether the model was right.
         /// </summary>
-        [HttpGet("recognitions/{recognitionId}")]
+        [HttpGet("recognitions/{recognitionId:int}/achievements")]
         public async Task<IActionResult> GetRecognitionAchievements(
             int recognitionId,
             [FromQuery] string? timeZone = null,

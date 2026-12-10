@@ -67,7 +67,7 @@ namespace AnimalClassifier.Controllers
         /// Answers with a new token, because the change ends every session the
         /// account had, the caller's included.
         /// </summary>
-        [HttpPost("change-password")]
+        [HttpPut("password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request) =>
             Ok(await accountService.ChangePasswordAsync(User.RequiredId(), request));
 

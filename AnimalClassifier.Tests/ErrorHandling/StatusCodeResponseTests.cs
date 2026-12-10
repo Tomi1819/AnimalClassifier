@@ -21,7 +21,7 @@ namespace AnimalClassifier.Tests.ErrorHandling
         [Fact]
         public async Task ARequestWithoutASession_IsToldToSignIn()
         {
-            var response = await Factory.CreateClient().GetAsync("/api/upload/history");
+            var response = await Factory.CreateClient().GetAsync("/api/history");
 
             await AssertMessageAsync(response, HttpStatusCode.Unauthorized, ErrorMessages.NotSignedIn);
         }

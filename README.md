@@ -154,9 +154,10 @@ against a deployed one.
 Browsers only offer passkeys in a secure context. `localhost` counts as one, so
 development needs nothing; everywhere else means HTTPS.
 
-Adding a passkey asks for the account's password. `POST /api/passkey/options`
-takes `{ password }`, and the state it answers with is what `POST /api/passkey`
-needs to register the passkey. A passkey outlasts the session that adds it, and
+Adding a passkey asks for the account's password. `POST /api/passkeys/options`
+takes `{ password }`, and the state it answers with is what `POST /api/passkeys`
+needs to register the passkey, answered `201 Created`. `GET /api/passkeys` lists
+the account's passkeys, and `DELETE /api/passkeys/{id}` removes one. A passkey outlasts the session that adds it, and
 a password change leaves it in place, so a session alone is not enough to add
 one. The password can be checked only so often, as described under
 [Confirming the password](#confirming-the-password).
@@ -192,7 +193,7 @@ where it was stored when they were created.
 
 ### Changing a password
 
-`POST /api/account/change-password` takes the current password and the new one.
+`PUT /api/account/password` takes the current password and the new one.
 The current password can be checked only so often, so an unattended session
 cannot be used to guess it; see
 [Confirming the password](#confirming-the-password).
@@ -312,9 +313,9 @@ A link stays valid for an hour, is spent once it is used, and changing a passwor
 
 ### Uploading images and videos
 
-`POST /api/upload/image` takes a JPEG, PNG, WebP or GIF image in the `formFile` field,
-and `POST /api/upload/video` an MP4, MOV or AVI video in the `videoFile` field,
-each of at most 5 MB. A file's name and content type are whatever its sender
+`POST /api/recognitions/images` takes a JPEG, PNG, WebP or GIF image, and
+`POST /api/recognitions/videos` an MP4, MOV or AVI video, each in the `file`
+field and of at most 5 MB. A file's name and content type are whatever its sender
 says they are, so its first bytes are checked as well, and a file that is not
 really one is refused before anything reads it.
 
@@ -349,7 +350,7 @@ recognition it made, and the recognition as every answer shows one:
 A score is a number from 0 to 1. A video's `recognizedAnimal` is the animal
 seen in it most clearly, or `Unknown`, with its average score, and its answer
 adds `topAnimals`, each `{ animalName, averageScore }`, strongest first, which
-only its upload tells, as they are not kept. `GET /api/upload/{id}` answers any
+only its upload tells, as they are not kept. `GET /api/recognitions/{id}` answers any
 of the signed-in user's recognitions the same way, cleared or not.
 
 A request more than a megabyte larger than the largest file is cut off unread
@@ -390,22 +391,26 @@ Clearing the history keeps the recognitions, which the statistics still count,
 but takes them out of the history and the search, so no new link is made to
 them. Their files stay, private, in the owner's copy of their data.
 
-`DELETE /api/upload/{id}` deletes one of the signed-in user's recognitions for
-good, image or video, cleared or not, and answers `204 No Content`. Its file
-and any feedback on it go with it, so the statistics, the collection, the
-achievements and the training export no longer count it. Another user's is
-answered `404 Not Found`, as one that does not exist is.
+`DELETE /api/recognitions/{id}` deletes one of the signed-in user's
+recognitions for good, image or video, cleared or not, and answers
+`204 No Content`. Its file and any feedback on it go with it, so the
+statistics, the collection, the achievements and the training export no longer
+count it. Another user's is answered `404 Not Found`, as one that does not
+exist is.
 
 ### History and search
 
-`GET /api/upload/history?page=1` answers one page of the signed-in user's
+`GET /api/history?page=1` answers one page of the signed-in user's
 recognitions, most recent first, 20 to a page, as
 `{ items, page, pageSize, totalCount }`, each a recognition as an upload's
 answer shows it. The page counts from 1, and is the
 first unless given; one past the last has no items. An administrator reads any
 user's the same way, from `GET /api/admin/users/{id}/history?page=1`.
+`DELETE /api/history` clears the signed-in user's history, as described under
+[Loading uploaded images and videos](#loading-uploaded-images-and-videos), and
+answers `204 No Content`.
 
-`GET /api/animal/search?searchTerm=cat` finds the animals whose name contains
+`GET /api/history/search?term=cat` finds the animals whose name contains
 the term among the signed-in user's own images, and answers each with how many
 of them it was recognised in and links to the 12 most recent. No other user's
 images are ever found. A term such as `a` matches nearly every animal, so one
@@ -423,7 +428,7 @@ recognition. No other user's recognitions change them.
 | Endpoint | Answers |
 | -------- | ------- |
 | `GET /api/statistics/total` | How many recognitions the user has made, as a number. |
-| `GET /api/statistics/top-animal` | The 3 animals they recognised most, most first, as `[{ animalName, count }]`. |
+| `GET /api/statistics/top-animals` | The 3 animals they recognised most, most first, as `[{ animalName, count }]`. |
 | `GET /api/statistics/activity?days=30&timeZone=Europe/Sofia` | How many they made on each of the last days, up to and including today, as `[{ date, count }]`, oldest first. |
 
 A day of the activity starts and ends as it does in the time zone, which is
@@ -479,7 +484,7 @@ The animals are read from the model, as the feedback's are, so a model trained
 on more has more to find. A recognition of an animal the model does not know,
 such as a video's `Unknown`, is no part of the collection.
 
-`GET /api/collection/recognitions/{id}` answers what one of the user's
+`GET /api/recognitions/{id}/find` answers what one of the user's
 recognitions did for their collection, which the dashboard shows once an upload
 is recognised, and again once the user says whether the model was right:
 
@@ -565,7 +570,7 @@ are found or needed. To keep them for good, they would have to be stored, and
 before such a model is put in place, as those already lost cannot all be worked
 out afterwards.
 
-`GET /api/achievements/recognitions/{id}?timeZone=Europe/Sofia` answers what
+`GET /api/recognitions/{id}/achievements?timeZone=Europe/Sofia` answers what
 one of the user's recognitions earned them, which the dashboard shows with each
 result, new or from the history, and again once the user says whether the model
 was right:
@@ -587,7 +592,7 @@ recognition that does not exist, or is another user's, is answered
 ### Feedback on a recognition
 
 A user can say of each image's recognition whether the model named the right
-animal. `PUT /api/feedback/{recognitionId}` takes:
+animal. `PUT /api/recognitions/{id}/feedback` takes:
 
 ```json
 { "verdict": "WrongAnimal", "actualAnimal": "coyote", "comment": "", "allowsTraining": true }
@@ -596,12 +601,12 @@ animal. `PUT /api/feedback/{recognitionId}` takes:
 | Verdict | Means | `actualAnimal` |
 | ------- | ----- | -------------- |
 | `Correct` | The model was right. | Left out. |
-| `WrongAnimal` | The image shows another animal the model knows. | One of `GET /api/feedback/animals`, in any case; it is kept as the model writes it. |
+| `WrongAnimal` | The image shows another animal the model knows. | One of `GET /api/animals`, in any case; it is kept as the model writes it. |
 | `UnlistedAnimal` | The image shows an animal the model does not know. | Any other, in letters, with spaces, hyphens or apostrophes between them, of at most 50 characters; it is kept in lower case. |
 
 A comment is optional, of at most 500 characters. The answer is the feedback as
 it is kept. A recognition has one feedback at most, so giving it again replaces
-it, and `DELETE /api/feedback/{recognitionId}` withdraws it. `GET /api/feedback`
+it, and `DELETE /api/recognitions/{id}/feedback` withdraws it. `GET /api/feedback`
 lists one page of the recognitions the user has given feedback on, each with
 its feedback, most recently given first, and each history entry carries its
 feedback as well.

@@ -14,7 +14,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
     public class MediaControllerTests : ApiTest
     {
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
 
         private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46];
 

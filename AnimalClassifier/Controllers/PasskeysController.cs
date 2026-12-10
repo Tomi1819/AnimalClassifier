@@ -14,11 +14,11 @@ namespace AnimalClassifier.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class PasskeyController : ControllerBase
+    public class PasskeysController : ControllerBase
     {
         private readonly IPasskeyService passkeyService;
 
-        public PasskeyController(IPasskeyService passkeyService)
+        public PasskeysController(IPasskeyService passkeyService)
         {
             this.passkeyService = passkeyService;
         }
@@ -35,9 +35,13 @@ namespace AnimalClassifier.Controllers
         public async Task<IActionResult> CreateOptions([FromBody] PasskeyRegistrationOptionsRequest request) =>
             Ok(await passkeyService.CreateRegistrationOptionsAsync(User.RequiredId(), request));
 
+        /// <summary>
+        /// Answers with the passkey as the account now lists it. No address
+        /// serves one passkey alone, so the answer points nowhere.
+        /// </summary>
         [HttpPost]
         public async Task<IActionResult> Register([FromBody] PasskeyRegistrationRequest request) =>
-            Ok(await passkeyService.RegisterAsync(User.RequiredId(), request));
+            StatusCode(StatusCodes.Status201Created, await passkeyService.RegisterAsync(User.RequiredId(), request));
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Remove(string id)

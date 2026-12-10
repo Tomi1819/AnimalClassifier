@@ -91,7 +91,7 @@
             var response = await admin.PostAsync($"{UsersPath}/{account.Id}/lock", null);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-            Assert.Equal(HttpStatusCode.Unauthorized, (await user.GetAsync("/api/upload/history")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await user.GetAsync("/api/history")).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await LogInAsync(account.Email)).StatusCode);
         }
 
