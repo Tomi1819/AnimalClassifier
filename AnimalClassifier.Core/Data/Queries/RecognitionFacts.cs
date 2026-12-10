@@ -1,11 +1,11 @@
 namespace AnimalClassifier.Core.Data.Queries
 {
     using AnimalClassifier.Core.Data.Entities;
+    using System.Linq.Expressions;
 
     /// <summary>
-    /// What one recognition counts towards a user's achievements: what the
-    /// model saw, what it found by the collection's rule, and what the user
-    /// said of it. See <see cref="IRecognitionAchievementQueries"/>.
+    /// One recognition as the collection and the achievements read it: what
+    /// the model saw, the animal it finds, and what the user said of it.
     /// </summary>
     public sealed record RecognitionFacts
     {
@@ -27,8 +27,8 @@ namespace AnimalClassifier.Core.Data.Queries
         public float PredictionScore { get; init; }
 
         /// <summary>
-        /// The animal it finds, by the rule <see cref="IRecognitionCollectionQueries"/>
-        /// sets out; null when it finds none.
+        /// The animal it finds, by the rule <see cref="Projection"/> sets out;
+        /// null when it finds none.
         /// </summary>
         public string? FoundAnimal { get; init; }
 
@@ -47,5 +47,40 @@ namespace AnimalClassifier.Core.Data.Queries
         /// null unless the user allowed that and it was accepted.
         /// </summary>
         public DateTime? DateAcceptedForTraining { get; init; }
+
+        /// <summary>
+        /// Reads each recognition's facts in a form the database can run, so
+        /// that every query that counts what a user has found counts by this
+        /// one rule.
+        ///
+        /// A recognition finds the animal its user says it shows: the one the
+        /// model named when they said it was right, or the other they named in
+        /// its place. One they said nothing of finds the animal the model named
+        /// when the model was at least the minimum score sure of it, and none
+        /// when it was less. One they said shows an animal the model does not
+        /// know finds none. Whether case matters in a name is the database's
+        /// collation's to say, and SQL Server's default ignores it.
+        /// </summary>
+        public static Expression<Func<AnimalRecognitionLog, RecognitionFacts>> Projection(float minimumScore) =>
+            l => new RecognitionFacts
+            {
+                Id = l.Id,
+                FileName = l.FileName,
+                DateRecognized = l.DateRecognized,
+                RecognizedAnimal = l.AnimalName,
+                PredictionScore = l.PredictionScore,
+                FoundAnimal = l.Feedback == null
+                    ? (l.PredictionScore >= minimumScore ? l.AnimalName : null)
+                    : l.Feedback.Verdict == FeedbackVerdict.Correct ? l.AnimalName
+                    : l.Feedback.Verdict == FeedbackVerdict.WrongAnimal ? l.Feedback.ActualAnimal
+                    : null,
+                Verdict = l.Feedback != null ? l.Feedback.Verdict : null,
+                DateFeedbackSubmitted = l.Feedback != null ? l.Feedback.DateSubmitted : null,
+                DateAcceptedForTraining = l.Feedback != null
+                    && l.Feedback.AllowsTraining
+                    && l.Feedback.ReviewStatus == FeedbackReviewStatus.Accepted
+                        ? l.Feedback.DateReviewed
+                        : null
+            };
     }
 }

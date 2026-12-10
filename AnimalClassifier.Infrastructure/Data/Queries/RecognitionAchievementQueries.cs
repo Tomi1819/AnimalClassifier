@@ -18,19 +18,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         public async Task<IReadOnlyList<RecognitionFacts>> GetFactsAsync(string userId, float minimumScore, CancellationToken cancellationToken) =>
             await context.AnimalRecognitionLogs.AsNoTracking()
                 .Where(l => l.UserId == userId)
-                .SelectFinds(minimumScore)
-                .Select(f => new RecognitionFacts
-                {
-                    Id = f.Id,
-                    FileName = f.FileName,
-                    DateRecognized = f.DateRecognized,
-                    RecognizedAnimal = f.RecognizedAnimal,
-                    PredictionScore = f.PredictionScore,
-                    FoundAnimal = f.AnimalName,
-                    Verdict = f.Verdict,
-                    DateFeedbackSubmitted = f.DateFeedbackSubmitted,
-                    DateAcceptedForTraining = f.DateAcceptedForTraining
-                })
+                .Select(RecognitionFacts.Projection(minimumScore))
                 .ToListAsync(cancellationToken);
     }
 }

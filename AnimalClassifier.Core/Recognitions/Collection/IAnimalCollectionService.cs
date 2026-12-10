@@ -9,7 +9,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
     /// them. A recognition finds an animal when the model was sure enough of
     /// it, as <see cref="CollectionSettings.MinimumScore"/> sets, or when the
     /// user says it shows that animal, whatever the model named; see
-    /// <see cref="IRecognitionCollectionQueries"/> for the whole rule. Images
+    /// <see cref="RecognitionFacts.Projection"/> for the whole rule. Images
     /// and videos both find animals, and one found stays found when the
     /// history is cleared, as the statistics do. No other user's recognitions
     /// change it.

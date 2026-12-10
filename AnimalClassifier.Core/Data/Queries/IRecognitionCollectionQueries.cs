@@ -1,16 +1,9 @@
 namespace AnimalClassifier.Core.Data.Queries
 {
     /// <summary>
-    /// What the collection is made of: the animals one user has found, and
-    /// the image that shows each best.
-    ///
-    /// A recognition finds the animal its user says it shows: the one the
-    /// model named when they said it was right, or the other they named in
-    /// its place. One they said nothing of finds the animal the model named
-    /// when the model was at least the minimum score sure of it, and none
-    /// when it was less. One they said shows an animal the model does not
-    /// know finds none. Whether case matters in a name is the database's
-    /// collation's to say, and SQL Server's default ignores it.
+    /// What the collection is made of: the animals one user has found, by the
+    /// rule <see cref="RecognitionFacts.Projection"/> sets out, and the image
+    /// that shows each best.
     /// </summary>
     public interface IRecognitionCollectionQueries
     {
