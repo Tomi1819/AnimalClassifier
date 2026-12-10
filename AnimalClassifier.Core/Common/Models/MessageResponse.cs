@@ -6,6 +6,6 @@ namespace AnimalClassifier.Core.Common.Models
     /// </summary>
     public class MessageResponse
     {
-        public string Message { get; set; } = string.Empty;
+        public required string Message { get; init; }
     }
 }

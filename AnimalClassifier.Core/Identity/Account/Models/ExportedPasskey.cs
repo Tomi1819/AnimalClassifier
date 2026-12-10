@@ -6,8 +6,8 @@ namespace AnimalClassifier.Core.Identity.Account.Models
     /// </summary>
     public class ExportedPasskey
     {
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; init; }
 
-        public DateTime DateAdded { get; set; }
+        public required DateTime DateAdded { get; init; }
     }
 }

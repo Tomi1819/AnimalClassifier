@@ -7,24 +7,24 @@
     /// </summary>
     public class AnimalSearchResult
     {
-        public string AnimalName { get; set; } = string.Empty;
+        public required string AnimalName { get; init; }
 
         /// <summary>
         /// How many of the user's images it was recognised in.
         /// </summary>
-        public int Count { get; set; }
+        public required int Count { get; init; }
 
         /// <summary>
         /// How often it was recognised next to the match recognised most: 1
         /// for that one, and less for the rest.
         /// </summary>
-        public float Accuracy { get; set; }
+        public required float Accuracy { get; init; }
 
         /// <summary>
         /// A link to each of the most recent images, as many as
         /// <see cref="AnimalSearchService.MaxImagesPerAnimal"/>, most recent
         /// first. Each runs out after an hour; see <see cref="IMediaLinkService"/>.
         /// </summary>
-        public List<string> ImagePaths { get; set; } = [];
+        public required IReadOnlyList<string> ImagePaths { get; init; }
     }
 }

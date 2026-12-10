@@ -10,16 +10,16 @@ namespace AnimalClassifier.Core.Recognitions.Collection.Models
         /// How many animals the model knows, which is how many there are to
         /// find.
         /// </summary>
-        public int KnownCount { get; set; }
+        public required int KnownCount { get; init; }
 
         /// <summary>
         /// How many of them the user has found at least once.
         /// </summary>
-        public int FoundCount { get; set; }
+        public required int FoundCount { get; init; }
 
         /// <summary>
         /// Every animal the model knows, found or not, in alphabetical order.
         /// </summary>
-        public List<CollectedAnimal> Animals { get; set; } = [];
+        public required IReadOnlyList<CollectedAnimal> Animals { get; init; }
     }
 }

@@ -5,8 +5,8 @@ namespace AnimalClassifier.Core.Recognitions.Training.Models
     /// </summary>
     public class RequestedAnimal
     {
-        public string Animal { get; set; } = string.Empty;
+        public required string Animal { get; init; }
 
-        public int Count { get; set; }
+        public required int Count { get; init; }
     }
 }

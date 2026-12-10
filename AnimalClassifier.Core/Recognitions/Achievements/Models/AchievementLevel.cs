@@ -9,18 +9,18 @@ namespace AnimalClassifier.Core.Recognitions.Achievements.Models
         /// <summary>
         /// Its place among the levels, counted from 1.
         /// </summary>
-        public int Number { get; set; }
+        public required int Number { get; init; }
 
         /// <summary>
         /// Written to be shown as it stands.
         /// </summary>
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; init; }
 
         /// <summary>
         /// How many animals are to be found to reach it.
         /// </summary>
-        public int AnimalsNeeded { get; set; }
+        public required int AnimalsNeeded { get; init; }
 
-        public bool IsReached { get; set; }
+        public required bool IsReached { get; init; }
     }
 }

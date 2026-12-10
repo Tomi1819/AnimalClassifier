@@ -6,10 +6,10 @@ namespace AnimalClassifier.Core.Recognitions.Training.Models
     /// </summary>
     public class CommonMistake
     {
-        public string RecognizedAnimal { get; set; } = string.Empty;
+        public required string RecognizedAnimal { get; init; }
 
-        public string ActualAnimal { get; set; } = string.Empty;
+        public required string ActualAnimal { get; init; }
 
-        public int Count { get; set; }
+        public required int Count { get; init; }
     }
 }

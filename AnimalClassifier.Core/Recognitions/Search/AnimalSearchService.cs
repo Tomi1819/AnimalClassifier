@@ -49,13 +49,7 @@
             var mostRecognised = matches.Max(match => match.Count);
 
             var shown = matches
-                .Select(match => new AnimalSearchResult
-                {
-                    AnimalName = match.AnimalName,
-                    Count = match.Count,
-                    Accuracy = (float)match.Count / mostRecognised
-                })
-                .Where(match => match.Accuracy >= MinAccuracy)
+                .Where(match => AccuracyOf(match, mostRecognised) >= MinAccuracy)
                 .ToList();
 
             var latest = await recognitionSearch.GetLatestByAnimalsAsync(
@@ -65,14 +59,24 @@
             // collation ignores case.
             var imagesByAnimal = latest.ToLookup(recognition => recognition.AnimalName, StringComparer.OrdinalIgnoreCase);
 
-            foreach (var match in shown)
-            {
-                match.ImagePaths = imagesByAnimal[match.AnimalName]
-                    .Select(recognition => mediaLinks.CreateLink(recognition.UserId, recognition.FileName))
-                    .ToList();
-            }
-
-            return shown;
+            return shown
+                .Select(match => new AnimalSearchResult
+                {
+                    AnimalName = match.AnimalName,
+                    Count = match.Count,
+                    Accuracy = AccuracyOf(match, mostRecognised),
+                    ImagePaths = imagesByAnimal[match.AnimalName]
+                        .Select(recognition => mediaLinks.CreateLink(recognition.UserId, recognition.FileName))
+                        .ToList()
+                })
+                .ToList();
         }
+
+        /// <summary>
+        /// How often an animal was recognised next to the match recognised
+        /// most: 1 for that one, and less for the rest.
+        /// </summary>
+        private static float AccuracyOf(AnimalCount match, int mostRecognised) =>
+            (float)match.Count / mostRecognised;
     }
 }

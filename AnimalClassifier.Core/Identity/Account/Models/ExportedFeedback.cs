@@ -10,20 +10,20 @@ namespace AnimalClassifier.Core.Identity.Account.Models
     public class ExportedFeedback
     {
         [JsonConverter(typeof(JsonStringEnumConverter<FeedbackVerdict>))]
-        public FeedbackVerdict Verdict { get; set; }
+        public required FeedbackVerdict Verdict { get; init; }
 
         /// <summary>
         /// The animal the image shows; null when the model was right.
         /// </summary>
-        public string? ActualAnimal { get; set; }
+        public string? ActualAnimal { get; init; }
 
-        public string? Comment { get; set; }
+        public string? Comment { get; init; }
 
-        public bool AllowsTraining { get; set; }
+        public required bool AllowsTraining { get; init; }
 
         [JsonConverter(typeof(JsonStringEnumConverter<FeedbackReviewStatus>))]
-        public FeedbackReviewStatus ReviewStatus { get; set; }
+        public required FeedbackReviewStatus ReviewStatus { get; init; }
 
-        public DateTime DateSubmitted { get; set; }
+        public required DateTime DateSubmitted { get; init; }
     }
 }

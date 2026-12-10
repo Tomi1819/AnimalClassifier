@@ -5,12 +5,12 @@ namespace AnimalClassifier.Core.Identity.Account.Models
     /// </summary>
     public class ExportedAccount
     {
-        public string FullName { get; set; } = string.Empty;
+        public required string FullName { get; init; }
 
-        public string Email { get; set; } = string.Empty;
+        public required string Email { get; init; }
 
-        public DateTime DateRegistered { get; set; }
+        public required DateTime DateRegistered { get; init; }
 
-        public IEnumerable<ExportedPasskey> Passkeys { get; set; } = [];
+        public required IReadOnlyList<ExportedPasskey> Passkeys { get; init; }
     }
 }

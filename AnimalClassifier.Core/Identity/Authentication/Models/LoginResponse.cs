@@ -2,8 +2,8 @@
 {
     public class LoginResponse
     {
-        public string Token { get; set; } = string.Empty;
-        public DateTime Expiration { get; set; }
-        public List<string> Roles { get; set; } = new();
+        public required string Token { get; init; }
+        public required DateTime Expiration { get; init; }
+        public required IReadOnlyList<string> Roles { get; init; }
     }
 }

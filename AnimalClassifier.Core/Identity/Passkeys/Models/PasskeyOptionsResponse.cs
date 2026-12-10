@@ -11,12 +11,12 @@ namespace AnimalClassifier.Core.Identity.Passkeys.Models
         /// <summary>
         /// The WebAuthn options, passed on to the browser untouched.
         /// </summary>
-        public JsonNode? Options { get; set; }
+        public JsonNode? Options { get; init; }
 
         /// <summary>
         /// Protected by the server and meaningless to the caller, whose only
         /// job is to hand it back.
         /// </summary>
-        public string State { get; set; } = string.Empty;
+        public required string State { get; init; }
     }
 }

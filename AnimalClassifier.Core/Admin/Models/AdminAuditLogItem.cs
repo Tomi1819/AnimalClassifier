@@ -2,9 +2,9 @@
 {
     public class AdminAuditLogItem
     {
-        public string Action { get; set; } = string.Empty;
-        public DateTime DatePerformed { get; set; }
-        public string AdminEmail { get; set; } = string.Empty;
-        public string UserEmail { get; set; } = string.Empty;
+        public required string Action { get; init; }
+        public required DateTime DatePerformed { get; init; }
+        public required string AdminEmail { get; init; }
+        public required string UserEmail { get; init; }
     }
 }

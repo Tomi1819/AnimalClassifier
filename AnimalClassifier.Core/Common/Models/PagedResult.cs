@@ -6,19 +6,19 @@ namespace AnimalClassifier.Core.Common.Models
     /// </summary>
     public class PagedResult<T>
     {
-        public List<T> Items { get; set; } = [];
+        public required IReadOnlyList<T> Items { get; init; }
 
         /// <summary>
         /// Which page this is, counted from 1.
         /// </summary>
-        public int Page { get; set; }
+        public required int Page { get; init; }
 
-        public int PageSize { get; set; }
+        public required int PageSize { get; init; }
 
         /// <summary>
         /// How many items the whole list holds.
         /// </summary>
-        public int TotalCount { get; set; }
+        public required int TotalCount { get; init; }
 
         /// <summary>
         /// The same page, with each of its items made into another.

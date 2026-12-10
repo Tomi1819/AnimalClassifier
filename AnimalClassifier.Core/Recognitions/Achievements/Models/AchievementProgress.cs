@@ -10,32 +10,32 @@ namespace AnimalClassifier.Core.Recognitions.Achievements.Models
         /// How many of the animals the model knows the user has found, which
         /// is what the levels count.
         /// </summary>
-        public int FoundCount { get; set; }
+        public required int FoundCount { get; init; }
 
         /// <summary>
         /// How many animals the model knows, which is what the last level
         /// needs.
         /// </summary>
-        public int KnownCount { get; set; }
+        public required int KnownCount { get; init; }
 
         /// <summary>
         /// The highest level the user has reached.
         /// </summary>
-        public AchievementLevel Level { get; set; } = new();
+        public required AchievementLevel Level { get; init; }
 
         /// <summary>
         /// The one after it; null at the last.
         /// </summary>
-        public AchievementLevel? NextLevel { get; set; }
+        public AchievementLevel? NextLevel { get; init; }
 
         /// <summary>
         /// Every level there is, from the first.
         /// </summary>
-        public List<AchievementLevel> Levels { get; set; } = [];
+        public required IReadOnlyList<AchievementLevel> Levels { get; init; }
 
         /// <summary>
         /// Every badge there is, earned or not, in the order they are shown.
         /// </summary>
-        public List<BadgeProgress> Badges { get; set; } = [];
+        public required IReadOnlyList<BadgeProgress> Badges { get; init; }
     }
 }
