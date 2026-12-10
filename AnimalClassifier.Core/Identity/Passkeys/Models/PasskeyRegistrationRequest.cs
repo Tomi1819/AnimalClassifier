@@ -9,6 +9,6 @@ namespace AnimalClassifier.Core.Identity.Passkeys.Models
         /// from the others on the list. A blank one is named for them.
         /// </summary>
         [StringLength(64)]
-        public string? Name { get; set; }
+        public string? Name { get; init; }
     }
 }

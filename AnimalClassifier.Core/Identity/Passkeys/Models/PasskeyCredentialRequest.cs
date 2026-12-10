@@ -10,9 +10,9 @@ namespace AnimalClassifier.Core.Identity.Passkeys.Models
     public class PasskeyCredentialRequest
     {
         [Required]
-        public JsonNode? Credential { get; set; }
+        public JsonNode? Credential { get; init; }
 
         [Required]
-        public string State { get; set; } = string.Empty;
+        public string State { get; init; } = string.Empty;
     }
 }

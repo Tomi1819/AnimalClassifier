@@ -164,8 +164,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GiveFeedback_WithABlankComment_KeepsNone()
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
-            var request = Correct();
-            request.Comment = "   ";
+            var request = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, Comment = "   " };
 
             var details = await ReadAsync<FeedbackDetails>(await GiveFeedbackAsync(user, recognition, request));
 
@@ -176,8 +175,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GiveFeedback_WithATooLongComment_IsRefused()
         {
             var (user, recognition) = await SignInWithRecognitionAsync();
-            var request = Correct();
-            request.Comment = new string('a', RecognitionFeedback.MaxCommentLength + 1);
+            var request = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, Comment = new string('a', RecognitionFeedback.MaxCommentLength + 1) };
 
             var response = await GiveFeedbackAsync(user, recognition, request);
 

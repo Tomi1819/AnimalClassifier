@@ -13,21 +13,21 @@ namespace AnimalClassifier.Core.Recognitions.Feedback.Models
         /// Written by its name, such as <c>"WrongAnimal"</c>.
         /// </summary>
         [JsonConverter(typeof(JsonStringEnumConverter<FeedbackVerdict>))]
-        public required FeedbackVerdict Verdict { get; set; }
+        public required FeedbackVerdict Verdict { get; init; }
 
         /// <summary>
         /// The animal the image shows, named only when the model was wrong:
         /// one of the animals it knows for <see cref="FeedbackVerdict.WrongAnimal"/>,
         /// and any other for <see cref="FeedbackVerdict.UnlistedAnimal"/>.
         /// </summary>
-        public string? ActualAnimal { get; set; }
+        public string? ActualAnimal { get; init; }
 
-        public string? Comment { get; set; }
+        public string? Comment { get; init; }
 
         /// <summary>
         /// Whether the image may be used to train the model, once an
         /// administrator has checked what the user said of it.
         /// </summary>
-        public bool AllowsTraining { get; set; }
+        public bool AllowsTraining { get; init; }
     }
 }
