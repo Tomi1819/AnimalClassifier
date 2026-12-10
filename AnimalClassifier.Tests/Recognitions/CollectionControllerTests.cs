@@ -45,7 +45,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var collection = await GetCollectionAsync(user);
 
-            Assert.Equal(Factory.Classifier.KnownAnimals, collection.Animals.Select(animal => animal.AnimalName));
+            Assert.Equal(Factory.Classifier.KnownAnimals.Names, collection.Animals.Select(animal => animal.AnimalName));
             Assert.Equal(Factory.Classifier.KnownAnimals.Count, collection.KnownCount);
             Assert.Equal(0, collection.FoundCount);
             Assert.All(collection.Animals, animal =>
@@ -118,7 +118,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var collection = await GetCollectionAsync(user);
 
             Assert.Equal(0, collection.FoundCount);
-            Assert.Equal(Factory.Classifier.KnownAnimals, collection.Animals.Select(animal => animal.AnimalName));
+            Assert.Equal(Factory.Classifier.KnownAnimals.Names, collection.Animals.Select(animal => animal.AnimalName));
         }
 
         [Fact]

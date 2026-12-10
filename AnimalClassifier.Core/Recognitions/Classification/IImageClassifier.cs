@@ -8,10 +8,10 @@ namespace AnimalClassifier.Core.Recognitions.Classification
     public interface IImageClassifier
     {
         /// <summary>
-        /// Every animal it can name, in alphabetical order. These are the
-        /// animals it was trained on, so a model trained on more knows more.
+        /// Every animal it can name. These are the animals it was trained on,
+        /// so a model trained on more knows more.
         /// </summary>
-        IReadOnlyList<string> KnownAnimals { get; }
+        KnownAnimals KnownAnimals { get; }
 
         /// <param name="image">The encoded image, such as a JPEG file's bytes.</param>
         Prediction Classify(byte[] image);

@@ -41,7 +41,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             new CountedBadge(SharpEye, "Sharp eye", $"Get a right answer the model was at least {SharpEyePercent}% sure of.", 1,
                 facts => facts.Finds
                     .Where(r => r.PredictionScore >= SharpEyeScore
-                        && facts.KnownAnimal(r.FoundAnimal) == facts.KnownAnimal(r.RecognizedAnimal))
+                        && facts.KnownAnimals.Find(r.FoundAnimal) == facts.KnownAnimals.Find(r.RecognizedAnimal))
                     .Select(WhenMade)),
 
             new CountedBadge(FilmMaker, "Film-maker", "Find an animal in a video.", 1,

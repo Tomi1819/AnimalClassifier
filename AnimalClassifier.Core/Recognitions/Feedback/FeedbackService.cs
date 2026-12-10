@@ -36,7 +36,7 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             this.timeProvider = timeProvider;
         }
 
-        public IReadOnlyList<string> GetKnownAnimals() => classifier.KnownAnimals;
+        public IReadOnlyList<string> GetKnownAnimals() => classifier.KnownAnimals.Names;
 
         public async Task<PagedResult<FeedbackItem>> GetFeedbackAsync(string userId, int page, CancellationToken cancellationToken)
         {

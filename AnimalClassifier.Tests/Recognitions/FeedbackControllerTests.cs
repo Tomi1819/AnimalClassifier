@@ -35,7 +35,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var animals = await user.GetFromJsonAsync<List<string>>($"{FeedbackPath}/animals");
 
-            Assert.Equal(Factory.Classifier.KnownAnimals, animals);
+            Assert.Equal(Factory.Classifier.KnownAnimals.Names, animals);
         }
 
         [Fact]

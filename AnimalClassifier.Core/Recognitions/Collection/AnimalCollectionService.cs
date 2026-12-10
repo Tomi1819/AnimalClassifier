@@ -31,7 +31,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
         public async Task<CollectionProgress> GetCollectionAsync(string userId, CancellationToken cancellationToken)
         {
             var finds = await CountFindsAsync(userId, cancellationToken);
-            var found = classifier.KnownAnimals.Where(finds.Contains).ToList();
+            var found = classifier.KnownAnimals.Names.Where(finds.Contains).ToList();
 
             // Only an image can be shown on a card; a video is left out. The
             // database picks one for each animal at most.
@@ -42,7 +42,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
             {
                 KnownCount = classifier.KnownAnimals.Count,
                 FoundCount = found.Count,
-                Animals = classifier.KnownAnimals
+                Animals = classifier.KnownAnimals.Names
                     .Select(animalName =>
                     {
                         var counts = finds[animalName];
@@ -70,7 +70,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
             // Feedback that finds nothing says the image shows an animal the
             // model does not know, so only a recognition without any waits to
             // be confirmed.
-            var animalName = KnownAnimal(find.FoundAnimal ?? (find.HasFeedback ? null : find.RecognizedAnimal));
+            var animalName = classifier.KnownAnimals.Find(find.FoundAnimal ?? (find.HasFeedback ? null : find.RecognizedAnimal));
 
             var status = animalName switch
             {
@@ -83,7 +83,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
             {
                 Status = status,
                 AnimalName = animalName,
-                FoundCount = classifier.KnownAnimals.Count(finds.Contains),
+                FoundCount = classifier.KnownAnimals.Names.Count(finds.Contains),
                 KnownCount = classifier.KnownAnimals.Count
             };
         }
@@ -94,8 +94,5 @@ namespace AnimalClassifier.Core.Recognitions.Collection
         private async Task<ILookup<string, (string AnimalName, int Count, DateTime FirstFound)>> CountFindsAsync(string userId, CancellationToken cancellationToken) =>
             (await recognitionCollection.CountFindsByAnimalAsync(userId, settings.MinimumScore, cancellationToken))
                 .ToLookup(animal => animal.AnimalName, StringComparer.OrdinalIgnoreCase);
-
-        private string? KnownAnimal(string? animalName) =>
-            classifier.KnownAnimals.FirstOrDefault(known => string.Equals(known, animalName, StringComparison.OrdinalIgnoreCase));
     }
 }

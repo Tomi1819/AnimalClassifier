@@ -15,12 +15,12 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             ArgumentNullException.ThrowIfNull(facts);
 
             var firstFinds = FirstFinds(facts);
-            var levels = MeasureLevels(facts.KnownCount, firstFinds.Count);
+            var levels = MeasureLevels(facts.KnownAnimals.Count, firstFinds.Count);
 
             return new AchievementProgress
             {
                 FoundCount = firstFinds.Count,
-                KnownCount = facts.KnownCount,
+                KnownCount = facts.KnownAnimals.Count,
                 Level = levels.Last(level => level.IsReached),
                 NextLevel = levels.FirstOrDefault(level => !level.IsReached),
                 Levels = levels,
@@ -42,7 +42,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
             return new RecognitionAchievements
             {
                 // The first level needs no animal, so no recognition reached it.
-                NewLevel = MeasureLevels(facts.KnownCount, firstFinds.Count)
+                NewLevel = MeasureLevels(facts.KnownAnimals.Count, firstFinds.Count)
                     .Skip(1)
                     .FirstOrDefault(level => level.IsReached && firstFinds[level.AnimalsNeeded - 1].Id == recognitionId),
                 NewBadges = Badges.All
@@ -56,7 +56,7 @@ namespace AnimalClassifier.Core.Recognitions.Achievements
         // The recognition that first found each animal, in the order they were
         // made.
         private static List<RecognitionFacts> FirstFinds(AchievementFacts facts) =>
-            facts.Finds.DistinctBy(r => facts.KnownAnimal(r.FoundAnimal)).ToList();
+            facts.Finds.DistinctBy(r => facts.KnownAnimals.Find(r.FoundAnimal)).ToList();
 
         private static List<AchievementLevel> MeasureLevels(int knownCount, int foundCount) =>
             Levels.For(knownCount)

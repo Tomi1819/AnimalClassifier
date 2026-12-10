@@ -2,6 +2,7 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
 {
     using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Recognitions.Classification;
     using System.Globalization;
     using System.Text.RegularExpressions;
     using static AnimalClassifier.Core.Recognitions.Feedback.FeedbackMessages;
@@ -29,7 +30,7 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
         /// was right, none named when it was wrong, one the model does not know
         /// given as another it does, or the other way around.
         /// </exception>
-        public static string? TidyActualAnimal(FeedbackVerdict verdict, string? actualAnimal, string recognizedAnimal, IReadOnlyList<string> knownAnimals)
+        public static string? TidyActualAnimal(FeedbackVerdict verdict, string? actualAnimal, string recognizedAnimal, KnownAnimals knownAnimals)
         {
             var named = TidyWords(actualAnimal);
 
@@ -56,22 +57,21 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             return string.IsNullOrEmpty(tidied) ? null : tidied;
         }
 
-        private static string FindKnownAnimal(string named, string recognizedAnimal, IReadOnlyList<string> knownAnimals)
+        private static string FindKnownAnimal(string named, string recognizedAnimal, KnownAnimals knownAnimals)
         {
-            var known = knownAnimals.FirstOrDefault(animal => Same(animal, named))
-                ?? throw new RequestRefusedException(UnknownAnimal);
+            var known = knownAnimals.Find(named) ?? throw new RequestRefusedException(UnknownAnimal);
 
-            return Same(known, recognizedAnimal) ? throw new RequestRefusedException(SameAnimal) : known;
+            return known == knownAnimals.Find(recognizedAnimal) ? throw new RequestRefusedException(SameAnimal) : known;
         }
 
-        private static string ValidateUnlistedAnimal(string named, IReadOnlyList<string> knownAnimals)
+        private static string ValidateUnlistedAnimal(string named, KnownAnimals knownAnimals)
         {
             if (named.Length > RecognitionFeedback.MaxActualAnimalLength || !AnimalName().IsMatch(named))
             {
                 throw new RequestRefusedException(string.Format(CultureInfo.InvariantCulture, InvalidAnimalName, RecognitionFeedback.MaxActualAnimalLength));
             }
 
-            if (knownAnimals.Any(animal => Same(animal, named)))
+            if (knownAnimals.Find(named) is not null)
             {
                 throw new RequestRefusedException(KnownAnimal);
             }
@@ -89,9 +89,6 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
 
             return words is null || words.Length == 0 ? null : string.Join(Space, words);
         }
-
-        private static bool Same(string animal, string other) =>
-            string.Equals(animal, other, StringComparison.OrdinalIgnoreCase);
 
         // Words of letters, joined by a space, a hyphen or an apostrophe, such
         // as "snow leopard", "aye-aye" or "Pallas's cat".

@@ -10,7 +10,7 @@ namespace AnimalClassifier.Tests.Recognitions
     /// </summary>
     public class StubImageClassifier : IImageClassifier
     {
-        public IReadOnlyList<string> KnownAnimals { get; } = ["Cat", "Coyote", "Dog", "Fox", "Wolf"];
+        public KnownAnimals KnownAnimals { get; } = new(["Cat", "Coyote", "Dog", "Fox", "Wolf"]);
 
         public string Animal { get; set; } = "Cat";
 
