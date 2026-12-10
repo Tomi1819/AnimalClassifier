@@ -198,7 +198,7 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(2, after.UnlistedAnimalCount - before.UnlistedAnimalCount);
             Assert.Equal(2, after.PendingCount - before.PendingCount);
             Assert.Equal(2, CountOf(after.CommonMistakes, "Coyote", "Dog") - CountOf(before.CommonMistakes, "Coyote", "Dog"));
-            Assert.Equal(2, Assert.Single(after.RequestedAnimals, animal => animal.Animal == "aardwolf").Count);
+            Assert.Equal(2, Assert.Single(after.RequestedAnimals, animal => animal.AnimalName == "aardwolf").Count);
         }
 
         [Fact]

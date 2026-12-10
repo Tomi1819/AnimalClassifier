@@ -13,7 +13,7 @@
         /// <summary>
         /// The animals whose name contains the term, whatever its case, that
         /// were recognised nearly as often as the one recognised most; see
-        /// <see cref="AnimalSearchService.MinAccuracy"/>. Most recognised
+        /// <see cref="AnimalSearchService.MinRelativeCount"/>. Most recognised
         /// first, each with its most recent images; see
         /// <see cref="AnimalSearchService.MaxImagesPerAnimal"/>.
         /// </summary>

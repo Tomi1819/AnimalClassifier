@@ -44,7 +44,7 @@ namespace AnimalClassifier.Core.Recognitions.Training
                     })
                     .ToList(),
                 RequestedAnimals = requested
-                    .Select(animal => new RequestedAnimal { Animal = animal.AnimalName, Count = animal.Count })
+                    .Select(animal => new RequestedAnimal { AnimalName = animal.AnimalName, Count = animal.Count })
                     .ToList()
             };
         }

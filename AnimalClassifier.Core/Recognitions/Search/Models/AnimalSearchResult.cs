@@ -15,12 +15,6 @@
         public required int Count { get; init; }
 
         /// <summary>
-        /// How often it was recognised next to the match recognised most: 1
-        /// for that one, and less for the rest.
-        /// </summary>
-        public required float Accuracy { get; init; }
-
-        /// <summary>
         /// A link to each of the most recent images, as many as
         /// <see cref="AnimalSearchService.MaxImagesPerAnimal"/>, most recent
         /// first. Each runs out after an hour; see <see cref="IMediaLinkService"/>.

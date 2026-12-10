@@ -13,7 +13,7 @@
         /// been recognised to be shown. A term such as "a" matches nearly
         /// every animal, and this keeps the rare ones from crowding the page.
         /// </summary>
-        public const float MinAccuracy = 0.7f;
+        public const float MinRelativeCount = 0.7f;
 
         /// <summary>
         /// How many images are shown of each animal, the most recent ones. An
@@ -49,7 +49,7 @@
             var mostRecognised = matches.Max(match => match.Count);
 
             var shown = matches
-                .Where(match => AccuracyOf(match, mostRecognised) >= MinAccuracy)
+                .Where(match => RelativeCount(match, mostRecognised) >= MinRelativeCount)
                 .ToList();
 
             var latest = await recognitionSearch.GetLatestByAnimalsAsync(
@@ -64,7 +64,6 @@
                 {
                     AnimalName = match.AnimalName,
                     Count = match.Count,
-                    Accuracy = AccuracyOf(match, mostRecognised),
                     ImagePaths = imagesByAnimal[match.AnimalName]
                         .Select(recognition => mediaLinks.CreateLink(recognition.UserId, recognition.FileName))
                         .ToList()
@@ -76,7 +75,7 @@
         /// How often an animal was recognised next to the match recognised
         /// most: 1 for that one, and less for the rest.
         /// </summary>
-        private static float AccuracyOf(AnimalCount match, int mostRecognised) =>
+        private static float RelativeCount(AnimalCount match, int mostRecognised) =>
             (float)match.Count / mostRecognised;
     }
 }
