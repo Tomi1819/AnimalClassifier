@@ -12,7 +12,7 @@ namespace AnimalClassifier.Core.Data.Queries
         /// found it and when the first did, read across all of them, cleared
         /// ones and videos included.
         /// </summary>
-        Task<IReadOnlyList<(string AnimalName, int Count, DateTime FirstFound)>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken);
+        Task<IReadOnlyList<AnimalFinds>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken);
 
         /// <summary>
         /// For each of the animals, the file of the user's recognition that
@@ -22,7 +22,7 @@ namespace AnimalClassifier.Core.Data.Queries
         /// one the model was surest of, and of those equally sure, the most
         /// recent. An animal with no such recognition has none.
         /// </summary>
-        Task<IReadOnlyList<(string AnimalName, string FileName)>> GetBestFindsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, float minimumScore, CancellationToken cancellationToken);
+        Task<IReadOnlyList<BestFind>> GetBestFindsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, float minimumScore, CancellationToken cancellationToken);
 
         /// <summary>
         /// What one of the user's recognitions found: the animal the model
@@ -31,6 +31,6 @@ namespace AnimalClassifier.Core.Data.Queries
         /// that animal, by when each was made and then by the order they were
         /// recorded in. Null when it does not exist or is another user's.
         /// </summary>
-        Task<(string RecognizedAnimal, string? FoundAnimal, bool HasFeedback, bool IsFirstFind)?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken);
+        Task<RecognitionFind?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken);
     }
 }

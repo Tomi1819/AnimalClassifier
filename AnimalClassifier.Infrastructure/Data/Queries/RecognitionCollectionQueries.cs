@@ -17,28 +17,24 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
 
         private IQueryable<AnimalRecognitionLog> Logs => context.AnimalRecognitionLogs.AsNoTracking();
 
-        public async Task<IReadOnlyList<(string AnimalName, int Count, DateTime FirstFound)>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken)
-        {
-            var animals = await Logs.Where(l => l.UserId == userId).Select(RecognitionFacts.Projection(minimumScore))
+        public async Task<IReadOnlyList<AnimalFinds>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken) =>
+            await Logs.Where(l => l.UserId == userId).Select(RecognitionFacts.Projection(minimumScore))
                 .Where(f => f.FoundAnimal != null)
                 .GroupBy(f => f.FoundAnimal!)
-                .Select(g => new { AnimalName = g.Key, Count = g.Count(), FirstFound = g.Min(f => f.DateRecognized) })
+                .Select(g => new AnimalFinds { AnimalName = g.Key, Count = g.Count(), FirstFound = g.Min(f => f.DateRecognized) })
                 .ToListAsync(cancellationToken);
-
-            return animals.Select(a => (a.AnimalName, a.Count, a.FirstFound)).ToList();
-        }
 
         // EF Core cannot take the first of each group a GroupBy makes, but it
         // can from a query made for each distinct name, which it reads in one
         // go, as the search does.
-        public async Task<IReadOnlyList<(string AnimalName, string FileName)>> GetBestFindsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, float minimumScore, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<BestFind>> GetBestFindsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, float minimumScore, CancellationToken cancellationToken)
         {
             var matching = Logs.InHistoryOf(userId, extensions).Select(RecognitionFacts.Projection(minimumScore))
                 .Where(f => f.FoundAnimal != null && animalNames.Contains(f.FoundAnimal));
 
             // Among the finds, one with feedback is one whose user said it
             // shows the animal.
-            var best = await matching
+            return await matching
                 .Select(f => f.FoundAnimal)
                 .Distinct()
                 .SelectMany(animalName => matching
@@ -48,22 +44,20 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
                     .ThenByDescending(f => f.DateRecognized)
                     .ThenByDescending(f => f.Id)
                     .Take(1))
-                .Select(f => new { AnimalName = f.FoundAnimal!, f.FileName })
+                .Select(f => new BestFind { AnimalName = f.FoundAnimal!, FileName = f.FileName })
                 .ToListAsync(cancellationToken);
-
-            return best.Select(b => (b.AnimalName, b.FileName)).ToList();
         }
 
-        public async Task<(string RecognizedAnimal, string? FoundAnimal, bool HasFeedback, bool IsFirstFind)?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken)
+        public Task<RecognitionFind?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken)
         {
             var finds = Logs.Where(l => l.UserId == userId).Select(RecognitionFacts.Projection(minimumScore));
 
-            var find = await finds
+            return finds
                 .Where(f => f.Id == recognitionId)
-                .Select(f => new
+                .Select(f => new RecognitionFind
                 {
-                    f.RecognizedAnimal,
-                    f.FoundAnimal,
+                    RecognizedAnimal = f.RecognizedAnimal,
+                    FoundAnimal = f.FoundAnimal,
                     HasFeedback = f.Verdict != null,
                     IsFirstFind = f.FoundAnimal != null && !finds.Any(earlier =>
                         earlier.FoundAnimal == f.FoundAnimal
@@ -71,8 +65,6 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
                             || (earlier.DateRecognized == f.DateRecognized && earlier.Id < f.Id)))
                 })
                 .SingleOrDefaultAsync(cancellationToken);
-
-            return find is null ? null : (find.RecognizedAnimal, find.FoundAnimal, find.HasFeedback, find.IsFirstFind);
         }
     }
 }

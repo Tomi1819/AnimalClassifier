@@ -20,18 +20,14 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         private IQueryable<AnimalRecognitionLog> Searchable(string userId, IEnumerable<string> extensions) =>
             context.AnimalRecognitionLogs.AsNoTracking().InHistoryOf(userId, extensions);
 
-        public async Task<IReadOnlyList<(string AnimalName, int Count)>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken)
-        {
-            var animals = await Searchable(userId, extensions)
+        public async Task<IReadOnlyList<AnimalCount>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken) =>
+            await Searchable(userId, extensions)
                 .Where(l => l.AnimalName.Contains(term))
                 .GroupBy(l => l.AnimalName)
-                .Select(g => new { AnimalName = g.Key, Count = g.Count() })
+                .Select(g => new AnimalCount { AnimalName = g.Key, Count = g.Count() })
                 .OrderByDescending(a => a.Count)
                 .ThenBy(a => a.AnimalName)
                 .ToListAsync(cancellationToken);
-
-            return animals.Select(a => (a.AnimalName, a.Count)).ToList();
-        }
 
         // EF Core cannot take a few from each group a GroupBy makes, but it
         // can from a query made for each distinct name, which it reads in one

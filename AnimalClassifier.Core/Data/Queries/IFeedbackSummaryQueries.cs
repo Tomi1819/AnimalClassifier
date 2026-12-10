@@ -24,13 +24,13 @@ namespace AnimalClassifier.Core.Data.Queries
         /// knows, with that other and how often, most first.
         /// </summary>
         /// <param name="count">How many pairs to read.</param>
-        Task<IReadOnlyList<(string RecognizedAnimal, string ActualAnimal, int Count)>> GetMostCommonMistakesAsync(int count, CancellationToken cancellationToken);
+        Task<IReadOnlyList<MistakeCount>> GetMostCommonMistakesAsync(int count, CancellationToken cancellationToken);
 
         /// <summary>
         /// The animals the model does not know that users named most, with how
         /// often, most first.
         /// </summary>
         /// <param name="count">How many animals to read.</param>
-        Task<IReadOnlyList<(string Animal, int Count)>> GetMostNamedUnlistedAnimalsAsync(int count, CancellationToken cancellationToken);
+        Task<IReadOnlyList<AnimalCount>> GetMostNamedUnlistedAnimalsAsync(int count, CancellationToken cancellationToken);
     }
 }

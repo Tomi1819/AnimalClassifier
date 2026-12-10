@@ -21,20 +21,16 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         public Task<int> CountAsync(string userId, CancellationToken cancellationToken) =>
             LogsOf(userId).CountAsync(cancellationToken);
 
-        public async Task<IReadOnlyList<(string AnimalName, int Count)>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken)
-        {
-            // Ties are put in alphabetical order, so that the same counts
-            // always list the same animals.
-            var animals = await LogsOf(userId)
+        // Ties are put in alphabetical order, so that the same counts always
+        // list the same animals.
+        public async Task<IReadOnlyList<AnimalCount>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken) =>
+            await LogsOf(userId)
                 .GroupBy(l => l.AnimalName)
-                .Select(g => new { AnimalName = g.Key, Count = g.Count() })
+                .Select(g => new AnimalCount { AnimalName = g.Key, Count = g.Count() })
                 .OrderByDescending(a => a.Count)
                 .ThenBy(a => a.AnimalName)
                 .Take(count)
                 .ToListAsync(cancellationToken);
-
-            return animals.Select(a => (a.AnimalName, a.Count)).ToList();
-        }
 
         public async Task<IReadOnlyList<DateTime>> GetDatesSinceAsync(string userId, DateTime since, CancellationToken cancellationToken) =>
             await LogsOf(userId)

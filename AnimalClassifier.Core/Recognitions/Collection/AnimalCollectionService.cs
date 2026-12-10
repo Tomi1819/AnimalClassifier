@@ -91,7 +91,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
         // Matched to the animals the model knows, as it writes them, the way
         // the database grouped them, whose collation ignores case. A name it
         // does not know, such as a video's Unknown, matches none of them.
-        private async Task<ILookup<string, (string AnimalName, int Count, DateTime FirstFound)>> CountFindsAsync(string userId, CancellationToken cancellationToken) =>
+        private async Task<ILookup<string, AnimalFinds>> CountFindsAsync(string userId, CancellationToken cancellationToken) =>
             (await recognitionCollection.CountFindsByAnimalAsync(userId, settings.MinimumScore, cancellationToken))
                 .ToLookup(animal => animal.AnimalName, StringComparer.OrdinalIgnoreCase);
     }

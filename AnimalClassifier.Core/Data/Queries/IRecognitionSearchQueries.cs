@@ -14,7 +14,7 @@ namespace AnimalClassifier.Core.Data.Queries
         /// Whether case matters is the database's collation's to say, and SQL
         /// Server's default ignores it.
         /// </summary>
-        Task<IReadOnlyList<(string AnimalName, int Count)>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken);
+        Task<IReadOnlyList<AnimalCount>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken);
 
         /// <summary>
         /// The most recent recognitions of each of the animals, by the user, in

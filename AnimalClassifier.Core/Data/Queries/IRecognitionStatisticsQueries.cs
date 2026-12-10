@@ -16,7 +16,7 @@ namespace AnimalClassifier.Core.Data.Queries
         /// first.
         /// </summary>
         /// <param name="count">How many animals to read.</param>
-        Task<IReadOnlyList<(string AnimalName, int Count)>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken);
+        Task<IReadOnlyList<AnimalCount>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken);
 
         /// <summary>
         /// When each recognition the user made since the date was made, and
