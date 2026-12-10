@@ -62,6 +62,31 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             var actualAnimal = FeedbackValidator.TidyActualAnimal(request.Verdict, request.ActualAnimal, recognition.AnimalName, classifier.KnownAnimals);
             var comment = FeedbackValidator.TidyComment(request.Comment);
 
+            try
+            {
+                return await SaveFeedbackAsync(userId, recognitionId, request, actualAnimal, comment);
+            }
+            catch (DuplicateKeyException)
+            {
+                // Another request gave the recognition its first feedback since
+                // this one looked, so this one changes that, as it would have a
+                // moment later.
+                return await SaveFeedbackAsync(userId, recognitionId, request, actualAnimal, comment);
+            }
+        }
+
+        public async Task WithdrawFeedbackAsync(string userId, int recognitionId)
+        {
+            var feedback = await feedbackRepository.FindForUserAsync(userId, recognitionId)
+                ?? throw new NotFoundException(FeedbackNotFound);
+
+            feedbackRepository.Remove(feedback);
+            await unitOfWork.SaveChangesAsync();
+        }
+
+        // Adds the recognition's feedback, or changes the one it has.
+        private async Task<FeedbackDetails> SaveFeedbackAsync(string userId, int recognitionId, FeedbackRequest request, string? actualAnimal, string? comment)
+        {
             var feedback = await feedbackRepository.FindForUserAsync(userId, recognitionId);
             var now = timeProvider.GetUtcNow().UtcDateTime;
 
@@ -78,15 +103,6 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             await unitOfWork.SaveChangesAsync();
 
             return FeedbackDetails.From(feedback);
-        }
-
-        public async Task WithdrawFeedbackAsync(string userId, int recognitionId)
-        {
-            var feedback = await feedbackRepository.FindForUserAsync(userId, recognitionId)
-                ?? throw new NotFoundException(FeedbackNotFound);
-
-            feedbackRepository.Remove(feedback);
-            await unitOfWork.SaveChangesAsync();
         }
 
         private FeedbackItem ToFeedbackItem(RecognitionFeedback feedback) => new()

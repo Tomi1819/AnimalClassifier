@@ -239,6 +239,20 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Null(feedback.DateReviewed);
         }
 
+        // Each finds no feedback yet, so all but the first to save would add
+        // another; they change that one instead, as they would a moment later.
+        [Fact]
+        public async Task GiveFeedback_ManyTimesAtOnce_KeepsOneFeedback()
+        {
+            var (user, recognition) = await SignInWithRecognitionAsync();
+
+            var responses = await Task.WhenAll(Enumerable.Range(0, 10)
+                .Select(_ => GiveFeedbackAsync(user, recognition, Correct())));
+
+            Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+            Assert.NotNull(await FindFeedbackAsync(recognition.Id));
+        }
+
         [Fact]
         public async Task WithdrawFeedback_RemovesIt()
         {
