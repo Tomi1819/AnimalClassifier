@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Tests.Identity
 {
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Tests.Support;
@@ -48,7 +49,7 @@ namespace AnimalClassifier.Tests.Identity
 
             string[] claims = [ClaimTypes.NameIdentifier, ClaimTypes.Name, ClaimTypes.Email, "jti", "security_stamp", ClaimTypes.Role, "iss", "aud", "exp"];
             Assert.Equal(claims.Order(StringComparer.Ordinal), payload.Select(claim => claim.Key).Order(StringComparer.Ordinal));
-            Assert.Equal(account.UserId, (string?)payload[ClaimTypes.NameIdentifier]);
+            Assert.Equal(account.Id, (string?)payload[ClaimTypes.NameIdentifier]);
             Assert.Equal(account.Email, (string?)payload[ClaimTypes.Name]);
             Assert.Equal(account.Email, (string?)payload[ClaimTypes.Email]);
             Assert.Equal(User, (string?)payload[ClaimTypes.Role]);
@@ -74,14 +75,14 @@ namespace AnimalClassifier.Tests.Identity
         public async Task Login_AsAnAdministrator_ListsEachRole()
         {
             var account = await RegisterAsync();
-            await MakeAdministratorAsync(account.UserId);
+            await MakeAdministratorAsync(account.Id);
 
             var roles = Part((await LogInAsync(account)).Token, Payload)[ClaimTypes.Role]!.AsArray();
 
             Assert.Equal([Admin, User], roles.Select(role => (string?)role).Order(StringComparer.Ordinal));
         }
 
-        private async Task<LoginResponse> LogInAsync(RegisterResponse account) =>
+        private async Task<LoginResponse> LogInAsync(AccountProfile account) =>
             await ReadAsync<LoginResponse>(await LogInAsync(account.Email));
 
         /// <summary>

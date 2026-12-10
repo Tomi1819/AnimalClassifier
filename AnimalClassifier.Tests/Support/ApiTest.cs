@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Tests.Support
 {
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation.Models;
     using AnimalClassifier.Infrastructure.Data;
@@ -39,8 +40,8 @@ namespace AnimalClassifier.Tests.Support
 
         protected static string UniqueEmail() => $"{Guid.NewGuid():N}@example.test";
 
-        protected async Task<RegisterResponse> RegisterAsync() =>
-            await ReadAsync<RegisterResponse>(await RegisterAsync(UniqueEmail(), Password));
+        protected async Task<AccountProfile> RegisterAsync() =>
+            await ReadAsync<AccountProfile>(await RegisterAsync(UniqueEmail(), Password));
 
         protected Task<HttpResponseMessage> RegisterAsync(string email, string password, string fullName = FullName) =>
             Factory.CreateClient().PostAsJsonAsync(RegisterPath, new RegisterRequest

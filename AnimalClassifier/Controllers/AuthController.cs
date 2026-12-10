@@ -35,10 +35,14 @@ namespace AnimalClassifier.Controllers
             this.emailConfirmationService = emailConfirmationService;
         }
 
+        /// <summary>
+        /// Answers with the account, which its owner reads back, once signed
+        /// in, from where the answer points.
+        /// </summary>
         [HttpPost("register")]
         [EnableRateLimiting(RateLimitPolicies.Register)]
         public async Task<IActionResult> Register([FromBody] RegisterRequest request) =>
-            Ok(await authService.RegisterAsync(request));
+            CreatedAtAction(nameof(AccountController.GetProfile), AccountController.Name, routeValues: null, await authService.RegisterAsync(request));
 
         /// <summary>
         /// Anonymous, since the link may be opened on a device the user is

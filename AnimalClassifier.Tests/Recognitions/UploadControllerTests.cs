@@ -97,7 +97,7 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(Factory.Classifier.Animal, result.RecognizedAnimal);
             Assert.False(result.IsVideo);
             Assert.StartsWith($"/{MediaLinkService.Route}/", result.MediaPath);
-            Assert.DoesNotContain(account.UserId, result.MediaPath);
+            Assert.DoesNotContain(account.Id, result.MediaPath);
 
             var readBack = await user.GetFromJsonAsync<RecognitionDetails>(response.Headers.Location);
             Assert.Equal(result.Id, readBack!.Id);
@@ -114,7 +114,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(ImageNamed(fileName), fileName, contentType))).EnsureSuccessStatusCode();
 
-            var stored = Assert.Single(UploadedFiles(account.UserId));
+            var stored = Assert.Single(UploadedFiles(account.Id));
             Assert.Equal(MediaFile.StoredImageExtension, Path.GetExtension(stored));
 
             var content = await File.ReadAllBytesAsync(stored);
@@ -183,7 +183,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(content, "cat.webp", "image/webp"))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             Assert.Equal(new Size(64, 32), stored.Size());
         }
 
@@ -204,7 +204,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(animation, "cat.gif", "image/gif"))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             var pixel = stored.At<Vec3b>(0, 0);
             Assert.True(pixel.Item2 > 200 && pixel.Item0 < 50, $"The pixel is {pixel}, rather than red.");
         }
@@ -228,7 +228,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(image, fileName, contentType))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             var pixel = stored.At<Vec3b>(16, 32);
             Assert.True(pixel.Item0 > 245 && pixel.Item1 > 245 && pixel.Item2 > 245, $"The pixel is {pixel}, rather than white.");
         }
@@ -243,7 +243,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(image, "cat.png", "image/png"))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             var pixel = stored.At<Vec3b>(16, 32);
             Assert.True(pixel.Item0 is > 117 and < 137, $"The pixel is {pixel}, rather than grey.");
         }
@@ -258,7 +258,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(deep.ToBytes(".png"), "cat.png", "image/png"))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             var pixel = stored.At<Vec3b>(16, 32);
             Assert.True(pixel.Item0 > 245, $"The pixel is {pixel}, rather than white.");
         }
@@ -302,7 +302,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(WithMetadata(Jpeg)))).EnsureSuccessStatusCode();
 
-            var stored = await File.ReadAllBytesAsync(Assert.Single(UploadedFiles(account.UserId)));
+            var stored = await File.ReadAllBytesAsync(Assert.Single(UploadedFiles(account.Id)));
             Assert.Equal(-1, stored.AsSpan().IndexOf("GPS"u8));
             Assert.Equal(-1, stored.AsSpan().IndexOf("Exif"u8));
         }
@@ -317,7 +317,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.PostAsync(ImagePath, ImageForm(WithMetadata(Jpeg)))).EnsureSuccessStatusCode();
 
-            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.UserId)));
+            using var stored = Cv2.ImRead(Assert.Single(UploadedFiles(account.Id)));
             Assert.Equal(new Size(32, 64), stored.Size());
         }
 
@@ -373,7 +373,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.PostAsync(ImagePath, ImageForm(Jpeg));
 
             Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-            Assert.Empty(UploadedFiles(account.UserId));
+            Assert.Empty(UploadedFiles(account.Id));
             Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
         }
 
@@ -427,7 +427,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.PostAsync(VideoPath, VideoForm());
 
             await AssertRefusedAsync(response, ClassificationMessages.UnreadableVideo);
-            Assert.Empty(UploadedFiles(account.UserId));
+            Assert.Empty(UploadedFiles(account.Id));
         }
 
         // A decoder that knows a great many formats reads it, and some of them,
@@ -441,7 +441,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var response = await user.PostAsync(VideoPath, VideoForm("#EXTM3U\n#EXTINF:1,\nfile:///etc/hosts\n"u8.ToArray()));
 
             await AssertRefusedAsync(response, UploadMessages.UnsupportedVideo);
-            Assert.Empty(UploadedFiles(account.UserId));
+            Assert.Empty(UploadedFiles(account.Id));
         }
 
         [Fact]
@@ -485,7 +485,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetImageUpload_AnotherUsers_ReturnsNotFound()
         {
             var other = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(other.UserId);
+            var recognition = await AddRecognitionAsync(other.Id);
             var user = await SignInAsync((await RegisterAsync()).Email);
 
             var response = await user.GetAsync($"/api/upload/{recognition.Id}");
@@ -497,9 +497,9 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetHistory_ListsOnlyTheUsersOwn_MostRecentFirst()
         {
             var account = await RegisterAsync();
-            var older = await AddRecognitionAsync(account.UserId, dateRecognized: DateTime.UtcNow.AddDays(-1));
-            var newer = await AddRecognitionAsync(account.UserId, fileName: "clip.mp4");
-            await AddRecognitionAsync((await RegisterAsync()).UserId);
+            var older = await AddRecognitionAsync(account.Id, dateRecognized: DateTime.UtcNow.AddDays(-1));
+            var newer = await AddRecognitionAsync(account.Id, fileName: "clip.mp4");
+            await AddRecognitionAsync((await RegisterAsync()).Id);
             var user = await SignInAsync(account.Email);
 
             var history = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items;
@@ -512,10 +512,10 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetHistory_IsPaged_MostRecentFirst()
         {
             var account = await RegisterAsync();
-            var oldest = await AddRecognitionAsync(account.UserId, dateRecognized: DateTime.UtcNow.AddDays(-1));
+            var oldest = await AddRecognitionAsync(account.Id, dateRecognized: DateTime.UtcNow.AddDays(-1));
             for (var i = 0; i < RecognitionHistoryService.PageSize; i++)
             {
-                await AddRecognitionAsync(account.UserId);
+                await AddRecognitionAsync(account.Id);
             }
             var user = await SignInAsync(account.Email);
 
@@ -544,7 +544,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetHistory_OnTheLastPagePossible_IsEmpty()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId);
+            await AddRecognitionAsync(account.Id);
             var user = await SignInAsync(account.Email);
 
             var result = await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{HistoryPath}?page={int.MaxValue}");
@@ -557,8 +557,8 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task ClearHistory_HidesEveryRecognition()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId);
-            await AddRecognitionAsync(account.UserId);
+            await AddRecognitionAsync(account.Id);
+            await AddRecognitionAsync(account.Id);
             var user = await SignInAsync(account.Email);
 
             var response = await user.DeleteAsync(HistoryPath);
@@ -570,7 +570,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task DeleteRecognition_WithoutToken_ReturnsUnauthorized()
         {
-            var recognition = await AddRecognitionAsync((await RegisterAsync()).UserId);
+            var recognition = await AddRecognitionAsync((await RegisterAsync()).Id);
 
             var response = await Factory.CreateClient().DeleteAsync(RecognitionPath(recognition.Id));
 
@@ -582,8 +582,8 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task DeleteRecognition_LeavesTheHistoryAndTheStatistics()
         {
             var account = await RegisterAsync();
-            var deleted = await AddRecognitionAsync(account.UserId);
-            var kept = await AddRecognitionAsync(account.UserId);
+            var deleted = await AddRecognitionAsync(account.Id);
+            var kept = await AddRecognitionAsync(account.Id);
             var user = await SignInAsync(account.Email);
 
             var response = await user.DeleteAsync(RecognitionPath(deleted.Id));
@@ -598,7 +598,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task DeleteRecognition_ThatWasCleared_IsDeletedToo()
         {
             var account = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(account.UserId, isCleared: true);
+            var recognition = await AddRecognitionAsync(account.Id, isCleared: true);
             var user = await SignInAsync(account.Email);
 
             var response = await user.DeleteAsync(RecognitionPath(recognition.Id));
@@ -616,14 +616,14 @@ namespace AnimalClassifier.Tests.Recognitions
 
             (await user.DeleteAsync(RecognitionPath(upload.Id))).EnsureSuccessStatusCode();
 
-            Assert.Empty(UploadedFiles(account.UserId));
+            Assert.Empty(UploadedFiles(account.Id));
         }
 
         [Fact]
         public async Task DeleteRecognition_RemovesTheFeedbackOnIt()
         {
             var account = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(account.UserId);
+            var recognition = await AddRecognitionAsync(account.Id);
             var user = await SignInAsync(account.Email);
             var feedback = new FeedbackRequest { Verdict = FeedbackVerdict.Correct, AllowsTraining = true };
             (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", feedback)).EnsureSuccessStatusCode();
@@ -638,7 +638,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task DeleteRecognition_AnotherUsers_ReturnsNotFoundAndKeepsIt()
         {
             var other = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(other.UserId);
+            var recognition = await AddRecognitionAsync(other.Id);
             var user = await SignInAsync((await RegisterAsync()).Email);
 
             var response = await user.DeleteAsync(RecognitionPath(recognition.Id));

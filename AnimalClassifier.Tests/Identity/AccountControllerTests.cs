@@ -531,8 +531,8 @@ namespace AnimalClassifier.Tests.Identity
         public async Task ExportData_ContainsClearedRecognitionsToo()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName, isCleared: true);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName, isCleared: true);
             var client = await SignInAsync(account.Email, Password);
 
             using var archive = await ExportDataAsync(client);
@@ -546,7 +546,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task ExportData_ContainsTheFeedbackGiven()
         {
             var account = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(account.UserId, animalName: "Cat", fileName: UploadedFileName);
+            var recognition = await AddRecognitionAsync(account.Id, animalName: "Cat", fileName: UploadedFileName);
             var client = await SignInAsync(account.Email, Password);
             (await GiveFeedbackAsync(client, recognition.Id, "Dog")).EnsureSuccessStatusCode();
 
@@ -562,7 +562,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task ExportData_ContainsTheUploadedFiles()
         {
             var account = await RegisterAsync();
-            var uploadDirectory = await AddUploadAsync(account.UserId);
+            var uploadDirectory = await AddUploadAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             using var archive = await ExportDataAsync(client);
@@ -581,8 +581,8 @@ namespace AnimalClassifier.Tests.Identity
         public async Task ExportData_PointsEachRecognitionAtItsFile()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
-            await AddUploadAsync(account.UserId);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            await AddUploadAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             using var archive = await ExportDataAsync(client);
@@ -597,22 +597,22 @@ namespace AnimalClassifier.Tests.Identity
         public async Task ExportData_Cancelled_Stops()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
-            await AddUploadAsync(account.UserId);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            await AddUploadAsync(account.Id);
 
             using var scope = Factory.Services.CreateScope();
             var exporter = scope.ServiceProvider.GetRequiredService<IDataExportService>();
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(
-                () => exporter.ExportAsync(account.UserId, new CancellationToken(canceled: true)));
+                () => exporter.ExportAsync(account.Id, new CancellationToken(canceled: true)));
         }
 
         [Fact]
         public async Task ExportData_LeavesOutOtherAccounts()
         {
             var other = await RegisterAsync();
-            await AddRecognitionAsync(other.UserId, fileName: UploadedFileName);
-            await AddUploadAsync(other.UserId);
+            await AddRecognitionAsync(other.Id, fileName: UploadedFileName);
+            await AddUploadAsync(other.Id);
             var account = await RegisterAsync();
             var client = await SignInAsync(account.Email, Password);
 
@@ -715,7 +715,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_ForAnAdministrator_IsRefused()
         {
             var account = await RegisterAsync();
-            await MakeAdministratorAsync(account.UserId);
+            await MakeAdministratorAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             var response = await DeleteAccountAsync(client, Password);
@@ -731,22 +731,22 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_RemovesTheRecognitions()
         {
             var account = await RegisterAsync();
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName);
-            await AddRecognitionAsync(account.UserId, fileName: UploadedFileName, isCleared: true);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            await AddRecognitionAsync(account.Id, fileName: UploadedFileName, isCleared: true);
             var client = await SignInAsync(account.Email, Password);
 
             (await DeleteAccountAsync(client, Password)).EnsureSuccessStatusCode();
 
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
-            Assert.False(await context.Recognitions.AnyAsync(r => r.UserId == account.UserId));
+            Assert.False(await context.Recognitions.AnyAsync(r => r.UserId == account.Id));
         }
 
         [Fact]
         public async Task DeleteAccount_RemovesTheFeedbackGiven()
         {
             var account = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(account.UserId, animalName: "Cat", fileName: UploadedFileName);
+            var recognition = await AddRecognitionAsync(account.Id, animalName: "Cat", fileName: UploadedFileName);
             var client = await SignInAsync(account.Email, Password);
             (await GiveFeedbackAsync(client, recognition.Id, "Dog")).EnsureSuccessStatusCode();
 
@@ -761,7 +761,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_RemovesTheUploadedFiles()
         {
             var account = await RegisterAsync();
-            var uploadDirectory = await AddUploadAsync(account.UserId);
+            var uploadDirectory = await AddUploadAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             (await DeleteAccountAsync(client, Password)).EnsureSuccessStatusCode();
@@ -775,7 +775,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_WithAFileThatCannotBeRemoved_StillDeletesIt()
         {
             var account = await RegisterAsync();
-            var uploadDirectory = await AddUploadAsync(account.UserId);
+            var uploadDirectory = await AddUploadAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             HttpResponseMessage response;
@@ -794,7 +794,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_WithAWrongPassword_KeepsTheUploadedFiles()
         {
             var account = await RegisterAsync();
-            var uploadDirectory = await AddUploadAsync(account.UserId);
+            var uploadDirectory = await AddUploadAsync(account.Id);
             var client = await SignInAsync(account.Email, Password);
 
             await DeleteAccountAsync(client, WrongPassword);
@@ -806,11 +806,11 @@ namespace AnimalClassifier.Tests.Identity
         public async Task DeleteAccount_KeepsTheAuditLogEntriesAboutIt()
         {
             var admin = await RegisterAsync();
-            await MakeAdministratorAsync(admin.UserId);
+            await MakeAdministratorAsync(admin.Id);
             var adminClient = await SignInAsync(admin.Email, Password);
             var account = await RegisterAsync();
-            (await adminClient.PostAsync($"/api/admin/users/{account.UserId}/lock", null)).EnsureSuccessStatusCode();
-            (await adminClient.PostAsync($"/api/admin/users/{account.UserId}/unlock", null)).EnsureSuccessStatusCode();
+            (await adminClient.PostAsync($"/api/admin/users/{account.Id}/lock", null)).EnsureSuccessStatusCode();
+            (await adminClient.PostAsync($"/api/admin/users/{account.Id}/unlock", null)).EnsureSuccessStatusCode();
             var client = await SignInAsync(account.Email, Password);
 
             (await DeleteAccountAsync(client, Password)).EnsureSuccessStatusCode();

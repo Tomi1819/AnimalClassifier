@@ -190,7 +190,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task Register_CreditedToAnotherAccount_IsRefused()
         {
             var victim = await RegisterAsync();
-            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AttestationUserId = victim.UserId });
+            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AttestationUserId = victim.Id });
 
             var attacker = await SignInAsync(app, (await RegisterAsync()).Email);
 
@@ -231,7 +231,7 @@ namespace AnimalClassifier.Tests.Identity
         public async Task SignIn_WithAPasskey_OpensASession()
         {
             var account = await RegisterAsync();
-            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AssertionUserId = account.UserId });
+            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AssertionUserId = account.Id });
 
             var response = await SignInWithPasskeyAsync(app);
 
@@ -253,9 +253,9 @@ namespace AnimalClassifier.Tests.Identity
         public async Task SignIn_WithAPasskey_ForALockedAccount_IsRefused()
         {
             var account = await RegisterAsync();
-            await LockAsync(account.UserId);
+            await LockAsync(account.Id);
 
-            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AssertionUserId = account.UserId });
+            using var app = Factory.WithPasskeyHandler(new StubPasskeyHandler { AssertionUserId = account.Id });
 
             var response = await SignInWithPasskeyAsync(app);
 

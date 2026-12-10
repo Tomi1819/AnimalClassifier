@@ -29,7 +29,7 @@ namespace AnimalClassifier.Core.Identity.Account
         }
 
         public async Task<AccountProfile> GetProfileAsync(string userId) =>
-            ToProfile(await userManager.GetByIdAsync(userId));
+            AccountProfile.From(await userManager.GetByIdAsync(userId));
 
         public async Task<AccountProfile> ChangeNameAsync(string userId, ChangeNameRequest request)
         {
@@ -38,7 +38,7 @@ namespace AnimalClassifier.Core.Identity.Account
             user.FullName = TidyFullName(request.FullName);
             (await userManager.UpdateAsync(user)).ThrowIfFailed();
 
-            return ToProfile(user);
+            return AccountProfile.From(user);
         }
 
         public async Task<LoginResponse> ChangePasswordAsync(string userId, ChangePasswordRequest request)
@@ -85,13 +85,5 @@ namespace AnimalClassifier.Core.Identity.Account
 
             return name;
         }
-
-        private static AccountProfile ToProfile(ApplicationUser user) => new()
-        {
-            FullName = user.FullName,
-            Email = user.Email ?? string.Empty,
-            EmailConfirmed = user.EmailConfirmed,
-            DateRegistered = user.DateRegistered
-        };
     }
 }

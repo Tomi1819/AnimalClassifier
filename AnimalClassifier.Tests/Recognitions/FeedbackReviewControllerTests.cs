@@ -270,7 +270,7 @@ namespace AnimalClassifier.Tests.Recognitions
         private async Task<HttpClient> SignInAdministratorAsync()
         {
             var account = await RegisterAsync();
-            await MakeAdministratorAsync(account.UserId);
+            await MakeAdministratorAsync(account.Id);
 
             return await SignInAsync(account.Email);
         }
@@ -286,7 +286,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var recognition = await AddRecognitionAsync(account.UserId, recognizedAnimal);
+            var recognition = await AddRecognitionAsync(account.Id, recognizedAnimal);
 
             (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
 
@@ -317,10 +317,10 @@ namespace AnimalClassifier.Tests.Recognitions
             var image = Guid.NewGuid().ToByteArray();
 
             var uploadPath = Factory.Services.GetRequiredService<IOptions<UploadSettings>>().Value.UploadPath;
-            Directory.CreateDirectory(Path.Combine(uploadPath, account.UserId));
-            await File.WriteAllBytesAsync(Path.Combine(uploadPath, account.UserId, fileName), image);
+            Directory.CreateDirectory(Path.Combine(uploadPath, account.Id));
+            await File.WriteAllBytesAsync(Path.Combine(uploadPath, account.Id, fileName), image);
 
-            var recognition = await AddRecognitionAsync(account.UserId, fileName: fileName);
+            var recognition = await AddRecognitionAsync(account.Id, fileName: fileName);
             (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
 
             return (await FeedbackIdOfAsync(recognition.Id), image);

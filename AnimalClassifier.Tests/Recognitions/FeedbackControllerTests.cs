@@ -200,7 +200,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var recognition = await AddRecognitionAsync(account.UserId, fileName: $"{Guid.NewGuid():N}.mp4");
+            var recognition = await AddRecognitionAsync(account.Id, fileName: $"{Guid.NewGuid():N}.mp4");
 
             var response = await GiveFeedbackAsync(user, recognition, Correct());
 
@@ -291,8 +291,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var first = await AddRecognitionAsync(account.UserId);
-            var second = await AddRecognitionAsync(account.UserId);
+            var first = await AddRecognitionAsync(account.Id);
+            var second = await AddRecognitionAsync(account.Id);
             (await GiveFeedbackAsync(user, second, Correct())).EnsureSuccessStatusCode();
             (await GiveFeedbackAsync(user, first, WrongAnimal("Wolf"))).EnsureSuccessStatusCode();
             var (other, othersRecognition) = await SignInWithRecognitionAsync();
@@ -346,8 +346,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var withFeedback = await AddRecognitionAsync(account.UserId);
-            var without = await AddRecognitionAsync(account.UserId, dateRecognized: DateTime.UtcNow.AddMinutes(-1));
+            var withFeedback = await AddRecognitionAsync(account.Id);
+            var without = await AddRecognitionAsync(account.Id, dateRecognized: DateTime.UtcNow.AddMinutes(-1));
             (await GiveFeedbackAsync(user, withFeedback, UnlistedAnimal("Capybara"))).EnsureSuccessStatusCode();
 
             var history = (await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items;
@@ -370,7 +370,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
 
-            return (await SignInAsync(account.Email), await AddRecognitionAsync(account.UserId));
+            return (await SignInAsync(account.Email), await AddRecognitionAsync(account.Id));
         }
 
         private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>

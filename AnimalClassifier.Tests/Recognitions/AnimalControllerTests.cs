@@ -31,7 +31,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync((await RegisterAsync()).UserId, animalName);
+            await AddRecognitionAsync((await RegisterAsync()).Id, animalName);
 
             var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
 
@@ -46,9 +46,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName);
+            await AddRecognitionAsync(account.Id, animalName);
 
-            var otherUserId = (await RegisterAsync()).UserId;
+            var otherUserId = (await RegisterAsync()).Id;
             await AddRecognitionAsync(otherUserId, animalName);
             await AddRecognitionAsync(otherUserId, animalName);
 
@@ -65,7 +65,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName);
+            await AddRecognitionAsync(account.Id, animalName);
 
             var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={animalName.ToUpperInvariant()}");
 
@@ -91,7 +91,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName, fileName: "clip.mp4");
+            await AddRecognitionAsync(account.Id, animalName, fileName: "clip.mp4");
 
             var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
 
@@ -105,7 +105,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName, isCleared: true);
+            await AddRecognitionAsync(account.Id, animalName, isCleared: true);
 
             var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
 
@@ -120,9 +120,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var term = $"animal{Guid.NewGuid():N}";
             for (var i = 0; i < 3; i++)
             {
-                await AddRecognitionAsync(account.UserId, $"{term}-often");
+                await AddRecognitionAsync(account.Id, $"{term}-often");
             }
-            await AddRecognitionAsync(account.UserId, $"{term}-rarely");
+            await AddRecognitionAsync(account.Id, $"{term}-rarely");
 
             var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={term}");
 
@@ -141,9 +141,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var animalName = $"animal{Guid.NewGuid():N}";
             for (var i = 0; i <= AnimalSearchService.MaxImagesPerAnimal; i++)
             {
-                await AddRecognitionAsync(account.UserId, animalName);
+                await AddRecognitionAsync(account.Id, animalName);
             }
-            await AddRecognitionAsync(account.UserId, animalName, fileName: "clip.mp4");
+            await AddRecognitionAsync(account.Id, animalName, fileName: "clip.mp4");
 
             var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={animalName}");
 

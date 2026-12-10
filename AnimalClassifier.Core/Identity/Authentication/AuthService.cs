@@ -41,7 +41,7 @@ namespace AnimalClassifier.Core.Identity.Authentication
             this.timeProvider = timeProvider;
         }
 
-        public async Task<RegisterResponse> RegisterAsync(RegisterRequest request)
+        public async Task<AccountProfile> RegisterAsync(RegisterRequest request)
         {
             if (request.Email.Length > MaxEmailLength)
             {
@@ -72,12 +72,7 @@ namespace AnimalClassifier.Core.Identity.Authentication
             // Only once the account is there for the link to confirm.
             await emailConfirmationService.SendLinkAsync(user);
 
-            return new RegisterResponse
-            {
-                UserId = user.Id,
-                FullName = user.FullName,
-                Email = user.Email
-            };
+            return AccountProfile.From(user);
         }
 
         public async Task<LoginResponse> LoginAsync(LoginRequest request)

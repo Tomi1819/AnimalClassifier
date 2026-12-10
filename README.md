@@ -65,8 +65,10 @@ next start. Removing the setting demotes no one.
 
 ### Registering and confirming the email
 
-`POST /api/auth/register` takes `{ fullName, email, password }`. The email has
-to be one, of at most 256 characters. The account is then emailed a link to
+`POST /api/auth/register` takes `{ fullName, email, password }`, and answers
+`201 Created` with the account as `GET /api/account` shows it, which is where
+its `Location` header points. The email has to be one, of at most 256
+characters. Nobody is signed in by it. The account is then emailed a link to
 the frontend's `Frontend:ConfirmEmailPath` page, carrying the address and a
 token, which the page sends to `POST /api/auth/confirm-email` as
 `{ email, token }`. Like a password reset link, it lasts an hour.
@@ -171,9 +173,9 @@ here writes to.
 
 ### The profile and the name
 
-`GET /api/account` answers with the account's name, email, whether the email
-is confirmed, and its registration date. The token carries only the email, so
-this is where a client reads the rest.
+`GET /api/account` answers with the account as
+`{ id, fullName, email, emailConfirmed, dateRegistered }`. The token carries
+only the email, so this is where a client reads the rest.
 
 `PUT /api/account/name` takes `{ fullName }` and answers with the profile as it
 now stands. The name is kept as typed apart from its spacing, so a name such as
@@ -797,13 +799,13 @@ AnimalClassifier.Core/             What the app does
     Settings/                      ISettings, which every settings class implements, and the frontend's settings
     Storage/                       IFileStorageService, which uploads are kept through, and temporary files
   Data/                            The entities, the repository per table they are read and written through, and the reports' queries
-  Identity/                        Accounts and signing in; AccountName and the roles sit here
+  Identity/                        Accounts and signing in; AccountName, AccountProfile and the roles sit here
     SecurityAlerts/                The emails sent when how an account signs in changes
     EmailConfirmation/             Confirming an account's email with a link mailed to it
     Authentication/                Registering, signing in, and the tokens a session runs on
     Passwords/                     The password rules, confirming one, and resetting a forgotten one
     Passkeys/                      Registering, using and removing passkeys
-    Account/                       A signed-in user's own account: profile, name, password, export, deletion
+    Account/                       A signed-in user's own account: name, password, export, deletion
   Recognitions/                    Recognising animals, and reading the recognitions back; MediaFile, RecognitionMessages and RecognitionDetails, the shape every answer shows a recognition in, sit here
     Media/                         The expiring links an uploaded image or video is loaded by
     Classification/                What the model and the video reader are asked for, and the turns uploads wait for

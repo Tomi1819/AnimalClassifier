@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Tests.Recognitions
 {
     using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.Media;
@@ -57,7 +58,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var link = await AddUploadAsync(account);
-            File.Delete(Directory.GetFiles(UserDirectory(account.UserId)).Single());
+            File.Delete(Directory.GetFiles(UserDirectory(account.Id)).Single());
 
             var response = await Factory.CreateClient().GetAsync(link);
 
@@ -70,20 +71,20 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             await AddUploadAsync(account);
-            var fileName = Path.GetFileName(Directory.GetFiles(UserDirectory(account.UserId)).Single());
+            var fileName = Path.GetFileName(Directory.GetFiles(UserDirectory(account.Id)).Single());
 
-            var response = await Factory.CreateClient().GetAsync($"/uploads/{account.UserId}/{fileName}");
+            var response = await Factory.CreateClient().GetAsync($"/uploads/{account.Id}/{fileName}");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
         /// <returns>The link the uploaded image is loaded by.</returns>
-        private async Task<string> AddUploadAsync(RegisterResponse account)
+        private async Task<string> AddUploadAsync(AccountProfile account)
         {
             var fileName = $"{Guid.NewGuid():N}.jpg";
-            Directory.CreateDirectory(UserDirectory(account.UserId));
-            await File.WriteAllBytesAsync(Path.Combine(UserDirectory(account.UserId), fileName), Jpeg);
-            await AddRecognitionAsync(account.UserId, fileName: fileName);
+            Directory.CreateDirectory(UserDirectory(account.Id));
+            await File.WriteAllBytesAsync(Path.Combine(UserDirectory(account.Id), fileName), Jpeg);
+            await AddRecognitionAsync(account.Id, fileName: fileName);
 
             var user = await SignInAsync(account.Email);
             var item = Assert.Single((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);

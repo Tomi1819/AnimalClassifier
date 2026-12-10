@@ -22,6 +22,11 @@ namespace AnimalClassifier.Controllers
     [Authorize]
     public class AccountController : ControllerBase
     {
+        /// <summary>
+        /// The name it is routed by, for an answer that points to it.
+        /// </summary>
+        public const string Name = "Account";
+
         private readonly IAccountService accountService;
         private readonly IDataExportService dataExportService;
         private readonly IAccountDeletionService accountDeletionService;
