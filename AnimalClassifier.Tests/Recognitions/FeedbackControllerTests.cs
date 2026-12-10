@@ -354,14 +354,14 @@ namespace AnimalClassifier.Tests.Recognitions
         private static FeedbackRequest UnlistedAnimal(string animal) =>
             new() { Verdict = FeedbackVerdict.UnlistedAnimal, ActualAnimal = animal };
 
-        private async Task<(HttpClient User, AnimalRecognitionLog Recognition)> SignInWithRecognitionAsync()
+        private async Task<(HttpClient User, Recognition Recognition)> SignInWithRecognitionAsync()
         {
             var account = await RegisterAsync();
 
             return (await SignInAsync(account.Email), await AddRecognitionAsync(account.UserId));
         }
 
-        private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, AnimalRecognitionLog recognition, FeedbackRequest request) =>
+        private static Task<HttpResponseMessage> GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
             user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request);
 
         private static async Task AssertRefusedAsync(HttpResponseMessage response, string message)

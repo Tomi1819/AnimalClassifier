@@ -125,7 +125,7 @@ namespace AnimalClassifier.Tests.Support
         /// <param name="predictionScore">
         /// How sure the model was, which is not recorded unless given.
         /// </param>
-        protected async Task<AnimalRecognitionLog> AddRecognitionAsync(
+        protected async Task<Recognition> AddRecognitionAsync(
             string userId,
             string animalName = "Cat",
             string? fileName = null,
@@ -136,20 +136,20 @@ namespace AnimalClassifier.Tests.Support
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
 
-            var log = new AnimalRecognitionLog
+            var recognition = new Recognition
             {
                 AnimalName = animalName,
                 FileName = fileName ?? $"{Guid.NewGuid():N}.jpg",
                 DateRecognized = dateRecognized ?? DateTime.UtcNow,
                 UserId = userId,
-                IsDeleted = isCleared,
+                IsCleared = isCleared,
                 PredictionScore = predictionScore
             };
 
-            context.AnimalRecognitionLogs.Add(log);
+            context.Recognitions.Add(recognition);
             await context.SaveChangesAsync();
 
-            return log;
+            return recognition;
         }
 
         protected async Task MakeAdministratorAsync(string userId)

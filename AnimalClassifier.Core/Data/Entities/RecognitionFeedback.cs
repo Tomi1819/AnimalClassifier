@@ -21,7 +21,7 @@ namespace AnimalClassifier.Core.Data.Entities
         public int Id { get; set; }
 
         public int RecognitionId { get; set; }
-        public AnimalRecognitionLog Recognition { get; set; } = null!;
+        public Recognition Recognition { get; set; } = null!;
 
         public FeedbackVerdict Verdict { get; set; }
 

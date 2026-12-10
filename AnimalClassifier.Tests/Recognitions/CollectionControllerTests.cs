@@ -379,24 +379,24 @@ namespace AnimalClassifier.Tests.Recognitions
         private static async Task<CollectionProgress> GetCollectionAsync(HttpClient client) =>
             (await client.GetFromJsonAsync<CollectionProgress>(CollectionPath))!;
 
-        private static string FindPath(AnimalRecognitionLog recognition) =>
+        private static string FindPath(Recognition recognition) =>
             $"{CollectionPath}/recognitions/{recognition.Id}";
 
-        private static async Task<CollectionFind> GetFindAsync(HttpClient client, AnimalRecognitionLog recognition) =>
+        private static async Task<CollectionFind> GetFindAsync(HttpClient client, Recognition recognition) =>
             (await client.GetFromJsonAsync<CollectionFind>(FindPath(recognition)))!;
 
         private static CollectedAnimal FindAnimal(CollectionProgress collection, string animalName) =>
             Assert.Single(collection.Animals, animal => animal.AnimalName == animalName);
 
         // Through the endpoint the dashboard confirms an animal by.
-        private static async Task GiveFeedbackAsync(HttpClient user, AnimalRecognitionLog recognition, FeedbackRequest request) =>
+        private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
             (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
 
         /// <summary>
         /// Adds an image's recognition along with its file, without which a
         /// link to it could not be read back.
         /// </summary>
-        private async Task<AnimalRecognitionLog> AddImageAsync(string userId, string animalName, float predictionScore, bool isCleared = false, DateTime? dateRecognized = null)
+        private async Task<Recognition> AddImageAsync(string userId, string animalName, float predictionScore, bool isCleared = false, DateTime? dateRecognized = null)
         {
             var fileName = $"{Guid.NewGuid():N}.jpg";
             var directory = Path.Combine(Factory.Services.GetRequiredService<IOptions<UploadSettings>>().Value.UploadPath, userId);

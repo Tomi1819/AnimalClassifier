@@ -1,6 +1,6 @@
 ﻿namespace AnimalClassifier.Core.Data.Entities
 {
-    public class AnimalRecognitionLog
+    public class Recognition
     {
         public int Id { get; set; }
         public string AnimalName { get; set; } = string.Empty;
@@ -31,7 +31,7 @@
         /// happened, so the statistics keep counting it; the owner's history
         /// and the search leave it out.
         /// </summary>
-        public bool IsDeleted { get; set; }
+        public bool IsCleared { get; set; }
 
         /// <summary>
         /// What its user said of it, if they said anything.

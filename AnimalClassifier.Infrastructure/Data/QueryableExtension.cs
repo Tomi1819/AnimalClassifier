@@ -43,9 +43,9 @@ namespace AnimalClassifier.Infrastructure.Data
         /// MediaFile's, none of which holds a character LIKE treats as a
         /// wildcard.
         /// </summary>
-        public static IQueryable<AnimalRecognitionLog> InHistoryOf(this IQueryable<AnimalRecognitionLog> logs, string userId, IEnumerable<string> extensions) =>
-            logs.Where(l => l.UserId == userId
-                && !l.IsDeleted
-                && extensions.Any(extension => EF.Functions.Like(l.FileName, "%" + extension)));
+        public static IQueryable<Recognition> InHistoryOf(this IQueryable<Recognition> recognitions, string userId, IEnumerable<string> extensions) =>
+            recognitions.Where(r => r.UserId == userId
+                && !r.IsCleared
+                && extensions.Any(extension => EF.Functions.Like(r.FileName, "%" + extension)));
     }
 }

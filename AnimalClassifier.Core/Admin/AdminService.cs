@@ -16,21 +16,21 @@
 
         private readonly UserManager<ApplicationUser> userManager;
         private readonly IUserRepository users;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitions;
         private readonly IAdminAuditLogRepository auditLogs;
         private readonly IUnitOfWork unitOfWork;
         private readonly TimeProvider timeProvider;
 
         public AdminService(UserManager<ApplicationUser> userManager,
                             IUserRepository users,
-                            IRecognitionLogRepository recognitionLogs,
+                            IRecognitionRepository recognitions,
                             IAdminAuditLogRepository auditLogs,
                             IUnitOfWork unitOfWork,
                             TimeProvider timeProvider)
         {
             this.userManager = userManager;
             this.users = users;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitions = recognitions;
             this.auditLogs = auditLogs;
             this.unitOfWork = unitOfWork;
             this.timeProvider = timeProvider;
@@ -39,7 +39,7 @@
         public async Task<PagedResult<AdminUserItem>> GetUsersAsync(string? search, int page, CancellationToken cancellationToken)
         {
             var pageOfUsers = await users.GetPageAsync(search, page, PageSize, cancellationToken);
-            var recognitionCounts = await recognitionLogs.CountHistoryByUserAsync(pageOfUsers.Items.Select(u => u.Id), cancellationToken);
+            var recognitionCounts = await recognitions.CountHistoryByUserAsync(pageOfUsers.Items.Select(u => u.Id), cancellationToken);
             var adminIds = (await userManager.GetUsersInRoleAsync(Admin)).Select(u => u.Id).ToHashSet();
 
             return pageOfUsers.Map(user => new AdminUserItem

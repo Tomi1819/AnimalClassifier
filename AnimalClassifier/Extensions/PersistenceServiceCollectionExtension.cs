@@ -29,7 +29,7 @@ namespace AnimalClassifier.Extensions
             services.AddHealthChecks()
                 .AddDbContextCheck<AnimalClassifierDbContext>();
 
-            services.AddScoped<IRecognitionLogRepository, RecognitionLogRepository>();
+            services.AddScoped<IRecognitionRepository, RecognitionRepository>();
             services.AddScoped<IRecognitionFeedbackRepository, RecognitionFeedbackRepository>();
             services.AddScoped<IAdminAuditLogRepository, AdminAuditLogRepository>();
             services.AddScoped<IUserRepository, UserRepository>();

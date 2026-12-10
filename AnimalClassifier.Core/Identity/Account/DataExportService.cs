@@ -21,17 +21,17 @@ namespace AnimalClassifier.Core.Identity.Account
 
         private readonly IAccountService accountService;
         private readonly IPasskeyService passkeyService;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitionRepository;
         private readonly IFileStorageService fileStorageService;
 
         public DataExportService(IAccountService accountService,
                                  IPasskeyService passkeyService,
-                                 IRecognitionLogRepository recognitionLogs,
+                                 IRecognitionRepository recognitionRepository,
                                  IFileStorageService fileStorageService)
         {
             this.accountService = accountService;
             this.passkeyService = passkeyService;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitionRepository = recognitionRepository;
             this.fileStorageService = fileStorageService;
         }
 
@@ -66,9 +66,9 @@ namespace AnimalClassifier.Core.Identity.Account
 
         private async Task<IEnumerable<ExportedRecognition>> ReadRecognitionsAsync(string userId)
         {
-            var logs = await recognitionLogs.GetAllForUserAsync(userId);
+            var recognitions = await recognitionRepository.GetAllForUserAsync(userId);
 
-            return logs.Select(ToExportedRecognition).ToList();
+            return recognitions.Select(ToExportedRecognition).ToList();
         }
 
         private static async Task WriteArchiveAsync(Stream destination,
@@ -97,15 +97,15 @@ namespace AnimalClassifier.Core.Identity.Account
             await JsonSerializer.SerializeAsync(entry, value, JsonOptions);
         }
 
-        private static ExportedRecognition ToExportedRecognition(AnimalRecognitionLog log) => new()
+        private static ExportedRecognition ToExportedRecognition(Recognition recognition) => new()
         {
-            RecognizedAnimal = log.AnimalName,
-            PredictionScore = log.PredictionScore,
-            FramesProcessed = log.FramesProcessed,
-            DateRecognized = log.DateRecognized,
-            IsCleared = log.IsDeleted,
-            File = ToArchivePath(log.FileName),
-            Feedback = log.Feedback is null ? null : ToExportedFeedback(log.Feedback)
+            RecognizedAnimal = recognition.AnimalName,
+            PredictionScore = recognition.PredictionScore,
+            FramesProcessed = recognition.FramesProcessed,
+            DateRecognized = recognition.DateRecognized,
+            IsCleared = recognition.IsCleared,
+            File = ToArchivePath(recognition.FileName),
+            Feedback = recognition.Feedback is null ? null : ToExportedFeedback(recognition.Feedback)
         };
 
         private static ExportedFeedback ToExportedFeedback(RecognitionFeedback feedback) => new()

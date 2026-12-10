@@ -723,7 +723,7 @@ namespace AnimalClassifier.Tests.Identity
 
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
-            Assert.False(await context.AnimalRecognitionLogs.AnyAsync(l => l.UserId == account.UserId));
+            Assert.False(await context.Recognitions.AnyAsync(r => r.UserId == account.UserId));
         }
 
         [Fact]

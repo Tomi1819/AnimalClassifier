@@ -17,13 +17,13 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
 
         // What a search finds: the user's recognitions but the cleared ones,
         // of a file whose name ends with one of the extensions.
-        private IQueryable<AnimalRecognitionLog> Searchable(string userId, IEnumerable<string> extensions) =>
-            context.AnimalRecognitionLogs.AsNoTracking().InHistoryOf(userId, extensions);
+        private IQueryable<Recognition> Searchable(string userId, IEnumerable<string> extensions) =>
+            context.Recognitions.AsNoTracking().InHistoryOf(userId, extensions);
 
         public async Task<IReadOnlyList<AnimalCount>> CountByAnimalNameAsync(string userId, string term, IEnumerable<string> extensions, CancellationToken cancellationToken) =>
             await Searchable(userId, extensions)
-                .Where(l => l.AnimalName.Contains(term))
-                .GroupBy(l => l.AnimalName)
+                .Where(r => r.AnimalName.Contains(term))
+                .GroupBy(r => r.AnimalName)
                 .Select(g => new AnimalCount { AnimalName = g.Key, Count = g.Count() })
                 .OrderByDescending(a => a.Count)
                 .ThenBy(a => a.AnimalName)
@@ -32,21 +32,21 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         // EF Core cannot take a few from each group a GroupBy makes, but it
         // can from a query made for each distinct name, which it reads in one
         // go, numbering each animal's recognitions to keep the first few.
-        public async Task<IReadOnlyList<AnimalRecognitionLog>> GetLatestByAnimalsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, int countPerAnimal, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<Recognition>> GetLatestByAnimalsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, int countPerAnimal, CancellationToken cancellationToken)
         {
-            var matching = Searchable(userId, extensions).Where(l => animalNames.Contains(l.AnimalName));
+            var matching = Searchable(userId, extensions).Where(r => animalNames.Contains(r.AnimalName));
 
             return await matching
-                .Select(l => l.AnimalName)
+                .Select(r => r.AnimalName)
                 .Distinct()
                 .SelectMany(animalName => matching
-                    .Where(l => l.AnimalName == animalName)
-                    .OrderByDescending(l => l.DateRecognized)
-                    .ThenByDescending(l => l.Id)
+                    .Where(r => r.AnimalName == animalName)
+                    .OrderByDescending(r => r.DateRecognized)
+                    .ThenByDescending(r => r.Id)
                     .Take(countPerAnimal))
-                .OrderBy(l => l.AnimalName)
-                .ThenByDescending(l => l.DateRecognized)
-                .ThenByDescending(l => l.Id)
+                .OrderBy(r => r.AnimalName)
+                .ThenByDescending(r => r.DateRecognized)
+                .ThenByDescending(r => r.Id)
                 .ToListAsync(cancellationToken);
         }
     }

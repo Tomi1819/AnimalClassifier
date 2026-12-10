@@ -15,21 +15,21 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
         private const int PageSize = 20;
 
         private readonly IImageClassifier classifier;
-        private readonly IRecognitionLogRepository recognitionLogs;
+        private readonly IRecognitionRepository recognitions;
         private readonly IRecognitionFeedbackRepository feedbackRepository;
         private readonly IMediaLinkService mediaLinks;
         private readonly IUnitOfWork unitOfWork;
         private readonly TimeProvider timeProvider;
 
         public FeedbackService(IImageClassifier classifier,
-                               IRecognitionLogRepository recognitionLogs,
+                               IRecognitionRepository recognitions,
                                IRecognitionFeedbackRepository feedbackRepository,
                                IMediaLinkService mediaLinks,
                                IUnitOfWork unitOfWork,
                                TimeProvider timeProvider)
         {
             this.classifier = classifier;
-            this.recognitionLogs = recognitionLogs;
+            this.recognitions = recognitions;
             this.feedbackRepository = feedbackRepository;
             this.mediaLinks = mediaLinks;
             this.unitOfWork = unitOfWork;
@@ -48,7 +48,7 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
         // A caller who goes away stops it before anything is written.
         public async Task<FeedbackDetails> GiveFeedbackAsync(string userId, int recognitionId, FeedbackRequest request, CancellationToken cancellationToken)
         {
-            var recognition = await recognitionLogs.GetForUserAsync(userId, recognitionId, cancellationToken)
+            var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)
                 ?? throw new NotFoundException(RecognitionNotFound);
 
             // A video's recognition names only the animal seen in it most, so

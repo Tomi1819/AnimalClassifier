@@ -61,25 +61,25 @@ namespace AnimalClassifier.Core.Data.Queries
         /// know finds none. Whether case matters in a name is the database's
         /// collation's to say, and SQL Server's default ignores it.
         /// </summary>
-        public static Expression<Func<AnimalRecognitionLog, RecognitionFacts>> Projection(float minimumScore) =>
-            l => new RecognitionFacts
+        public static Expression<Func<Recognition, RecognitionFacts>> Projection(float minimumScore) =>
+            r => new RecognitionFacts
             {
-                Id = l.Id,
-                FileName = l.FileName,
-                DateRecognized = l.DateRecognized,
-                RecognizedAnimal = l.AnimalName,
-                PredictionScore = l.PredictionScore,
-                FoundAnimal = l.Feedback == null
-                    ? (l.PredictionScore >= minimumScore ? l.AnimalName : null)
-                    : l.Feedback.Verdict == FeedbackVerdict.Correct ? l.AnimalName
-                    : l.Feedback.Verdict == FeedbackVerdict.WrongAnimal ? l.Feedback.ActualAnimal
+                Id = r.Id,
+                FileName = r.FileName,
+                DateRecognized = r.DateRecognized,
+                RecognizedAnimal = r.AnimalName,
+                PredictionScore = r.PredictionScore,
+                FoundAnimal = r.Feedback == null
+                    ? (r.PredictionScore >= minimumScore ? r.AnimalName : null)
+                    : r.Feedback.Verdict == FeedbackVerdict.Correct ? r.AnimalName
+                    : r.Feedback.Verdict == FeedbackVerdict.WrongAnimal ? r.Feedback.ActualAnimal
                     : null,
-                Verdict = l.Feedback != null ? l.Feedback.Verdict : null,
-                DateFeedbackSubmitted = l.Feedback != null ? l.Feedback.DateSubmitted : null,
-                DateAcceptedForTraining = l.Feedback != null
-                    && l.Feedback.AllowsTraining
-                    && l.Feedback.ReviewStatus == FeedbackReviewStatus.Accepted
-                        ? l.Feedback.DateReviewed
+                Verdict = r.Feedback != null ? r.Feedback.Verdict : null,
+                DateFeedbackSubmitted = r.Feedback != null ? r.Feedback.DateSubmitted : null,
+                DateAcceptedForTraining = r.Feedback != null
+                    && r.Feedback.AllowsTraining
+                    && r.Feedback.ReviewStatus == FeedbackReviewStatus.Accepted
+                        ? r.Feedback.DateReviewed
                         : null
             };
     }

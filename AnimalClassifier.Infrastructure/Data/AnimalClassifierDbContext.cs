@@ -32,7 +32,7 @@
             configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
         }
 
-        public DbSet<AnimalRecognitionLog> AnimalRecognitionLogs { get; set; } = null!;
+        public DbSet<Recognition> Recognitions { get; set; } = null!;
         public DbSet<AdminAuditLog> AdminAuditLogs { get; set; } = null!;
         public DbSet<RecognitionFeedback> RecognitionFeedback { get; set; } = null!;
     }

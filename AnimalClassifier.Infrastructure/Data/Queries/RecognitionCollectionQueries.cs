@@ -15,10 +15,10 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
             this.context = context;
         }
 
-        private IQueryable<AnimalRecognitionLog> Logs => context.AnimalRecognitionLogs.AsNoTracking();
+        private IQueryable<Recognition> Recognitions => context.Recognitions.AsNoTracking();
 
         public async Task<IReadOnlyList<AnimalFinds>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken) =>
-            await Logs.Where(l => l.UserId == userId).Select(RecognitionFacts.Projection(minimumScore))
+            await Recognitions.Where(r => r.UserId == userId).Select(RecognitionFacts.Projection(minimumScore))
                 .Where(f => f.FoundAnimal != null)
                 .GroupBy(f => f.FoundAnimal!)
                 .Select(g => new AnimalFinds { AnimalName = g.Key, Count = g.Count(), FirstFound = g.Min(f => f.DateRecognized) })
@@ -29,7 +29,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         // go, as the search does.
         public async Task<IReadOnlyList<BestFind>> GetBestFindsAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, float minimumScore, CancellationToken cancellationToken)
         {
-            var matching = Logs.InHistoryOf(userId, extensions).Select(RecognitionFacts.Projection(minimumScore))
+            var matching = Recognitions.InHistoryOf(userId, extensions).Select(RecognitionFacts.Projection(minimumScore))
                 .Where(f => f.FoundAnimal != null && animalNames.Contains(f.FoundAnimal));
 
             // Among the finds, one with feedback is one whose user said it
@@ -50,7 +50,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
 
         public Task<RecognitionFind?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken)
         {
-            var finds = Logs.Where(l => l.UserId == userId).Select(RecognitionFacts.Projection(minimumScore));
+            var finds = Recognitions.Where(r => r.UserId == userId).Select(RecognitionFacts.Projection(minimumScore));
 
             return finds
                 .Where(f => f.Id == recognitionId)

@@ -63,12 +63,12 @@
 
             // Matched to the animals the way the database grouped them, whose
             // collation ignores case.
-            var imagesByAnimal = latest.ToLookup(log => log.AnimalName, StringComparer.OrdinalIgnoreCase);
+            var imagesByAnimal = latest.ToLookup(recognition => recognition.AnimalName, StringComparer.OrdinalIgnoreCase);
 
             foreach (var match in shown)
             {
                 match.ImagePaths = imagesByAnimal[match.AnimalName]
-                    .Select(log => mediaLinks.CreateLink(log.UserId, log.FileName))
+                    .Select(recognition => mediaLinks.CreateLink(recognition.UserId, recognition.FileName))
                     .ToList();
             }
 
