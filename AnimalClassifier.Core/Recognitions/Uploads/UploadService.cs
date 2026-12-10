@@ -109,15 +109,7 @@
 
         private async Task<Recognition> RecordAsync(string userId, StoredFile storedFile, string animal, float score, int? framesProcessed)
         {
-            var recognition = new Recognition
-            {
-                UserId = userId,
-                FileName = storedFile.FileName,
-                AnimalName = animal,
-                PredictionScore = score,
-                FramesProcessed = framesProcessed,
-                DateRecognized = timeProvider.GetUtcNow().UtcDateTime
-            };
+            var recognition = new Recognition(userId, storedFile.FileName, animal, score, framesProcessed, timeProvider.GetUtcNow().UtcDateTime);
 
             recognitions.Add(recognition);
             await unitOfWork.SaveChangesAsync();

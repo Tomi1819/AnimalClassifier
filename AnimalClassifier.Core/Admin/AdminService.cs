@@ -104,13 +104,7 @@
                 // the stamp is what ends the user's current sessions.
                 (await userManager.UpdateSecurityStampAsync(user)).ThrowIfFailed();
 
-                auditLogs.Add(new AdminAuditLog
-                {
-                    Action = action,
-                    DatePerformed = timeProvider.GetUtcNow().UtcDateTime,
-                    AdminId = adminId,
-                    UserId = userId
-                });
+                auditLogs.Add(new AdminAuditLog(action, timeProvider.GetUtcNow().UtcDateTime, adminId, userId));
                 await unitOfWork.SaveChangesAsync();
             });
         }

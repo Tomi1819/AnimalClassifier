@@ -63,23 +63,17 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
             var comment = FeedbackValidator.TidyComment(request.Comment);
 
             var feedback = await feedbackRepository.FindForUserAsync(userId, recognitionId);
+            var now = timeProvider.GetUtcNow().UtcDateTime;
 
             if (feedback is null)
             {
-                feedback = new RecognitionFeedback { RecognitionId = recognitionId };
+                feedback = new RecognitionFeedback(recognitionId, request.Verdict, actualAnimal, comment, request.AllowsTraining, now);
                 feedbackRepository.Add(feedback);
             }
-
-            feedback.Verdict = request.Verdict;
-            feedback.ActualAnimal = actualAnimal;
-            feedback.Comment = comment;
-            feedback.AllowsTraining = request.AllowsTraining;
-            feedback.DateSubmitted = timeProvider.GetUtcNow().UtcDateTime;
-
-            // A review was of what the feedback said then, so a changed one
-            // waits for another.
-            feedback.ReviewStatus = FeedbackReviewStatus.Pending;
-            feedback.DateReviewed = null;
+            else
+            {
+                feedback.Change(request.Verdict, actualAnimal, comment, request.AllowsTraining, now);
+            }
 
             await unitOfWork.SaveChangesAsync();
 

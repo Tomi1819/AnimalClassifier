@@ -51,8 +51,7 @@ namespace AnimalClassifier.Core.Recognitions.Training
                 throw new RequestRefusedException(unchanged);
             }
 
-            feedback.ReviewStatus = status;
-            feedback.DateReviewed = timeProvider.GetUtcNow().UtcDateTime;
+            feedback.Review(status, timeProvider.GetUtcNow().UtcDateTime);
 
             await unitOfWork.SaveChangesAsync();
         }

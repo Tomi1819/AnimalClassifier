@@ -304,8 +304,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
 
             var feedback = await context.RecognitionFeedback.SingleAsync(f => f.RecognitionId == recognition.Id);
-            feedback.ReviewStatus = status;
-            feedback.DateReviewed = DateTime.UtcNow;
+            feedback.Review(status, DateTime.UtcNow);
 
             await context.SaveChangesAsync();
         }

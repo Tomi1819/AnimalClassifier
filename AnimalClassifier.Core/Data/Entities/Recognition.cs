@@ -1,41 +1,59 @@
 ﻿namespace AnimalClassifier.Core.Data.Entities
 {
+    /// <summary>
+    /// The animal the model named in one image or video a user uploaded.
+    /// </summary>
     public class Recognition
     {
-        public int Id { get; set; }
-        public string AnimalName { get; set; } = string.Empty;
+        public Recognition(string userId, string fileName, string animalName, float predictionScore, int? framesProcessed, DateTime dateRecognized)
+        {
+            UserId = userId;
+            FileName = fileName;
+            AnimalName = animalName;
+            PredictionScore = predictionScore;
+            FramesProcessed = framesProcessed;
+            DateRecognized = dateRecognized;
+        }
+
+        // For EF Core, which sets each property from the database itself.
+        private Recognition()
+        {
+        }
+
+        public int Id { get; private set; }
+        public string AnimalName { get; private set; } = string.Empty;
 
         /// <summary>
         /// The name of the image or video it was made from, among the files
         /// its user uploaded.
         /// </summary>
-        public string FileName { get; set; } = string.Empty;
+        public string FileName { get; private set; } = string.Empty;
 
-        public DateTime DateRecognized { get; set; }
-        public string UserId { get; set; } = string.Empty;
-        public ApplicationUser User { get; set; } = null!;
+        public DateTime DateRecognized { get; private set; }
+        public string UserId { get; private set; } = string.Empty;
+        public ApplicationUser User { get; private set; } = null!;
 
         /// <summary>
         /// The model's confidence in <see cref="AnimalName"/>. For a video this
         /// is the average score of its strongest animal.
         /// </summary>
-        public float PredictionScore { get; set; }
+        public float PredictionScore { get; private set; }
 
         /// <summary>
         /// The number of frames examined, which only a video has.
         /// </summary>
-        public int? FramesProcessed { get; set; }
+        public int? FramesProcessed { get; private set; }
 
         /// <summary>
         /// Set when the user clears their history. The recognition still
         /// happened, so the statistics keep counting it; the owner's history
         /// and the search leave it out.
         /// </summary>
-        public bool IsCleared { get; set; }
+        public bool IsCleared { get; private set; }
 
         /// <summary>
         /// What its user said of it, if they said anything.
         /// </summary>
-        public RecognitionFeedback? Feedback { get; set; }
+        public RecognitionFeedback? Feedback { get; private set; }
     }
 }

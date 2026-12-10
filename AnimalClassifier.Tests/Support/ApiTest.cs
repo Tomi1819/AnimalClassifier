@@ -136,17 +136,19 @@ namespace AnimalClassifier.Tests.Support
             await using var scope = Factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<AnimalClassifierDbContext>();
 
-            var recognition = new Recognition
-            {
-                AnimalName = animalName,
-                FileName = fileName ?? $"{Guid.NewGuid():N}.jpg",
-                DateRecognized = dateRecognized ?? DateTime.UtcNow,
-                UserId = userId,
-                IsCleared = isCleared,
-                PredictionScore = predictionScore
-            };
+            var recognition = new Recognition(
+                userId,
+                fileName ?? $"{Guid.NewGuid():N}.jpg",
+                animalName,
+                predictionScore,
+                framesProcessed: null,
+                dateRecognized ?? DateTime.UtcNow);
 
             context.Recognitions.Add(recognition);
+
+            // The app clears a whole history at once, in the database, so
+            // nothing in it clears a single recognition.
+            context.Entry(recognition).Property(r => r.IsCleared).CurrentValue = isCleared;
             await context.SaveChangesAsync();
 
             return recognition;
