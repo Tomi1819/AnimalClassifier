@@ -12,8 +12,9 @@ namespace AnimalClassifier.Extensions
     public static class ApiServiceCollectionExtension
     {
         /// <summary>
-        /// The controllers, and every way a failure is answered. Whatever the
-        /// cause, the answer is a <c>{ message }</c> for the user:
+        /// The controllers, their description, and every way a failure is
+        /// answered. Whatever the cause, the answer is a <c>{ message }</c>
+        /// for the user:
         /// <list type="bullet">
         /// <item><description>
         /// a refusal from a service, by <see cref="DomainExceptionFilter"/>;
@@ -48,6 +49,10 @@ namespace AnimalClassifier.Extensions
             // The exception handler middleware will not start without it,
             // though the handler above answers every exception first.
             services.AddProblemDetails();
+
+            // A description of every route and what it answers, which the
+            // app serves only in Development; see Program.cs.
+            services.AddOpenApi();
 
             return services;
         }

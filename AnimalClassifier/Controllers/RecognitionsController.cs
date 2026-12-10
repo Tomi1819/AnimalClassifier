@@ -1,7 +1,9 @@
 ﻿namespace AnimalClassifier.Controllers
 {
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.History;
     using AnimalClassifier.Core.Recognitions.Uploads;
+    using AnimalClassifier.Core.Recognitions.Uploads.Models;
     using AnimalClassifier.Extensions;
     using AnimalClassifier.RateLimiting;
     using Microsoft.AspNetCore.Authorization;
@@ -32,7 +34,8 @@
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(UploadValidator.MaxRequestSize)]
         [EnableRateLimiting(RateLimitPolicies.Upload)]
-        public async Task<IActionResult> UploadImage([FromForm] IFormFile file, CancellationToken cancellationToken)
+        [ProducesResponseType<RecognitionDetails>(StatusCodes.Status201Created)]
+        public async Task<ActionResult<RecognitionDetails>> UploadImage([FromForm] IFormFile file, CancellationToken cancellationToken)
         {
             var result = await uploadService.UploadImageAsync(User.RequiredId(), file.ToUploadedFile(), cancellationToken);
 
@@ -43,7 +46,8 @@
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(UploadValidator.MaxRequestSize)]
         [EnableRateLimiting(RateLimitPolicies.Upload)]
-        public async Task<IActionResult> UploadVideo([FromForm] IFormFile file, CancellationToken cancellationToken)
+        [ProducesResponseType<VideoRecognitionDetails>(StatusCodes.Status201Created)]
+        public async Task<ActionResult<VideoRecognitionDetails>> UploadVideo([FromForm] IFormFile file, CancellationToken cancellationToken)
         {
             var result = await uploadService.UploadVideoAsync(User.RequiredId(), file.ToUploadedFile(), cancellationToken);
 
@@ -55,7 +59,7 @@
         /// or not, which an upload's answer points to.
         /// </summary>
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetRecognition(int id, CancellationToken cancellationToken) =>
+        public async Task<ActionResult<RecognitionDetails>> GetRecognition(int id, CancellationToken cancellationToken) =>
             Ok(await historyService.GetRecognitionAsync(User.RequiredId(), id, cancellationToken));
 
         /// <summary>
@@ -64,6 +68,7 @@
         /// statistics and the collection no longer count it.
         /// </summary>
         [HttpDelete("{id:int}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteRecognition(int id)
         {
             await historyService.DeleteRecognitionAsync(User.RequiredId(), id);

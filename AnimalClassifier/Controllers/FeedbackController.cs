@@ -1,5 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
+    using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.Feedback;
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
     using AnimalClassifier.Extensions;
@@ -28,7 +30,7 @@ namespace AnimalClassifier.Controllers
         /// recently given first.
         /// </summary>
         [HttpGet("feedback")]
-        public async Task<IActionResult> GetFeedback(
+        public async Task<ActionResult<PagedResult<RecognitionDetails>>> GetFeedback(
             [FromQuery, Range(1, int.MaxValue)] int page = 1,
             CancellationToken cancellationToken = default) =>
             Ok(await feedbackService.GetFeedbackAsync(User.RequiredId(), page, cancellationToken));
@@ -38,7 +40,7 @@ namespace AnimalClassifier.Controllers
         /// alphabetically.
         /// </summary>
         [HttpGet("animals")]
-        public IActionResult GetKnownAnimals() =>
+        public ActionResult<IReadOnlyList<string>> GetKnownAnimals() =>
             Ok(feedbackService.GetKnownAnimals());
 
         /// <summary>
@@ -46,10 +48,11 @@ namespace AnimalClassifier.Controllers
         /// any they gave before, and answers with it as it is kept.
         /// </summary>
         [HttpPut("recognitions/{recognitionId:int}/feedback")]
-        public async Task<IActionResult> GiveFeedback(int recognitionId, [FromBody] FeedbackRequest request, CancellationToken cancellationToken) =>
+        public async Task<ActionResult<FeedbackDetails>> GiveFeedback(int recognitionId, [FromBody] FeedbackRequest request, CancellationToken cancellationToken) =>
             Ok(await feedbackService.GiveFeedbackAsync(User.RequiredId(), recognitionId, request, cancellationToken));
 
         [HttpDelete("recognitions/{recognitionId:int}/feedback")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> WithdrawFeedback(int recognitionId)
         {
             await feedbackService.WithdrawFeedbackAsync(User.RequiredId(), recognitionId);

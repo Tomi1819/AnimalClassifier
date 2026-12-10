@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Collection;
+    using AnimalClassifier.Core.Recognitions.Collection.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,7 @@ namespace AnimalClassifier.Controllers
         }
 
         [HttpGet("collection")]
-        public async Task<IActionResult> GetCollection(CancellationToken cancellationToken) =>
+        public async Task<ActionResult<CollectionProgress>> GetCollection(CancellationToken cancellationToken) =>
             Ok(await collectionService.GetCollectionAsync(User.RequiredId(), cancellationToken));
 
         /// <summary>
@@ -31,7 +32,7 @@ namespace AnimalClassifier.Controllers
         /// whether the model was right.
         /// </summary>
         [HttpGet("recognitions/{recognitionId:int}/find")]
-        public async Task<IActionResult> GetFind(int recognitionId, CancellationToken cancellationToken) =>
+        public async Task<ActionResult<CollectionFind>> GetFind(int recognitionId, CancellationToken cancellationToken) =>
             Ok(await collectionService.GetFindAsync(User.RequiredId(), recognitionId, cancellationToken));
     }
 }

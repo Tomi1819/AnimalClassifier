@@ -671,6 +671,28 @@ it:
 The accepted feedback stays accepted, so each export holds all of it, and each
 model is trained on the original folder and every accepted image together.
 
+### The API's shape
+
+Every route is under `/api`, named after what it serves, in the plural where
+there are many: `/api/recognitions/{id}`, `/api/history`, `/api/passkeys`. What
+belongs to one recognition hangs off it, such as
+`/api/recognitions/{id}/feedback`. A few routes are actions rather than things,
+such as `POST /api/auth/login` and `POST /api/account/sign-out-other-sessions`,
+and are named for what they do.
+
+- A request that makes something is answered `201 Created`, and a delete
+  `204 No Content`, with nothing in the body.
+- A recognition is answered in one shape wherever it appears: an upload's
+  answer, the history, the feedback list and an administrator's view of a
+  user's history.
+- A thing's own id is `id`. An animal is `animalName`, except where two are
+  told apart, as `recognizedAnimal` and `actualAnimal` are.
+- A score is a number from 0 to 1, and a date is UTC, ending in `Z`.
+
+In Development the app describes every route, and what each takes and
+answers, as an OpenAPI document at `/openapi/v1.json`. It is not served
+anywhere else.
+
 ### Errors
 
 Every failure is answered with a message for the user, in one shape:

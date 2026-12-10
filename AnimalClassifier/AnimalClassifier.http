@@ -19,7 +19,7 @@ Authorization: Bearer {{token}}
 
 ###
 
-GET {{AnimalClassifier_HostAddress}}/api/upload/history
+GET {{AnimalClassifier_HostAddress}}/api/history
 Authorization: Bearer {{token}}
 
 ###

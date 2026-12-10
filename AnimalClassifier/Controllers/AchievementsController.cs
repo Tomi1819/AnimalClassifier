@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Achievements;
+    using AnimalClassifier.Core.Recognitions.Achievements.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,7 @@ namespace AnimalClassifier.Controllers
         }
 
         [HttpGet("achievements")]
-        public async Task<IActionResult> GetAchievements(
+        public async Task<ActionResult<AchievementProgress>> GetAchievements(
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>
             Ok(await achievementService.GetAchievementsAsync(User.RequiredId(), timeZone, cancellationToken));
@@ -34,7 +35,7 @@ namespace AnimalClassifier.Controllers
         /// whether the model was right.
         /// </summary>
         [HttpGet("recognitions/{recognitionId:int}/achievements")]
-        public async Task<IActionResult> GetRecognitionAchievements(
+        public async Task<ActionResult<RecognitionAchievements>> GetRecognitionAchievements(
             int recognitionId,
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>

@@ -1,7 +1,10 @@
 namespace AnimalClassifier.Controllers
 {
+    using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Core.Recognitions.History;
     using AnimalClassifier.Core.Recognitions.Search;
+    using AnimalClassifier.Core.Recognitions.Search.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -29,7 +32,7 @@ namespace AnimalClassifier.Controllers
         /// One page of the history, most recent first.
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetHistory(
+        public async Task<ActionResult<PagedResult<RecognitionDetails>>> GetHistory(
             [FromQuery, Range(1, int.MaxValue)] int page = 1,
             CancellationToken cancellationToken = default) =>
             Ok(await historyService.GetHistoryAsync(User.RequiredId(), page, cancellationToken));
@@ -39,6 +42,7 @@ namespace AnimalClassifier.Controllers
         /// still count them, but they leave the history and the search.
         /// </summary>
         [HttpDelete]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> ClearHistory()
         {
             await historyService.ClearHistoryAsync(User.RequiredId());
@@ -51,7 +55,7 @@ namespace AnimalClassifier.Controllers
         /// an empty result rather than as an error.
         /// </summary>
         [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] string? term, CancellationToken cancellationToken) =>
+        public async Task<ActionResult<IReadOnlyList<AnimalSearchResult>>> Search([FromQuery] string? term, CancellationToken cancellationToken) =>
             Ok(await searchService.SearchAsync(User.RequiredId(), term, cancellationToken));
     }
 }

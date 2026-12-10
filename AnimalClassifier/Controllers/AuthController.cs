@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
@@ -41,7 +42,8 @@ namespace AnimalClassifier.Controllers
         /// </summary>
         [HttpPost("register")]
         [EnableRateLimiting(RateLimitPolicies.Register)]
-        public async Task<IActionResult> Register([FromBody] RegisterRequest request) =>
+        [ProducesResponseType<AccountProfile>(StatusCodes.Status201Created)]
+        public async Task<ActionResult<AccountProfile>> Register([FromBody] RegisterRequest request) =>
             CreatedAtAction(nameof(AccountController.GetProfile), AccountController.Name, routeValues: null, await authService.RegisterAsync(request));
 
         /// <summary>
@@ -49,7 +51,7 @@ namespace AnimalClassifier.Controllers
         /// not signed in on.
         /// </summary>
         [HttpPost("confirm-email")]
-        public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request)
+        public async Task<ActionResult<MessageResponse>> ConfirmEmail([FromBody] ConfirmEmailRequest request)
         {
             await emailConfirmationService.ConfirmAsync(request);
 
@@ -58,7 +60,7 @@ namespace AnimalClassifier.Controllers
 
         [HttpPost("login")]
         [EnableRateLimiting(RateLimitPolicies.Login)]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request) =>
+        public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request) =>
             Ok(await authService.LoginAsync(request));
 
         /// <summary>
@@ -67,16 +69,16 @@ namespace AnimalClassifier.Controllers
         /// who has an account or which of them use passkeys.
         /// </summary>
         [HttpPost("passkey/options")]
-        public async Task<IActionResult> PasskeyOptions() =>
+        public async Task<ActionResult<PasskeyOptionsResponse>> PasskeyOptions() =>
             Ok(await passkeyService.CreateLoginOptionsAsync());
 
         [HttpPost("passkey/login")]
-        public async Task<IActionResult> PasskeyLogin([FromBody] PasskeyCredentialRequest request) =>
+        public async Task<ActionResult<LoginResponse>> PasskeyLogin([FromBody] PasskeyCredentialRequest request) =>
             Ok(await passkeyService.LoginAsync(request));
 
         [HttpPost("forgot-password")]
         [EnableRateLimiting(RateLimitPolicies.PasswordReset)]
-        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+        public async Task<ActionResult<MessageResponse>> ForgotPassword([FromBody] ForgotPasswordRequest request)
         {
             await passwordResetService.ForgotPasswordAsync(request);
 
@@ -87,7 +89,7 @@ namespace AnimalClassifier.Controllers
 
         [HttpPost("reset-password")]
         [EnableRateLimiting(RateLimitPolicies.PasswordReset)]
-        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+        public async Task<ActionResult<MessageResponse>> ResetPassword([FromBody] ResetPasswordRequest request)
         {
             await passwordResetService.ResetPasswordAsync(request);
 

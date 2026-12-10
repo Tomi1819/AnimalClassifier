@@ -1,8 +1,10 @@
 namespace AnimalClassifier.Controllers
 {
+    using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Recognitions.Training;
+    using AnimalClassifier.Core.Recognitions.Training.Models;
     using AnimalClassifier.RateLimiting;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -40,7 +42,7 @@ namespace AnimalClassifier.Controllers
         /// unless another is asked for, in the order it was given.
         /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetFeedback(
+        public async Task<ActionResult<PagedResult<FeedbackReviewItem>>> GetFeedback(
             [FromQuery] FeedbackReviewStatus status = FeedbackReviewStatus.Pending,
             [FromQuery, Range(1, int.MaxValue)] int page = 1,
             CancellationToken cancellationToken = default) =>
@@ -52,7 +54,7 @@ namespace AnimalClassifier.Controllers
         /// users named most.
         /// </summary>
         [HttpGet("summary")]
-        public async Task<IActionResult> GetSummary(CancellationToken cancellationToken) =>
+        public async Task<ActionResult<FeedbackSummary>> GetSummary(CancellationToken cancellationToken) =>
             Ok(await summaryService.GetSummaryAsync(cancellationToken));
 
         /// <summary>
@@ -67,6 +69,7 @@ namespace AnimalClassifier.Controllers
             File(await trainingDataExporter.ExportAsync(cancellationToken), MediaTypeNames.Application.Zip, ExportFileName());
 
         [HttpPost("{id:int}/accept")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Accept(int id)
         {
             await reviewService.AcceptAsync(id);
@@ -75,6 +78,7 @@ namespace AnimalClassifier.Controllers
         }
 
         [HttpPost("{id:int}/reject")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Reject(int id)
         {
             await reviewService.RejectAsync(id);
