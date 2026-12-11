@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Achievements;
+    using AnimalClassifier.Core.Recognitions.Achievements.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ namespace AnimalClassifier.Controllers
     /// user's time zone, an IANA name such as <c>Europe/Sofia</c>, for the
     /// days counted in a row, and counts them in UTC without one.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api")]
     [ApiController]
     [Authorize]
     public class AchievementsController : ControllerBase
@@ -22,8 +23,8 @@ namespace AnimalClassifier.Controllers
             this.achievementService = achievementService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAchievements(
+        [HttpGet("achievements")]
+        public async Task<ActionResult<AchievementProgress>> GetAchievements(
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>
             Ok(await achievementService.GetAchievementsAsync(User.RequiredId(), timeZone, cancellationToken));
@@ -33,8 +34,8 @@ namespace AnimalClassifier.Controllers
         /// dashboard tells them once it is made, and again once they say
         /// whether the model was right.
         /// </summary>
-        [HttpGet("recognitions/{recognitionId}")]
-        public async Task<IActionResult> GetRecognitionAchievements(
+        [HttpGet("recognitions/{recognitionId:int}/achievements")]
+        public async Task<ActionResult<RecognitionAchievements>> GetRecognitionAchievements(
             int recognitionId,
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>

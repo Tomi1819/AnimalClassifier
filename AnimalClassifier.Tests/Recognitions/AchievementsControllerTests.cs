@@ -23,7 +23,6 @@ namespace AnimalClassifier.Tests.Recognitions
     {
         private const string AchievementsPath = "/api/achievements";
         private const string CollectionPath = "/api/collection";
-        private const string FeedbackPath = "/api/feedback";
         private const string TokyoTimeZone = "Asia/Tokyo";
         private const string UnknownTimeZone = "Nowhere/Nothing";
 
@@ -73,11 +72,11 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Fox", isCleared: true, predictionScore: SureScore);
-            await AddRecognitionAsync(account.UserId, "Coyote", fileName: "clip.mp4", predictionScore: SureScore);
-            await AddRecognitionAsync(account.UserId, "Dog", predictionScore: UnsureScore);
-            var confirmed = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: UnsureScore);
-            var corrected = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Fox", isCleared: true, predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Coyote", fileName: "clip.mp4", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Dog", predictionScore: UnsureScore);
+            var confirmed = await AddRecognitionAsync(account.Id, "Cat", predictionScore: UnsureScore);
+            var corrected = await AddRecognitionAsync(account.Id, "Cat", predictionScore: SureScore);
             await GiveFeedbackAsync(user, confirmed, new FeedbackRequest { Verdict = FeedbackVerdict.Correct });
             await GiveFeedbackAsync(user, corrected, new FeedbackRequest { Verdict = FeedbackVerdict.WrongAnimal, ActualAnimal = "Wolf" });
 
@@ -96,7 +95,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetAchievements_LeavesOutOtherUsersRecognitions()
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
-            await AddRecognitionAsync((await RegisterAsync()).UserId, "Dog", predictionScore: SureScore);
+            await AddRecognitionAsync((await RegisterAsync()).Id, "Dog", predictionScore: SureScore);
 
             var achievements = await GetAchievementsAsync(user);
 
@@ -109,7 +108,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var shared = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: SureScore);
+            var shared = await AddRecognitionAsync(account.Id, "Cat", predictionScore: SureScore);
             await GiveFeedbackAsync(user, shared, new FeedbackRequest { Verdict = FeedbackVerdict.Correct, AllowsTraining = true });
 
             var beforeReview = Badge(await GetAchievementsAsync(user), Badges.HelpingHand);
@@ -125,7 +124,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var shared = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: SureScore);
+            var shared = await AddRecognitionAsync(account.Id, "Cat", predictionScore: SureScore);
             await GiveFeedbackAsync(user, shared, new FeedbackRequest { Verdict = FeedbackVerdict.Correct, AllowsTraining = true });
 
             await ReviewFeedbackAsync(shared, FeedbackReviewStatus.Rejected);
@@ -141,8 +140,8 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var day = DateTime.UtcNow.Date.AddDays(-3);
-            await AddRecognitionAsync(account.UserId, dateRecognized: day.AddHours(14));
-            await AddRecognitionAsync(account.UserId, dateRecognized: day.AddHours(16));
+            await AddRecognitionAsync(account.Id, dateRecognized: day.AddHours(14));
+            await AddRecognitionAsync(account.Id, dateRecognized: day.AddHours(16));
 
             var utc = Badge(await GetAchievementsAsync(user), Badges.OnARoll);
             var tokyo = Badge(await GetAchievementsAsync(user, TokyoTimeZone), Badges.OnARoll);
@@ -164,7 +163,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task GetRecognitionAchievements_WithoutToken_ReturnsUnauthorized()
         {
-            var response = await Factory.CreateClient().GetAsync($"{AchievementsPath}/recognitions/1");
+            var response = await Factory.CreateClient().GetAsync("/api/recognitions/1/achievements");
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
@@ -173,7 +172,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetRecognitionAchievements_OfAnotherUsersRecognition_ReturnsNotFound()
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
-            var othersRecognition = await AddRecognitionAsync((await RegisterAsync()).UserId, predictionScore: SureScore);
+            var othersRecognition = await AddRecognitionAsync((await RegisterAsync()).Id, predictionScore: SureScore);
 
             var response = await user.GetAsync(RecognitionPath(othersRecognition));
 
@@ -185,7 +184,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await user.GetAsync($"{AchievementsPath}/recognitions/{int.MaxValue}");
+            var response = await user.GetAsync($"/api/recognitions/{int.MaxValue}/achievements");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -195,7 +194,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var recognition = await AddRecognitionAsync(account.UserId, predictionScore: SureScore);
+            var recognition = await AddRecognitionAsync(account.Id, predictionScore: SureScore);
 
             var response = await user.GetAsync($"{RecognitionPath(recognition)}?timeZone={UnknownTimeZone}");
 
@@ -207,7 +206,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var first = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: SureScore);
+            var first = await AddRecognitionAsync(account.Id, "Fox", predictionScore: SureScore);
 
             var earned = await GetRecognitionAchievementsAsync(user, first);
 
@@ -220,9 +219,9 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-2), predictionScore: 0.9f);
-            await AddRecognitionAsync(account.UserId, "Dog", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: 0.9f);
-            var third = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: 0.9f);
+            await AddRecognitionAsync(account.Id, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-2), predictionScore: 0.9f);
+            await AddRecognitionAsync(account.Id, "Dog", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: 0.9f);
+            var third = await AddRecognitionAsync(account.Id, "Fox", predictionScore: 0.9f);
 
             var earned = await GetRecognitionAchievementsAsync(user, third);
 
@@ -237,14 +236,14 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var first = await AddRecognitionAsync(account.UserId, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-6), predictionScore: 0.9f);
-            var second = await AddRecognitionAsync(account.UserId, "Dog", dateRecognized: DateTime.UtcNow.AddDays(-4), predictionScore: 0.9f);
-            var third = await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-2), predictionScore: 0.9f);
+            var first = await AddRecognitionAsync(account.Id, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-6), predictionScore: 0.9f);
+            var second = await AddRecognitionAsync(account.Id, "Dog", dateRecognized: DateTime.UtcNow.AddDays(-4), predictionScore: 0.9f);
+            var third = await AddRecognitionAsync(account.Id, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-2), predictionScore: 0.9f);
 
             Assert.Null((await GetRecognitionAchievementsAsync(user, first)).NewLevel);
             Assert.Null((await GetRecognitionAchievementsAsync(user, second)).NewLevel);
 
-            var fourth = await AddRecognitionAsync(account.UserId, "Wolf", predictionScore: 0.9f);
+            var fourth = await AddRecognitionAsync(account.Id, "Wolf", predictionScore: 0.9f);
 
             Assert.Equal("Spotter", (await GetRecognitionAchievementsAsync(user, third)).NewLevel?.Name);
             Assert.Null((await GetRecognitionAchievementsAsync(user, fourth)).NewLevel);
@@ -255,8 +254,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
-            var again = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Cat", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
+            var again = await AddRecognitionAsync(account.Id, "Cat", predictionScore: SureScore);
 
             var earned = await GetRecognitionAchievementsAsync(user, again);
 
@@ -270,7 +269,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var unsure = await AddRecognitionAsync(account.UserId, "Wolf", predictionScore: UnsureScore);
+            var unsure = await AddRecognitionAsync(account.Id, "Wolf", predictionScore: UnsureScore);
 
             var beforeFeedback = await GetRecognitionAchievementsAsync(user, unsure);
             await GiveFeedbackAsync(user, unsure, new FeedbackRequest { Verdict = FeedbackVerdict.Correct });
@@ -281,7 +280,7 @@ namespace AnimalClassifier.Tests.Recognitions
         }
 
         private static string RecognitionPath(Recognition recognition) =>
-            $"{AchievementsPath}/recognitions/{recognition.Id}";
+            $"/api/recognitions/{recognition.Id}/achievements";
 
         private static async Task<AchievementProgress> GetAchievementsAsync(HttpClient client, string? timeZone = null) =>
             await ReadAsync<AchievementProgress>(await client.GetAsync(
@@ -294,7 +293,7 @@ namespace AnimalClassifier.Tests.Recognitions
             achievements.Badges.Single(badge => badge.Id == id);
 
         private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
-            (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
         // Straight in the database, as an administrator's review would leave
         // it; the review itself is tested in FeedbackReviewControllerTests.

@@ -11,20 +11,20 @@ namespace AnimalClassifier.Controllers
     /// owns it, so all of this is for a caller who is already signed in;
     /// signing in with a passkey lives on the auth controller.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/passkeys")]
     [ApiController]
     [Authorize]
-    public class PasskeyController : ControllerBase
+    public class PasskeysController : ControllerBase
     {
         private readonly IPasskeyService passkeyService;
 
-        public PasskeyController(IPasskeyService passkeyService)
+        public PasskeysController(IPasskeyService passkeyService)
         {
             this.passkeyService = passkeyService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPasskeys() =>
+        public async Task<ActionResult<IEnumerable<PasskeySummary>>> GetPasskeys() =>
             Ok(await passkeyService.GetPasskeysAsync(User.RequiredId()));
 
         /// <summary>
@@ -32,14 +32,20 @@ namespace AnimalClassifier.Controllers
         /// that adds it.
         /// </summary>
         [HttpPost("options")]
-        public async Task<IActionResult> CreateOptions([FromBody] PasskeyRegistrationOptionsRequest request) =>
+        public async Task<ActionResult<PasskeyOptionsResponse>> CreateOptions([FromBody] PasskeyRegistrationOptionsRequest request) =>
             Ok(await passkeyService.CreateRegistrationOptionsAsync(User.RequiredId(), request));
 
+        /// <summary>
+        /// Answers with the passkey as the account now lists it. No address
+        /// serves one passkey alone, so the answer points nowhere.
+        /// </summary>
         [HttpPost]
-        public async Task<IActionResult> Register([FromBody] PasskeyRegistrationRequest request) =>
-            Ok(await passkeyService.RegisterAsync(User.RequiredId(), request));
+        [ProducesResponseType<PasskeySummary>(StatusCodes.Status201Created)]
+        public async Task<ActionResult<PasskeySummary>> Register([FromBody] PasskeyRegistrationRequest request) =>
+            StatusCode(StatusCodes.Status201Created, await passkeyService.RegisterAsync(User.RequiredId(), request));
 
         [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> Remove(string id)
         {
             await passkeyService.RemoveAsync(User.RequiredId(), id);

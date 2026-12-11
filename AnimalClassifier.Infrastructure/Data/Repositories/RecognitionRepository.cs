@@ -21,7 +21,9 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
         public void Add(Recognition recognition) => context.Recognitions.Add(recognition);
 
         public Task<Recognition?> GetForUserAsync(string userId, int id, CancellationToken cancellationToken) =>
-            Recognitions.FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId, cancellationToken);
+            Recognitions
+                .Include(r => r.Feedback)
+                .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId, cancellationToken);
 
         public Task<PagedResult<Recognition>> GetHistoryPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) =>
             Recognitions.Where(r => r.UserId == userId && !r.IsCleared)

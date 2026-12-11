@@ -16,7 +16,7 @@
         /// When the email is not one, is too long or is already registered, the
         /// name is too long, or the password fails the rules.
         /// </exception>
-        Task<RegisterResponse> RegisterAsync(RegisterRequest request);
+        Task<AccountProfile> RegisterAsync(RegisterRequest request);
 
         /// <summary>
         /// Signs in with the account's password. A wrong one counts towards

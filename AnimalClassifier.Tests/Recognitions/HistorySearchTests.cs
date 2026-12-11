@@ -7,11 +7,11 @@ namespace AnimalClassifier.Tests.Recognitions
     using System.Net;
     using System.Net.Http.Json;
 
-    public class AnimalControllerTests : ApiTest
+    public class HistorySearchTests : ApiTest
     {
-        private const string SearchPath = "/api/animal/search";
+        private const string SearchPath = "/api/history/search";
 
-        public AnimalControllerTests(ApiFactory factory)
+        public HistorySearchTests(ApiFactory factory)
             : base(factory)
         {
         }
@@ -21,7 +21,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await user.GetAsync($"{SearchPath}?searchTerm=animal{Guid.NewGuid():N}");
+            var response = await user.GetAsync($"{SearchPath}?term=animal{Guid.NewGuid():N}");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -31,9 +31,9 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync((await RegisterAsync()).UserId, animalName);
+            await AddRecognitionAsync((await RegisterAsync()).Id, animalName);
 
-            var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
+            var response = await user.GetAsync($"{SearchPath}?term={animalName}");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -46,13 +46,13 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName);
+            await AddRecognitionAsync(account.Id, animalName);
 
-            var otherUserId = (await RegisterAsync()).UserId;
+            var otherUserId = (await RegisterAsync()).Id;
             await AddRecognitionAsync(otherUserId, animalName);
             await AddRecognitionAsync(otherUserId, animalName);
 
-            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={animalName}");
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term={animalName}");
 
             var result = Assert.Single(results!);
             Assert.Equal(1, result.Count);
@@ -65,9 +65,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName);
+            await AddRecognitionAsync(account.Id, animalName);
 
-            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={animalName.ToUpperInvariant()}");
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term={animalName.ToUpperInvariant()}");
 
             var result = Assert.Single(results!);
             Assert.Equal(animalName, result.AnimalName);
@@ -78,7 +78,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            var response = await user.GetAsync($"{SearchPath}?searchTerm=%20");
+            var response = await user.GetAsync($"{SearchPath}?term=%20");
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Equal(SearchMessages.EnterSearchTerm, (await response.Content.ReadFromJsonAsync<MessageResponse>())!.Message);
@@ -91,9 +91,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName, fileName: "clip.mp4");
+            await AddRecognitionAsync(account.Id, animalName, fileName: "clip.mp4");
 
-            var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
+            var response = await user.GetAsync($"{SearchPath}?term={animalName}");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -105,9 +105,9 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var animalName = $"animal{Guid.NewGuid():N}";
-            await AddRecognitionAsync(account.UserId, animalName, isCleared: true);
+            await AddRecognitionAsync(account.Id, animalName, isCleared: true);
 
-            var response = await user.GetAsync($"{SearchPath}?searchTerm={animalName}");
+            var response = await user.GetAsync($"{SearchPath}?term={animalName}");
 
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -120,11 +120,11 @@ namespace AnimalClassifier.Tests.Recognitions
             var term = $"animal{Guid.NewGuid():N}";
             for (var i = 0; i < 3; i++)
             {
-                await AddRecognitionAsync(account.UserId, $"{term}-often");
+                await AddRecognitionAsync(account.Id, $"{term}-often");
             }
-            await AddRecognitionAsync(account.UserId, $"{term}-rarely");
+            await AddRecognitionAsync(account.Id, $"{term}-rarely");
 
-            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={term}");
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term={term}");
 
             var result = Assert.Single(results!);
             Assert.Equal($"{term}-often", result.AnimalName);
@@ -141,11 +141,11 @@ namespace AnimalClassifier.Tests.Recognitions
             var animalName = $"animal{Guid.NewGuid():N}";
             for (var i = 0; i <= AnimalSearchService.MaxImagesPerAnimal; i++)
             {
-                await AddRecognitionAsync(account.UserId, animalName);
+                await AddRecognitionAsync(account.Id, animalName);
             }
-            await AddRecognitionAsync(account.UserId, animalName, fileName: "clip.mp4");
+            await AddRecognitionAsync(account.Id, animalName, fileName: "clip.mp4");
 
-            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?searchTerm={animalName}");
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term={animalName}");
 
             var result = Assert.Single(results!);
             Assert.Equal(AnimalSearchService.MaxImagesPerAnimal + 1, result.Count);

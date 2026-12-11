@@ -5,12 +5,12 @@
     /// </summary>
     public class AnimalSummary
     {
-        public required string Animal { get; init; }
+        public required string AnimalName { get; init; }
 
         /// <summary>
         /// The model's average confidence in it over the frames it was seen
-        /// in, written with two decimals, such as <c>0.87</c>.
+        /// in, from 0 to 1.
         /// </summary>
-        public required string AverageScore { get; init; }
+        public required float AverageScore { get; init; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Statistics;
+    using AnimalClassifier.Core.Recognitions.Statistics.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@
     /// <summary>
     /// Figures about the signed-in user's own recognitions.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/statistics")]
     [ApiController]
     [Authorize]
     public class StatisticsController : ControllerBase
@@ -25,15 +26,15 @@
         }
 
         [HttpGet("total")]
-        public async Task<IActionResult> GetTotal(CancellationToken cancellationToken) =>
+        public async Task<ActionResult<int>> GetTotal(CancellationToken cancellationToken) =>
             Ok(await statisticsService.GetTotalRecognitionsAsync(User.RequiredId(), cancellationToken));
 
-        [HttpGet("top-animal")]
-        public async Task<IActionResult> GetTopAnimals(CancellationToken cancellationToken) =>
+        [HttpGet("top-animals")]
+        public async Task<ActionResult<IReadOnlyList<MostCommonAnimal>>> GetTopAnimals(CancellationToken cancellationToken) =>
             Ok(await statisticsService.GetMostCommonAnimalsAsync(User.RequiredId(), cancellationToken));
 
         [HttpGet("activity")]
-        public async Task<IActionResult> GetActivity(
+        public async Task<ActionResult<IReadOnlyList<DailyRecognitionCount>>> GetActivity(
             [FromQuery, Range(1, MaxActivityDays)] int days = 30,
             [FromQuery] string? timeZone = null,
             CancellationToken cancellationToken = default) =>

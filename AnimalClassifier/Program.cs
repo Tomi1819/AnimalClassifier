@@ -66,6 +66,13 @@ app.UseRateLimiter();
 
 app.MapControllers();
 
+// The API's description, at /openapi/v1.json, for whoever writes a client for
+// it. Only in Development, where that client is written.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
 // What a deployment asks once the new API has started, before calling it done.
 // Under /api, as that is all the reverse proxy passes on to the API, and it
 // says only whether the API is healthy, never why not.

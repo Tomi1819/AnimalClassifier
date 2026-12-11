@@ -1,8 +1,10 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Account;
     using AnimalClassifier.Core.Identity.Account.Models;
+    using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
     using AnimalClassifier.Extensions;
     using AnimalClassifier.RateLimiting;
@@ -17,11 +19,16 @@ namespace AnimalClassifier.Controllers
     /// to it. Resetting a forgotten password is for someone who cannot sign in,
     /// so it lives on the auth controller instead.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api/account")]
     [ApiController]
     [Authorize]
     public class AccountController : ControllerBase
     {
+        /// <summary>
+        /// The name it is routed by, for an answer that points to it.
+        /// </summary>
+        public const string Name = "Account";
+
         private readonly IAccountService accountService;
         private readonly IDataExportService dataExportService;
         private readonly IAccountDeletionService accountDeletionService;
@@ -42,12 +49,12 @@ namespace AnimalClassifier.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProfile() =>
+        public async Task<ActionResult<AccountProfile>> GetProfile() =>
             Ok(await accountService.GetProfileAsync(User.RequiredId()));
 
         [HttpPost("resend-confirmation-email")]
         [EnableRateLimiting(RateLimitPolicies.ConfirmationEmail)]
-        public async Task<IActionResult> ResendConfirmationEmail()
+        public async Task<ActionResult<MessageResponse>> ResendConfirmationEmail()
         {
             await emailConfirmationService.ResendLinkAsync(User.RequiredId());
 
@@ -55,15 +62,15 @@ namespace AnimalClassifier.Controllers
         }
 
         [HttpPut("name")]
-        public async Task<IActionResult> ChangeName([FromBody] ChangeNameRequest request) =>
+        public async Task<ActionResult<AccountProfile>> ChangeName([FromBody] ChangeNameRequest request) =>
             Ok(await accountService.ChangeNameAsync(User.RequiredId(), request));
 
         /// <summary>
         /// Answers with a new token, because the change ends every session the
         /// account had, the caller's included.
         /// </summary>
-        [HttpPost("change-password")]
-        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request) =>
+        [HttpPut("password")]
+        public async Task<ActionResult<LoginResponse>> ChangePassword([FromBody] ChangePasswordRequest request) =>
             Ok(await accountService.ChangePasswordAsync(User.RequiredId(), request));
 
         /// <summary>
@@ -72,7 +79,7 @@ namespace AnimalClassifier.Controllers
         /// out when the caller's old token would have.
         /// </summary>
         [HttpPost("sign-out-other-sessions")]
-        public async Task<IActionResult> SignOutOtherSessions() =>
+        public async Task<ActionResult<LoginResponse>> SignOutOtherSessions() =>
             Ok(await accountService.SignOutOtherSessionsAsync(User.RequiredId(), User.TokenExpiration()));
 
         /// <summary>
@@ -88,6 +95,7 @@ namespace AnimalClassifier.Controllers
         /// Nothing is answered, as there is no session left to carry on with.
         /// </summary>
         [HttpDelete]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
         public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountRequest request)
         {
             await accountDeletionService.DeleteAccountAsync(User.RequiredId(), request);

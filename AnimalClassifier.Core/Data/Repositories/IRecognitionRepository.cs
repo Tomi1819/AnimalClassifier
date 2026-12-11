@@ -19,7 +19,8 @@ namespace AnimalClassifier.Core.Data.Repositories
         void Add(Recognition recognition);
 
         /// <summary>
-        /// One recognition, if it exists and belongs to the user.
+        /// One recognition, with any feedback given on it, if it exists and
+        /// belongs to the user.
         /// </summary>
         Task<Recognition?> GetForUserAsync(string userId, int id, CancellationToken cancellationToken);
 

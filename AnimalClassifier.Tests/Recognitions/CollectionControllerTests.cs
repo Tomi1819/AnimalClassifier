@@ -15,7 +15,6 @@ namespace AnimalClassifier.Tests.Recognitions
     public class CollectionControllerTests : ApiTest
     {
         private const string CollectionPath = "/api/collection";
-        private const string FeedbackPath = "/api/feedback";
 
         // Sure enough to find an animal however the minimum is set.
         private const float SureScore = 1f;
@@ -62,8 +61,8 @@ namespace AnimalClassifier.Tests.Recognitions
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
             var firstFound = DateTime.UtcNow.AddDays(-5);
-            await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
-            await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: firstFound, predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Fox", dateRecognized: firstFound, predictionScore: SureScore);
 
             var collection = await GetCollectionAsync(user);
 
@@ -80,8 +79,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Wolf", predictionScore: 0.9f, isCleared: true);
-            await AddRecognitionAsync(account.UserId, "Wolf", fileName: "clip.mp4", predictionScore: 0.8f);
+            await AddImageAsync(account.Id, "Wolf", predictionScore: 0.9f, isCleared: true);
+            await AddRecognitionAsync(account.Id, "Wolf", fileName: "clip.mp4", predictionScore: 0.8f);
 
             var collection = await GetCollectionAsync(user);
 
@@ -95,7 +94,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetCollection_LeavesOutOtherUsersRecognitions()
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
-            await AddImageAsync((await RegisterAsync()).UserId, "Dog", predictionScore: 0.9f);
+            await AddImageAsync((await RegisterAsync()).Id, "Dog", predictionScore: 0.9f);
 
             var collection = await GetCollectionAsync(user);
 
@@ -112,8 +111,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Unknown", fileName: "clip.mp4", predictionScore: SureScore);
-            await AddRecognitionAsync(account.UserId, "Owl", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Unknown", fileName: "clip.mp4", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Owl", predictionScore: SureScore);
 
             var collection = await GetCollectionAsync(user);
 
@@ -126,7 +125,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var image = await AddImageAsync(account.UserId, "coyote", predictionScore: 0.9f);
+            var image = await AddImageAsync(account.Id, "coyote", predictionScore: 0.9f);
 
             var collection = await GetCollectionAsync(user);
 
@@ -141,10 +140,10 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Cat", predictionScore: 0.6f);
-            var surest = await AddImageAsync(account.UserId, "Cat", predictionScore: 0.8f);
-            await AddImageAsync(account.UserId, "Cat", predictionScore: 0.99f, isCleared: true);
-            await AddRecognitionAsync(account.UserId, "Cat", fileName: "clip.mp4", predictionScore: 0.95f);
+            await AddImageAsync(account.Id, "Cat", predictionScore: 0.6f);
+            var surest = await AddImageAsync(account.Id, "Cat", predictionScore: 0.8f);
+            await AddImageAsync(account.Id, "Cat", predictionScore: 0.99f, isCleared: true);
+            await AddRecognitionAsync(account.Id, "Cat", fileName: "clip.mp4", predictionScore: 0.95f);
 
             var collection = await GetCollectionAsync(user);
 
@@ -156,8 +155,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Fox", predictionScore: 0.7f, dateRecognized: DateTime.UtcNow.AddDays(-2));
-            var latest = await AddImageAsync(account.UserId, "Fox", predictionScore: 0.7f, dateRecognized: DateTime.UtcNow);
+            await AddImageAsync(account.Id, "Fox", predictionScore: 0.7f, dateRecognized: DateTime.UtcNow.AddDays(-2));
+            var latest = await AddImageAsync(account.Id, "Fox", predictionScore: 0.7f, dateRecognized: DateTime.UtcNow);
 
             var collection = await GetCollectionAsync(user);
 
@@ -169,7 +168,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Fox", predictionScore: UnsureScore);
+            await AddImageAsync(account.Id, "Fox", predictionScore: UnsureScore);
 
             var collection = await GetCollectionAsync(user);
 
@@ -184,7 +183,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Fox", predictionScore: MinimumScore);
+            await AddImageAsync(account.Id, "Fox", predictionScore: MinimumScore);
 
             var collection = await GetCollectionAsync(user);
 
@@ -196,7 +195,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var image = await AddImageAsync(account.UserId, "Fox", predictionScore: UnsureScore);
+            var image = await AddImageAsync(account.Id, "Fox", predictionScore: UnsureScore);
             await GiveFeedbackAsync(user, image, new FeedbackRequest { Verdict = FeedbackVerdict.Correct });
 
             var collection = await GetCollectionAsync(user);
@@ -212,7 +211,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var image = await AddImageAsync(account.UserId, "Wolf", predictionScore: SureScore);
+            var image = await AddImageAsync(account.Id, "Wolf", predictionScore: SureScore);
             await GiveFeedbackAsync(user, image, new FeedbackRequest { Verdict = FeedbackVerdict.WrongAnimal, ActualAnimal = "Dog" });
 
             var collection = await GetCollectionAsync(user);
@@ -229,7 +228,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var image = await AddImageAsync(account.UserId, "Cat", predictionScore: SureScore);
+            var image = await AddImageAsync(account.Id, "Cat", predictionScore: SureScore);
             await GiveFeedbackAsync(user, image, new FeedbackRequest { Verdict = FeedbackVerdict.UnlistedAnimal, ActualAnimal = "capybara" });
 
             var collection = await GetCollectionAsync(user);
@@ -244,8 +243,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddImageAsync(account.UserId, "Cat", predictionScore: SureScore);
-            var confirmed = await AddImageAsync(account.UserId, "Cat", predictionScore: MinimumScore);
+            await AddImageAsync(account.Id, "Cat", predictionScore: SureScore);
+            var confirmed = await AddImageAsync(account.Id, "Cat", predictionScore: MinimumScore);
             await GiveFeedbackAsync(user, confirmed, new FeedbackRequest { Verdict = FeedbackVerdict.Correct });
 
             var collection = await GetCollectionAsync(user);
@@ -256,7 +255,7 @@ namespace AnimalClassifier.Tests.Recognitions
         [Fact]
         public async Task GetFind_WithoutToken_ReturnsUnauthorized()
         {
-            var response = await Factory.CreateClient().GetAsync($"{CollectionPath}/recognitions/1");
+            var response = await Factory.CreateClient().GetAsync("/api/recognitions/1/find");
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
@@ -265,7 +264,7 @@ namespace AnimalClassifier.Tests.Recognitions
         public async Task GetFind_OfAnotherUsersRecognition_ReturnsNotFound()
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
-            var theirs = await AddRecognitionAsync((await RegisterAsync()).UserId, "Fox", predictionScore: SureScore);
+            var theirs = await AddRecognitionAsync((await RegisterAsync()).Id, "Fox", predictionScore: SureScore);
 
             var response = await user.GetAsync(FindPath(theirs));
 
@@ -277,8 +276,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Cat", predictionScore: SureScore);
-            var fox = await AddRecognitionAsync(account.UserId, "fox", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Cat", predictionScore: SureScore);
+            var fox = await AddRecognitionAsync(account.Id, "fox", predictionScore: SureScore);
 
             var find = await GetFindAsync(user, fox);
 
@@ -293,8 +292,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
-            var later = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: SureScore);
+            await AddRecognitionAsync(account.Id, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: SureScore);
+            var later = await AddRecognitionAsync(account.Id, "Fox", predictionScore: SureScore);
 
             var find = await GetFindAsync(user, later);
 
@@ -309,8 +308,8 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var unsure = await AddRecognitionAsync(account.UserId, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: UnsureScore);
-            var sure = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: SureScore);
+            var unsure = await AddRecognitionAsync(account.Id, "Fox", dateRecognized: DateTime.UtcNow.AddDays(-1), predictionScore: UnsureScore);
+            var sure = await AddRecognitionAsync(account.Id, "Fox", predictionScore: SureScore);
 
             Assert.Equal(FindStatus.FirstFind, (await GetFindAsync(user, sure)).Status);
             Assert.Equal(FindStatus.AlreadyFound, (await GetFindAsync(user, unsure)).Status);
@@ -321,7 +320,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var unsure = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: UnsureScore);
+            var unsure = await AddRecognitionAsync(account.Id, "Fox", predictionScore: UnsureScore);
 
             var find = await GetFindAsync(user, unsure);
 
@@ -335,7 +334,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var unsure = await AddRecognitionAsync(account.UserId, "Fox", predictionScore: UnsureScore);
+            var unsure = await AddRecognitionAsync(account.Id, "Fox", predictionScore: UnsureScore);
             await GiveFeedbackAsync(user, unsure, new FeedbackRequest { Verdict = FeedbackVerdict.Correct });
 
             var find = await GetFindAsync(user, unsure);
@@ -349,7 +348,7 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var wolf = await AddRecognitionAsync(account.UserId, "Wolf", predictionScore: SureScore);
+            var wolf = await AddRecognitionAsync(account.Id, "Wolf", predictionScore: SureScore);
             await GiveFeedbackAsync(user, wolf, new FeedbackRequest { Verdict = FeedbackVerdict.WrongAnimal, ActualAnimal = "Dog" });
 
             var find = await GetFindAsync(user, wolf);
@@ -365,9 +364,9 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var unlisted = await AddRecognitionAsync(account.UserId, "Cat", predictionScore: UnsureScore);
+            var unlisted = await AddRecognitionAsync(account.Id, "Cat", predictionScore: UnsureScore);
             await GiveFeedbackAsync(user, unlisted, new FeedbackRequest { Verdict = FeedbackVerdict.UnlistedAnimal, ActualAnimal = "capybara" });
-            var unknown = await AddRecognitionAsync(account.UserId, "Unknown", fileName: "clip.mp4");
+            var unknown = await AddRecognitionAsync(account.Id, "Unknown", fileName: "clip.mp4");
 
             Assert.All([await GetFindAsync(user, unlisted), await GetFindAsync(user, unknown)], find =>
             {
@@ -380,7 +379,7 @@ namespace AnimalClassifier.Tests.Recognitions
             (await client.GetFromJsonAsync<CollectionProgress>(CollectionPath))!;
 
         private static string FindPath(Recognition recognition) =>
-            $"{CollectionPath}/recognitions/{recognition.Id}";
+            $"/api/recognitions/{recognition.Id}/find";
 
         private static async Task<CollectionFind> GetFindAsync(HttpClient client, Recognition recognition) =>
             (await client.GetFromJsonAsync<CollectionFind>(FindPath(recognition)))!;
@@ -390,7 +389,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
         // Through the endpoint the dashboard confirms an animal by.
         private static async Task GiveFeedbackAsync(HttpClient user, Recognition recognition, FeedbackRequest request) =>
-            (await user.PutAsJsonAsync($"{FeedbackPath}/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
         /// <summary>
         /// Adds an image's recognition along with its file, without which a

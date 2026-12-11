@@ -3,8 +3,9 @@
     using AnimalClassifier.Core.Admin.Models;
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication.Models;
-    using AnimalClassifier.Core.Recognitions.History.Models;
+    using AnimalClassifier.Core.Recognitions;
     using AnimalClassifier.Tests.Support;
     using System.Globalization;
     using System.Net;
@@ -46,7 +47,7 @@
             var result = await admin.GetFromJsonAsync<PagedResult<AdminUserItem>>($"{UsersPath}?search={account.Email}");
 
             var user = Assert.Single(result!.Items);
-            Assert.Equal(account.UserId, user.Id);
+            Assert.Equal(account.Id, user.Id);
             Assert.False(user.IsAdmin);
             Assert.False(user.IsLocked);
         }
@@ -56,9 +57,9 @@
         {
             var admin = await SignInAsync((await RegisterAdminAsync()).Email);
             var account = await RegisterAsync();
-            var recognition = await AddRecognitionAsync(account.UserId);
+            var recognition = await AddRecognitionAsync(account.Id);
 
-            var result = await admin.GetFromJsonAsync<PagedResult<RecognitionHistoryItem>>($"{UsersPath}/{account.UserId}/history");
+            var result = await admin.GetFromJsonAsync<PagedResult<RecognitionDetails>>($"{UsersPath}/{account.Id}/history");
 
             Assert.Equal(1, result!.TotalCount);
             Assert.Equal(recognition.Id, Assert.Single(result.Items).Id);
@@ -75,7 +76,7 @@
             var account = await RegisterAdminAsync();
             var admin = await SignInAsync(account.Email);
 
-            var result = await admin.GetFromJsonAsync<PagedResult<object>>($"{string.Format(CultureInfo.InvariantCulture, path, account.UserId)}?page={int.MaxValue}");
+            var result = await admin.GetFromJsonAsync<PagedResult<object>>($"{string.Format(CultureInfo.InvariantCulture, path, account.Id)}?page={int.MaxValue}");
 
             Assert.Empty(result!.Items);
         }
@@ -87,10 +88,10 @@
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/lock", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/lock", null);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-            Assert.Equal(HttpStatusCode.Unauthorized, (await user.GetAsync("/api/upload/history")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await user.GetAsync("/api/history")).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await LogInAsync(account.Email)).StatusCode);
         }
 
@@ -99,9 +100,9 @@
         {
             var admin = await SignInAsync((await RegisterAdminAsync()).Email);
             var account = await RegisterAsync();
-            (await admin.PostAsync($"{UsersPath}/{account.UserId}/lock", null)).EnsureSuccessStatusCode();
+            (await admin.PostAsync($"{UsersPath}/{account.Id}/lock", null)).EnsureSuccessStatusCode();
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/unlock", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/unlock", null);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await LogInAsync(account.Email)).StatusCode);
@@ -113,7 +114,7 @@
             var admin = await SignInAsync((await RegisterAdminAsync()).Email);
             var account = await RegisterAsync();
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/unlock", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/unlock", null);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
@@ -125,7 +126,7 @@
             var account = await RegisterAdminAsync();
             var otherAdmin = await SignInAsync(account.Email);
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/revoke-admin", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/revoke-admin", null);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await otherAdmin.GetAsync(UsersPath)).StatusCode);
@@ -140,7 +141,7 @@
             var account = await RegisterAdminAsync();
             var admin = await SignInAsync(account.Email);
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/lock", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/lock", null);
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
@@ -152,7 +153,7 @@
             var admin = await SignInAsync(adminAccount.Email);
             var account = await RegisterAsync();
 
-            var response = await admin.PostAsync($"{UsersPath}/{account.UserId}/grant-admin", null);
+            var response = await admin.PostAsync($"{UsersPath}/{account.Id}/grant-admin", null);
 
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
@@ -163,10 +164,10 @@
             Assert.Equal(account.Email, latest.UserEmail);
         }
 
-        private async Task<RegisterResponse> RegisterAdminAsync()
+        private async Task<AccountProfile> RegisterAdminAsync()
         {
             var account = await RegisterAsync();
-            await MakeAdministratorAsync(account.UserId);
+            await MakeAdministratorAsync(account.Id);
 
             return account;
         }

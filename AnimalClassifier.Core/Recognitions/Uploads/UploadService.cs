@@ -1,6 +1,5 @@
 ﻿namespace AnimalClassifier.Core.Recognitions.Uploads
 {
-    using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Common.Storage;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
@@ -8,9 +7,6 @@
     using AnimalClassifier.Core.Recognitions.Media;
     using AnimalClassifier.Core.Recognitions.Uploads.Models;
     using Microsoft.Extensions.Logging;
-    using System.Globalization;
-    using static AnimalClassifier.Core.Recognitions.RecognitionMessages;
-    using static AnimalClassifier.Core.Recognitions.Uploads.UploadMessages;
 
     public partial class UploadService : IUploadService
     {
@@ -19,9 +15,6 @@
         /// it.
         /// </summary>
         public const string UnrecognisedAnimal = "Unknown";
-
-        // The form the frontend reads a video's scores in.
-        private const string ScoreFormat = "0.00";
 
         private readonly IUploadClassifier uploadClassifier;
         private readonly IFileStorageService fileStorage;
@@ -48,7 +41,7 @@
             this.logger = logger;
         }
 
-        public async Task<ImageUploadResult> UploadImageAsync(string userId, UploadedFile file, CancellationToken cancellationToken)
+        public async Task<RecognitionDetails> UploadImageAsync(string userId, UploadedFile file, CancellationToken cancellationToken)
         {
             UploadValidator.ValidateImage(file);
 
@@ -62,10 +55,10 @@
             var recognition = await RemovingOnFailureAsync(storedFile, () =>
                 RecordAsync(userId, storedFile, prediction.Animal, prediction.Score, framesProcessed: null));
 
-            return ToImageUploadResult(recognition);
+            return RecognitionDetails.From(recognition, mediaLinks.CreateLink(userId, recognition.FileName));
         }
 
-        public async Task<VideoUploadResult> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken)
+        public async Task<VideoRecognitionDetails> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken)
         {
             UploadValidator.ValidateVideo(file);
 
@@ -82,22 +75,20 @@
 
                 var recognition = await RecordAsync(userId, storedFile, strongest?.Animal ?? UnrecognisedAnimal, strongest?.Score ?? 0, frames.Count);
 
-                return new VideoUploadResult
+                // As RecognitionDetails.From shows it; a new recognition has
+                // no feedback yet.
+                return new VideoRecognitionDetails
                 {
-                    VideoId = recognition.Id,
-                    FramesProcessed = frames.Count,
-                    TopAnimals = topAnimals.Select(ToAnimalSummary).ToList(),
-                    VideoPath = mediaLinks.CreateLink(userId, storedFile.FileName)
+                    Id = recognition.Id,
+                    MediaPath = mediaLinks.CreateLink(userId, recognition.FileName),
+                    IsVideo = true,
+                    RecognizedAnimal = recognition.AnimalName,
+                    PredictionScore = recognition.PredictionScore,
+                    FramesProcessed = recognition.FramesProcessed,
+                    DateRecognized = recognition.DateRecognized,
+                    TopAnimals = topAnimals.Select(ToAnimalSummary).ToList()
                 };
             });
-        }
-
-        public async Task<ImageUploadResult> GetImageUploadAsync(string userId, int recognitionId, CancellationToken cancellationToken)
-        {
-            var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)
-                ?? throw new NotFoundException(RecognitionNotFound);
-
-            return ToImageUploadResult(recognition);
         }
 
         private async Task<StoredFile> StoreAsync(string userId, UploadedFile file)
@@ -156,19 +147,10 @@
             return buffer.ToArray();
         }
 
-        private ImageUploadResult ToImageUploadResult(Recognition recognition) => new()
-        {
-            ImageId = recognition.Id,
-            ImagePath = mediaLinks.CreateLink(recognition.UserId, recognition.FileName),
-            RecognizedAnimal = recognition.AnimalName,
-            DateRecognized = recognition.DateRecognized,
-            PredictionScore = recognition.PredictionScore
-        };
-
         private static AnimalSummary ToAnimalSummary(Prediction animal) => new()
         {
-            Animal = animal.Animal,
-            AverageScore = animal.Score.ToString(ScoreFormat, CultureInfo.InvariantCulture)
+            AnimalName = animal.Animal,
+            AverageScore = animal.Score
         };
 
         [LoggerMessage(Level = LogLevel.Error, Message = "Could not remove {Path}, stored for an upload that failed.")]

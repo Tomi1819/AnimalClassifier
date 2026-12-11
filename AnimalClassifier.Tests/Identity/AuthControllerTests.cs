@@ -25,7 +25,7 @@
         private const string LoginPath = "/api/auth/login";
         private const string ForgotPasswordPath = "/api/auth/forgot-password";
         private const string ResetPasswordPath = "/api/auth/reset-password";
-        private const string HistoryPath = "/api/upload/history";
+        private const string HistoryPath = "/api/history";
         private const string AccountPath = "/api/account";
         private const string RegisterPath = "/api/auth/register";
 
@@ -34,14 +34,31 @@
         {
         }
 
+        [Fact]
+        public async Task Register_AnswersWithTheAccount_AsItsOwnerReadsItBack()
+        {
+            var email = UniqueEmail();
+
+            var response = await RegisterAsync(email, Password);
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            var account = (await response.Content.ReadFromJsonAsync<AccountProfile>())!;
+            Assert.Equal(email, account.Email);
+            Assert.False(account.EmailConfirmed);
+
+            var readBack = await (await SignInAsync(email)).GetFromJsonAsync<AccountProfile>(response.Headers.Location);
+            Assert.Equal(account.Id, readBack!.Id);
+            Assert.Equal(account.DateRegistered, readBack.DateRegistered);
+        }
+
         // Unlike a later change of name, which keeps the letters as typed.
         [Fact]
         public async Task Register_CapitalisesEachWordOfTheName()
         {
             var response = await RegisterWithNameAsync("  jane   mcDONALD ");
-            var account = await response.Content.ReadFromJsonAsync<RegisterResponse>();
+            var account = await response.Content.ReadFromJsonAsync<AccountProfile>();
 
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
             Assert.Equal("Jane Mcdonald", account!.FullName);
         }
 
@@ -51,9 +68,9 @@
         public async Task Register_WithoutAName_GivesTheAccountOne(string blankName)
         {
             var response = await RegisterWithNameAsync(blankName);
-            var account = await response.Content.ReadFromJsonAsync<RegisterResponse>();
+            var account = await response.Content.ReadFromJsonAsync<AccountProfile>();
 
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
             Assert.Equal(AccountName.Unknown, account!.FullName);
         }
 
@@ -124,7 +141,7 @@
             var allowed = await client.PostAsJsonAsync(RegisterPath, new RegisterRequest { Email = UniqueEmail(), Password = Password });
             var refused = await client.PostAsJsonAsync(RegisterPath, new RegisterRequest { Email = UniqueEmail(), Password = Password });
 
-            Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+            Assert.Equal(HttpStatusCode.Created, allowed.StatusCode);
             Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         }
 

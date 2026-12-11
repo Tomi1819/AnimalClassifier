@@ -26,7 +26,7 @@
         /// <exception cref="ServiceBusyException">
         /// When too many uploads are waiting for a turn already.
         /// </exception>
-        Task<ImageUploadResult> UploadImageAsync(string userId, UploadedFile file, CancellationToken cancellationToken);
+        Task<RecognitionDetails> UploadImageAsync(string userId, UploadedFile file, CancellationToken cancellationToken);
 
         /// <summary>
         /// Classifies the video a frame at a time, and records the animal seen
@@ -40,15 +40,6 @@
         /// <exception cref="ServiceBusyException">
         /// When too many uploads are waiting for a turn already.
         /// </exception>
-        Task<VideoUploadResult> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken);
-
-        /// <summary>
-        /// A recognition made from an image, as its upload answered it.
-        /// </summary>
-        /// <exception cref="NotFoundException">
-        /// When it does not exist, or belongs to another user. The two are not
-        /// told apart, so that ids cannot be tested for by asking.
-        /// </exception>
-        Task<ImageUploadResult> GetImageUploadAsync(string userId, int recognitionId, CancellationToken cancellationToken);
+        Task<VideoRecognitionDetails> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken);
     }
 }

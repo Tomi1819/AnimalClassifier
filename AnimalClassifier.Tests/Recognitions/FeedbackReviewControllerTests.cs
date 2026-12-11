@@ -198,7 +198,7 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(2, after.UnlistedAnimalCount - before.UnlistedAnimalCount);
             Assert.Equal(2, after.PendingCount - before.PendingCount);
             Assert.Equal(2, CountOf(after.CommonMistakes, "Coyote", "Dog") - CountOf(before.CommonMistakes, "Coyote", "Dog"));
-            Assert.Equal(2, Assert.Single(after.RequestedAnimals, animal => animal.Animal == "aardwolf").Count);
+            Assert.Equal(2, Assert.Single(after.RequestedAnimals, animal => animal.AnimalName == "aardwolf").Count);
         }
 
         [Fact]
@@ -270,7 +270,7 @@ namespace AnimalClassifier.Tests.Recognitions
         private async Task<HttpClient> SignInAdministratorAsync()
         {
             var account = await RegisterAsync();
-            await MakeAdministratorAsync(account.UserId);
+            await MakeAdministratorAsync(account.Id);
 
             return await SignInAsync(account.Email);
         }
@@ -286,9 +286,9 @@ namespace AnimalClassifier.Tests.Recognitions
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            var recognition = await AddRecognitionAsync(account.UserId, recognizedAnimal);
+            var recognition = await AddRecognitionAsync(account.Id, recognizedAnimal);
 
-            (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
             return await FeedbackIdOfAsync(recognition.Id);
         }
@@ -317,11 +317,11 @@ namespace AnimalClassifier.Tests.Recognitions
             var image = Guid.NewGuid().ToByteArray();
 
             var uploadPath = Factory.Services.GetRequiredService<IOptions<UploadSettings>>().Value.UploadPath;
-            Directory.CreateDirectory(Path.Combine(uploadPath, account.UserId));
-            await File.WriteAllBytesAsync(Path.Combine(uploadPath, account.UserId, fileName), image);
+            Directory.CreateDirectory(Path.Combine(uploadPath, account.Id));
+            await File.WriteAllBytesAsync(Path.Combine(uploadPath, account.Id, fileName), image);
 
-            var recognition = await AddRecognitionAsync(account.UserId, fileName: fileName);
-            (await user.PutAsJsonAsync($"/api/feedback/{recognition.Id}", request)).EnsureSuccessStatusCode();
+            var recognition = await AddRecognitionAsync(account.Id, fileName: fileName);
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", request)).EnsureSuccessStatusCode();
 
             return (await FeedbackIdOfAsync(recognition.Id), image);
         }

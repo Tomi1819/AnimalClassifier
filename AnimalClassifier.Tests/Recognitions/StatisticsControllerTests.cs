@@ -9,7 +9,7 @@
     public class StatisticsControllerTests : ApiTest
     {
         private const string TotalPath = "/api/statistics/total";
-        private const string TopAnimalsPath = "/api/statistics/top-animal";
+        private const string TopAnimalsPath = "/api/statistics/top-animals";
         private const string ActivityPath = "/api/statistics/activity";
         private const int Days = 7;
 
@@ -29,8 +29,8 @@
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
 
-            await AddRecognitionAsync(account.UserId);
-            await AddRecognitionAsync(account.UserId, isCleared: true);
+            await AddRecognitionAsync(account.Id);
+            await AddRecognitionAsync(account.Id, isCleared: true);
 
             Assert.Equal(2, await user.GetFromJsonAsync<int>(TotalPath));
         }
@@ -40,7 +40,7 @@
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            await AddRecognitionAsync((await RegisterAsync()).UserId);
+            await AddRecognitionAsync((await RegisterAsync()).Id);
 
             Assert.Equal(0, await user.GetFromJsonAsync<int>(TotalPath));
         }
@@ -51,11 +51,11 @@
         {
             var account = await RegisterAsync();
             var user = await SignInAsync(account.Email);
-            await AddRecognitionAsync(account.UserId, "Dog");
-            await AddRecognitionAsync(account.UserId, "Dog");
-            await AddRecognitionAsync(account.UserId, "Cat");
+            await AddRecognitionAsync(account.Id, "Dog");
+            await AddRecognitionAsync(account.Id, "Dog");
+            await AddRecognitionAsync(account.Id, "Cat");
 
-            var otherUserId = (await RegisterAsync()).UserId;
+            var otherUserId = (await RegisterAsync()).Id;
             for (var i = 0; i < 3; i++)
             {
                 await AddRecognitionAsync(otherUserId, "Cat");
@@ -73,7 +73,7 @@
             var user = await SignInAsync(account.Email);
             foreach (var animalName in new[] { "Cat", "Dog", "Fox", "Owl" })
             {
-                await AddRecognitionAsync(account.UserId, animalName);
+                await AddRecognitionAsync(account.Id, animalName);
             }
 
             var topAnimals = await user.GetFromJsonAsync<List<MostCommonAnimal>>(TopAnimalsPath);
@@ -109,7 +109,7 @@
             var dateRecognized = DateTime.UtcNow.AddDays(-2);
             var day = DateOnly.FromDateTime(dateRecognized);
 
-            await AddRecognitionAsync(account.UserId, dateRecognized: dateRecognized);
+            await AddRecognitionAsync(account.Id, dateRecognized: dateRecognized);
 
             var activity = await GetActivityAsync(user);
             Assert.Equal(1, activity[day]);
@@ -121,7 +121,7 @@
         {
             var user = await SignInAsync((await RegisterAsync()).Email);
 
-            await AddRecognitionAsync((await RegisterAsync()).UserId);
+            await AddRecognitionAsync((await RegisterAsync()).Id);
 
             var activity = await GetActivityAsync(user);
             Assert.All(activity.Values, count => Assert.Equal(0, count));
@@ -137,7 +137,7 @@
             var utcDay = DateOnly.FromDateTime(dateRecognized);
             var tokyoDay = utcDay.AddDays(1);
 
-            await AddRecognitionAsync(account.UserId, dateRecognized: dateRecognized);
+            await AddRecognitionAsync(account.Id, dateRecognized: dateRecognized);
 
             var activity = await GetActivityAsync(user, TokyoTimeZone);
             Assert.Equal(1, activity[tokyoDay]);

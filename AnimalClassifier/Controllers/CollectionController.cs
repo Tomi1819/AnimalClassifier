@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Collection;
+    using AnimalClassifier.Core.Recognitions.Collection.Models;
     using AnimalClassifier.Extensions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@ namespace AnimalClassifier.Controllers
     /// The animals the model knows, and which of them the signed-in user has
     /// found.
     /// </summary>
-    [Route("api/[controller]")]
+    [Route("api")]
     [ApiController]
     [Authorize]
     public class CollectionController : ControllerBase
@@ -21,8 +22,8 @@ namespace AnimalClassifier.Controllers
             this.collectionService = collectionService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetCollection(CancellationToken cancellationToken) =>
+        [HttpGet("collection")]
+        public async Task<ActionResult<CollectionProgress>> GetCollection(CancellationToken cancellationToken) =>
             Ok(await collectionService.GetCollectionAsync(User.RequiredId(), cancellationToken));
 
         /// <summary>
@@ -30,8 +31,8 @@ namespace AnimalClassifier.Controllers
         /// the dashboard tells them once it is made, and again once they say
         /// whether the model was right.
         /// </summary>
-        [HttpGet("recognitions/{recognitionId}")]
-        public async Task<IActionResult> GetFind(int recognitionId, CancellationToken cancellationToken) =>
+        [HttpGet("recognitions/{recognitionId:int}/find")]
+        public async Task<ActionResult<CollectionFind>> GetFind(int recognitionId, CancellationToken cancellationToken) =>
             Ok(await collectionService.GetFindAsync(User.RequiredId(), recognitionId, cancellationToken));
     }
 }
