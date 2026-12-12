@@ -1,6 +1,7 @@
 namespace AnimalClassifier.Controllers
 {
     using AnimalClassifier.Core.Recognitions.Media;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.StaticFiles;
 
@@ -11,6 +12,7 @@ namespace AnimalClassifier.Controllers
     /// </summary>
     [Route(MediaLinkService.Route)]
     [ApiController]
+    [AllowAnonymous]
     public class MediaController : ControllerBase
     {
         private const string UnknownContentType = "application/octet-stream";

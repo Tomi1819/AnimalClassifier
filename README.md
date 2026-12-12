@@ -680,6 +680,9 @@ belongs to one recognition hangs off it, such as
 such as `POST /api/auth/login` and `POST /api/account/sign-out-other-sessions`,
 and are named for what they do.
 
+- Every route asks for a session, except the ones under `/api/auth`, the media
+  links and `/api/health`. A new controller does too, unless it is marked
+  `[AllowAnonymous]`, and `EndpointAccessTests` lists every route that is.
 - A request that makes something is answered `201 Created`, and a delete
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's

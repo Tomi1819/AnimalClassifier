@@ -11,13 +11,18 @@ namespace AnimalClassifier.Controllers
     using AnimalClassifier.Core.Identity.Passwords;
     using AnimalClassifier.Core.Identity.Passwords.Models;
     using AnimalClassifier.RateLimiting;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.RateLimiting;
     using static AnimalClassifier.Core.Identity.EmailConfirmation.EmailConfirmationMessages;
     using static AnimalClassifier.Core.Identity.Passwords.PasswordMessages;
 
+    /// <summary>
+    /// The ways into an account, each asked for by someone with no session yet.
+    /// </summary>
     [Route("api/auth")]
     [ApiController]
+    [AllowAnonymous]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService authService;

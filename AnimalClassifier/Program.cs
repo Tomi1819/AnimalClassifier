@@ -64,7 +64,9 @@ app.UseAuthorization();
 // is, and a request refused for want of a session is not counted.
 app.UseRateLimiter();
 
-app.MapControllers();
+// Every controller asks for a session unless it is marked [AllowAnonymous], so
+// that one added without saying either is closed rather than open.
+app.MapControllers().RequireAuthorization();
 
 // The API's description, at /openapi/v1.json, for whoever writes a client for
 // it. Only in Development, where that client is written.
