@@ -4,6 +4,7 @@ namespace AnimalClassifier.Tests.Identity
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.Passkeys.Models;
     using AnimalClassifier.Core.Identity.Passwords;
+    using AnimalClassifier.RateLimiting;
     using AnimalClassifier.Tests.Support;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc.Testing;
@@ -243,6 +244,18 @@ namespace AnimalClassifier.Tests.Identity
             // The session has to be worth what a password one is.
             var client = WithToken(app, session.Token);
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(HistoryPath)).StatusCode);
+        }
+
+        // One sign-in is both requests, so they share an allowance.
+        [Fact]
+        public async Task SignIn_WithAPasskey_BeyondTheLimit_IsRefused()
+        {
+            using var limited = Factory.WithWebHostBuilder(builder =>
+                builder.UseSetting(ApiFactory.Key<RateLimitSettings>(nameof(RateLimitSettings.PasskeyLoginPermitLimit)), "1"));
+
+            var response = await SignInWithPasskeyAsync(limited);
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         }
 
         /// <summary>

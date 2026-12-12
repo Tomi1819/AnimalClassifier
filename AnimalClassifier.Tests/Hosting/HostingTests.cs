@@ -61,6 +61,24 @@ namespace AnimalClassifier.Tests.Hosting
             Assert.Equal(HttpStatusCode.Unauthorized, someoneElse.StatusCode);
         }
 
+        // One IPv6 caller has a whole network of addresses to pick from. IPv4
+        // addresses written as IPv6 ones look like one network, and are not.
+        [Theory]
+        [InlineData("2001:db8:1:1::1", "2001:db8:1:1:ffff::2", HttpStatusCode.TooManyRequests)]
+        [InlineData("2001:db8:1:1::1", "2001:db8:1:2::1", HttpStatusCode.Unauthorized)]
+        [InlineData("::ffff:203.0.113.1", "::ffff:203.0.113.2", HttpStatusCode.Unauthorized)]
+        [InlineData("::ffff:203.0.113.1", "203.0.113.1", HttpStatusCode.TooManyRequests)]
+        public async Task AnIPv6Caller_IsLimitedByTheirNetwork(string firstAddress, string secondAddress, HttpStatusCode secondAnswer)
+        {
+            using var app = WithLoginLimitOfOne(IPAddress.Loopback);
+            var client = app.CreateClient();
+
+            await LogInFromAsync(client, firstAddress);
+            var second = await LogInFromAsync(client, secondAddress);
+
+            Assert.Equal(secondAnswer, second.StatusCode);
+        }
+
         // Or anyone could slip every limit by naming a new address each time.
         [Fact]
         public async Task ACallerWhoIsNoKnownProxy_CannotChooseTheirAddress()

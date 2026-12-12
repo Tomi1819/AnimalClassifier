@@ -80,13 +80,15 @@ signed-in user another link.
 
 Each registration mails an address its caller picks, so one address may
 register only so many accounts, and one account may ask for only so many
-links. Beyond either, the answer is `429 Too Many Requests`.
+links. Using a link is limited per address too. Beyond any of these, the answer
+is `429 Too Many Requests`.
 
 | Setting | Meaning |
 | ------- | ------- |
 | `Frontend:ConfirmEmailPath` | The page that receives the token, which has to match the frontend. |
 | `RateLimiting:RegisterPermitLimit`, `RateLimiting:RegisterWindowMinutes` | How many accounts one address may register per window, 10 an hour unless set. |
 | `RateLimiting:ConfirmationEmailPermitLimit`, `RateLimiting:ConfirmationEmailWindowMinutes` | How many links one account may ask for per window, 3 every 15 minutes unless set. |
+| `RateLimiting:ConfirmEmailPermitLimit`, `RateLimiting:ConfirmEmailWindowMinutes` | How many times one address may use a link per window, 10 every 15 minutes unless set. |
 
 ### Sign-in attempts
 
@@ -95,18 +97,21 @@ Identity's default. That guards the account they were tried on, but not against
 one address trying a few passwords on every account, or locking the same
 account again and again. `POST /api/auth/login` is therefore limited per
 address as well, and answers `429 Too Many Requests` beyond the limit. Signing
-in with a passkey is not limited, as there is nothing to guess.
+in with a passkey has nothing to guess, but checking one is work anyone can ask
+for, so it has a limit of its own.
 
 | Setting | Meaning |
 | ------- | ------- |
 | `RateLimiting:LoginPermitLimit`, `RateLimiting:LoginWindowMinutes` | How many sign-in attempts one address may make per window, 10 every 15 minutes unless set. |
+| `RateLimiting:PasskeyLoginPermitLimit`, `RateLimiting:PasskeyLoginWindowMinutes` | How many requests one address may make per window to sign in with a passkey, which takes two, 20 every 15 minutes unless set. |
 
 The address is the one the connection comes from. Behind a reverse proxy that
 is the proxy's, which would have every caller share one allowance, so the
 caller's own is taken from the `X-Forwarded-For` header the proxy adds. Only a
 proxy on this machine, or one named in `ForwardedHeaders:KnownProxies`, is
-believed; see [Deploying](#deploying). The same goes for every other limit
-kept per address.
+believed; see [Deploying](#deploying). An IPv6 caller usually has a whole `/64`
+network of addresses to pick from, so the network is counted as one address. The
+same goes for every other limit kept per address.
 
 The limit slows an address down rather than stopping it: one address can still
 lock an account for part of each window, and many addresses are not slowed at
@@ -680,6 +685,9 @@ belongs to one recognition hangs off it, such as
 such as `POST /api/auth/login` and `POST /api/account/sign-out-other-sessions`,
 and are named for what they do.
 
+- Every route asks for a session, except the ones under `/api/auth`, the media
+  links and `/api/health`. A new controller does too, unless it is marked
+  `[AllowAnonymous]`, and `EndpointAccessTests` lists every route that is.
 - A request that makes something is answered `201 Created`, and a delete
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's
