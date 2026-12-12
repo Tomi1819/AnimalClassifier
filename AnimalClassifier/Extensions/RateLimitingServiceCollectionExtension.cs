@@ -5,11 +5,16 @@ namespace AnimalClassifier.Extensions
     using AnimalClassifier.RateLimiting;
     using Microsoft.AspNetCore.RateLimiting;
     using Microsoft.Extensions.Options;
+    using System.Net;
+    using System.Net.Sockets;
     using System.Threading.RateLimiting;
 
     public static class RateLimitingServiceCollectionExtension
     {
         private const string UnknownClient = "unknown";
+
+        // The half of an IPv6 address that names the network, in bytes.
+        private const int IPv6NetworkLength = 8;
 
         /// <summary>
         /// Caps how often one caller may try to sign in, since a lockout
@@ -79,7 +84,28 @@ namespace AnimalClassifier.Extensions
         // Callers sharing an address share a window. Counting them all as one
         // instead would let a single caller spend everybody's attempts.
         private static RateLimitPartition<string> LimitPerAddress(HttpContext context, int permitLimit, int windowMinutes) =>
-            FixedWindow(context.Connection.RemoteIpAddress?.ToString() ?? UnknownClient, permitLimit, windowMinutes);
+            FixedWindow(CallerKey(context.Connection.RemoteIpAddress), permitLimit, windowMinutes);
+
+        // An IPv6 caller is usually given a whole /64 network, and could have a
+        // new address for every request, so the network is counted as one. An IPv4
+        // address can arrive written as an IPv6 one, all of which are in the same
+        // network, so it is turned back first.
+        private static string CallerKey(IPAddress? address)
+        {
+            if (address is null)
+            {
+                return UnknownClient;
+            }
+
+            if (address.IsIPv4MappedToIPv6)
+            {
+                address = address.MapToIPv4();
+            }
+
+            return address.AddressFamily == AddressFamily.InterNetworkV6
+                ? Convert.ToHexString(address.GetAddressBytes(), 0, IPv6NetworkLength)
+                : address.ToString();
+        }
 
         private static RateLimitPartition<string> FixedWindow(string partitionKey, int permitLimit, int windowMinutes) =>
             RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions

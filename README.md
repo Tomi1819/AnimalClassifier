@@ -109,8 +109,9 @@ The address is the one the connection comes from. Behind a reverse proxy that
 is the proxy's, which would have every caller share one allowance, so the
 caller's own is taken from the `X-Forwarded-For` header the proxy adds. Only a
 proxy on this machine, or one named in `ForwardedHeaders:KnownProxies`, is
-believed; see [Deploying](#deploying). The same goes for every other limit
-kept per address.
+believed; see [Deploying](#deploying). An IPv6 caller usually has a whole `/64`
+network of addresses to pick from, so the network is counted as one address. The
+same goes for every other limit kept per address.
 
 The limit slows an address down rather than stopping it: one address can still
 lock an account for part of each window, and many addresses are not slowed at
