@@ -13,9 +13,10 @@ namespace AnimalClassifier.Extensions
 
         /// <summary>
         /// Caps how often one caller may try to sign in, since a lockout
-        /// guards only the account a wrong password was tried on; how often
-        /// one may register or ask for a password reset, since the endpoints
-        /// mail an address the caller picks and hand out attempts at a token;
+        /// guards only the account a wrong password was tried on, and a passkey
+        /// is work to check even when it is refused; how often one may register,
+        /// confirm an email or ask for a password reset, since the endpoints
+        /// mail an address the caller picks or hand out attempts at a token;
         /// how often one account may export its data, since each export reads
         /// every file the account uploaded; how often one may ask for another
         /// link to confirm its email, for the same reason as registering; and
@@ -50,11 +51,17 @@ namespace AnimalClassifier.Extensions
             options.AddPolicy<string>(RateLimitPolicies.Login, context => LimitPerAddress(
                 context, settings.LoginPermitLimit, settings.LoginWindowMinutes));
 
+            options.AddPolicy<string>(RateLimitPolicies.PasskeyLogin, context => LimitPerAddress(
+                context, settings.PasskeyLoginPermitLimit, settings.PasskeyLoginWindowMinutes));
+
             options.AddPolicy<string>(RateLimitPolicies.Register, context => LimitPerAddress(
                 context, settings.RegisterPermitLimit, settings.RegisterWindowMinutes));
 
             options.AddPolicy<string>(RateLimitPolicies.PasswordReset, context => LimitPerAddress(
                 context, settings.PasswordResetPermitLimit, settings.PasswordResetWindowMinutes));
+
+            options.AddPolicy<string>(RateLimitPolicies.ConfirmEmail, context => LimitPerAddress(
+                context, settings.ConfirmEmailPermitLimit, settings.ConfirmEmailWindowMinutes));
 
             // Counted per account rather than per address, as only a
             // signed-in user can export, and people sharing an address

@@ -5,6 +5,7 @@
     using AnimalClassifier.Core.Identity.Authentication;
     using AnimalClassifier.Core.Identity.Authentication.Models;
     using AnimalClassifier.Core.Identity.EmailConfirmation;
+    using AnimalClassifier.Core.Identity.EmailConfirmation.Models;
     using AnimalClassifier.Core.Identity.Passwords;
     using AnimalClassifier.Core.Identity.Passwords.Models;
     using AnimalClassifier.RateLimiting;
@@ -28,6 +29,7 @@
         private const string HistoryPath = "/api/history";
         private const string AccountPath = "/api/account";
         private const string RegisterPath = "/api/auth/register";
+        private const string ConfirmEmailPath = "/api/auth/confirm-email";
 
         public AuthControllerTests(ApiFactory factory)
             : base(factory)
@@ -190,6 +192,23 @@
             var response = await ConfirmEmailAsync(account.Email, "not-a-real-token");
 
             await AssertInvalidConfirmationLinkAsync(response);
+        }
+
+        [Fact]
+        public async Task ConfirmEmail_BeyondTheLimit_IsRefused()
+        {
+            using var limited = Factory.WithWebHostBuilder(builder =>
+                builder.UseSetting(ApiFactory.Key<RateLimitSettings>(nameof(RateLimitSettings.ConfirmEmailPermitLimit)), "1"));
+
+            var account = await RegisterAsync();
+            var client = limited.CreateClient();
+            var request = new ConfirmEmailRequest { Email = account.Email, Token = TokenSentTo(account.Email) };
+
+            var allowed = await client.PostAsJsonAsync(ConfirmEmailPath, request);
+            var refused = await client.PostAsJsonAsync(ConfirmEmailPath, request);
+
+            Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+            Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         }
 
         // A lockout guards only the account a wrong password was tried on,

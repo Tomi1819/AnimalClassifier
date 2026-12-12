@@ -26,6 +26,18 @@ namespace AnimalClassifier.RateLimiting
         public int LoginWindowMinutes { get; set; } = 15;
 
         /// <summary>
+        /// How many requests one address may make per window to sign in with a
+        /// passkey, which takes two: one for the options and one to use them.
+        /// There is nothing to guess, but each is work anyone can ask for.
+        /// Kept apart from passwords, so that running out of one leaves the other.
+        /// </summary>
+        [Range(1, int.MaxValue)]
+        public int PasskeyLoginPermitLimit { get; set; } = 20;
+
+        [Range(1, int.MaxValue)]
+        public int PasskeyLoginWindowMinutes { get; set; } = 15;
+
+        /// <summary>
         /// How many accounts one address may register per window. Each is
         /// mailed a link at an address the caller picks, so this is what keeps
         /// registering from being a way to send mail to anyone.
@@ -78,5 +90,15 @@ namespace AnimalClassifier.RateLimiting
 
         [Range(1, int.MaxValue)]
         public int ConfirmationEmailWindowMinutes { get; set; } = 15;
+
+        /// <summary>
+        /// How many times one address may use such a link per window. Opening
+        /// it needs no session, so it is counted per address.
+        /// </summary>
+        [Range(1, int.MaxValue)]
+        public int ConfirmEmailPermitLimit { get; set; } = 10;
+
+        [Range(1, int.MaxValue)]
+        public int ConfirmEmailWindowMinutes { get; set; } = 15;
     }
 }

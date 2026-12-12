@@ -56,6 +56,7 @@ namespace AnimalClassifier.Controllers
         /// not signed in on.
         /// </summary>
         [HttpPost("confirm-email")]
+        [EnableRateLimiting(RateLimitPolicies.ConfirmEmail)]
         public async Task<ActionResult<MessageResponse>> ConfirmEmail([FromBody] ConfirmEmailRequest request)
         {
             await emailConfirmationService.ConfirmAsync(request);
@@ -74,10 +75,12 @@ namespace AnimalClassifier.Controllers
         /// who has an account or which of them use passkeys.
         /// </summary>
         [HttpPost("passkey/options")]
+        [EnableRateLimiting(RateLimitPolicies.PasskeyLogin)]
         public async Task<ActionResult<PasskeyOptionsResponse>> PasskeyOptions() =>
             Ok(await passkeyService.CreateLoginOptionsAsync());
 
         [HttpPost("passkey/login")]
+        [EnableRateLimiting(RateLimitPolicies.PasskeyLogin)]
         public async Task<ActionResult<LoginResponse>> PasskeyLogin([FromBody] PasskeyCredentialRequest request) =>
             Ok(await passkeyService.LoginAsync(request));
 
