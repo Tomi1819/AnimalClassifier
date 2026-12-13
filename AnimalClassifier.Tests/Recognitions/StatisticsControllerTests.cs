@@ -2,6 +2,7 @@
 {
     using AnimalClassifier.Core.Recognitions.Statistics;
     using AnimalClassifier.Core.Recognitions.Statistics.Models;
+    using AnimalClassifier.Core.Recognitions.Uploads;
     using AnimalClassifier.Tests.Support;
     using System.Net;
     using System.Net.Http.Json;
@@ -79,6 +80,40 @@
             var topAnimals = await user.GetFromJsonAsync<List<MostCommonAnimal>>(TopAnimalsPath);
 
             Assert.Equal(StatisticsService.MostCommonAnimalCount, topAnimals!.Count);
+        }
+
+        // What such a video is recorded as is no animal, however many there are.
+        [Fact]
+        public async Task GetTopAnimals_LeavesOutVideosNothingWasRecognisedIn()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            await AddRecognitionAsync(account.Id, UploadService.UnrecognisedAnimal, fileName: "first.mp4");
+            await AddRecognitionAsync(account.Id, UploadService.UnrecognisedAnimal, fileName: "second.mp4");
+            await AddRecognitionAsync(account.Id, "Cat");
+
+            var topAnimals = await user.GetFromJsonAsync<List<MostCommonAnimal>>(TopAnimalsPath);
+
+            Assert.Equal("Cat", Assert.Single(topAnimals!).AnimalName);
+            Assert.Equal(3, await user.GetFromJsonAsync<int>(TotalPath));
+        }
+
+        // The page links each animal to a search, which shows neither videos
+        // nor what was cleared.
+        [Fact]
+        public async Task GetTopAnimals_SaysWhichHaveImagesToFind()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            await AddRecognitionAsync(account.Id, "Cat");
+            await AddRecognitionAsync(account.Id, "Cat", isCleared: true);
+            await AddRecognitionAsync(account.Id, "Dog", fileName: "clip.mp4");
+            await AddRecognitionAsync(account.Id, "Fox", isCleared: true);
+            await AddRecognitionAsync((await RegisterAsync()).Id, "Dog");
+
+            var topAnimals = await user.GetFromJsonAsync<List<MostCommonAnimal>>(TopAnimalsPath);
+
+            Assert.Equal([("Cat", true), ("Dog", false), ("Fox", false)], topAnimals!.Select(animal => (animal.AnimalName, animal.HasImages)).ToArray());
         }
 
         [Fact]

@@ -66,6 +66,9 @@ namespace AnimalClassifier.Tests.Recognitions
 
             public Task<IReadOnlyList<AnimalCount>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken) =>
                 throw new NotSupportedException();
+
+            public Task<IReadOnlyList<string>> GetAnimalsInHistoryAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, CancellationToken cancellationToken) =>
+                throw new NotSupportedException();
         }
     }
 }

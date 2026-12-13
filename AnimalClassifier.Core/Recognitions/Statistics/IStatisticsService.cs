@@ -14,7 +14,8 @@
 
         /// <summary>
         /// The <see cref="StatisticsService.MostCommonAnimalCount"/> animals
-        /// the user recognised most, most first.
+        /// the user recognised most, most first. A video nothing was
+        /// recognised in counts towards the total alone.
         /// </summary>
         Task<IReadOnlyList<MostCommonAnimal>> GetMostCommonAnimalsAsync(string userId, CancellationToken cancellationToken);
 
