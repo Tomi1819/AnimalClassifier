@@ -14,7 +14,8 @@
         /// The animals whose name contains the term, whatever its case, that
         /// were recognised nearly as often as the one recognised most; see
         /// <see cref="AnimalSearchService.MinRelativeCount"/>. Most recognised
-        /// first, each with its most recent images; see
+        /// first, but for the animal the term names in full, which is always
+        /// shown and comes before them, each with its most recent images; see
         /// <see cref="AnimalSearchService.MaxImagesPerAnimal"/>.
         /// </summary>
         /// <exception cref="RequestRefusedException">

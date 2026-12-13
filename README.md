@@ -419,7 +419,9 @@ answers `204 No Content`.
 the term among the signed-in user's own images, and answers each with how many
 of them it was recognised in and links to the 12 most recent. No other user's
 images are ever found. A term such as `a` matches nearly every animal, so one
-recognised less than 70% as often as the match recognised most is left out.
+recognised less than 70% as often as the match recognised most is left out. The
+animal the term names in full is always shown, and first, as `cat` would
+otherwise be hidden by enough images of a `caterpillar`.
 Videos are left out, as the page shows images, and so are recognitions cleared
 from the history. When nothing
 matches, the answer is `404 Not Found`.
