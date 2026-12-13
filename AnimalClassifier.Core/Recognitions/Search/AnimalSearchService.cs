@@ -12,6 +12,7 @@
         /// How often, next to the match recognised most, an animal has to have
         /// been recognised to be shown. A term such as "a" matches nearly
         /// every animal, and this keeps the rare ones from crowding the page.
+        /// The animal the term names in full is shown however rare it is.
         /// </summary>
         public const float MinRelativeCount = 0.7f;
 
@@ -38,8 +39,10 @@
                 throw new RequestRefusedException(EnterSearchTerm);
             }
 
+            var term = searchTerm.Trim();
+
             // Only images can be shown on the page; a video is left out.
-            var matches = await recognitionSearch.CountByAnimalNameAsync(userId, searchTerm.Trim(), MediaFile.ImageExtensions, cancellationToken);
+            var matches = await recognitionSearch.CountByAnimalNameAsync(userId, term, MediaFile.ImageExtensions, cancellationToken);
 
             if (matches.Count == 0)
             {
@@ -48,8 +51,11 @@
 
             var mostRecognised = matches.Max(match => match.Count);
 
+            // A name can be part of another, as cat is of caterpillar, so the
+            // animal asked for by its own is always shown, and first.
             var shown = matches
-                .Where(match => RelativeCount(match, mostRecognised) >= MinRelativeCount)
+                .Where(match => IsNamed(match, term) || RelativeCount(match, mostRecognised) >= MinRelativeCount)
+                .OrderByDescending(match => IsNamed(match, term))
                 .ToList();
 
             var latest = await recognitionSearch.GetLatestByAnimalsAsync(
@@ -70,6 +76,9 @@
                 })
                 .ToList();
         }
+
+        private static bool IsNamed(AnimalCount match, string term) =>
+            string.Equals(match.AnimalName, term, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// How often an animal was recognised next to the match recognised

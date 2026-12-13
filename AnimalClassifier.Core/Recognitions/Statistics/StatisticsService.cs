@@ -30,8 +30,18 @@
         {
             var animals = await recognitionStatistics.GetMostRecognisedAnimalsAsync(userId, MostCommonAnimalCount, cancellationToken);
 
+            // As the search finds them, whose collation ignores case.
+            var withImages = (await recognitionStatistics.GetAnimalsInHistoryAsync(
+                userId, animals.Select(animal => animal.AnimalName), MediaFile.ImageExtensions, cancellationToken))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
             return animals
-                .Select(animal => new MostCommonAnimal { AnimalName = animal.AnimalName, Count = animal.Count })
+                .Select(animal => new MostCommonAnimal
+                {
+                    AnimalName = animal.AnimalName,
+                    Count = animal.Count,
+                    HasImages = withImages.Contains(animal.AnimalName)
+                })
                 .ToList();
         }
 

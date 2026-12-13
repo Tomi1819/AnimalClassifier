@@ -2,6 +2,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
 {
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Queries;
+    using AnimalClassifier.Core.Recognitions.Uploads;
     using Microsoft.EntityFrameworkCore;
 
     // Reads only, untracked, since nothing changes what they return and the
@@ -25,11 +26,20 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
         // list the same animals.
         public async Task<IReadOnlyList<AnimalCount>> GetMostRecognisedAnimalsAsync(string userId, int count, CancellationToken cancellationToken) =>
             await RecognitionsOf(userId)
+                .Where(r => r.AnimalName != UploadService.UnrecognisedAnimal)
                 .GroupBy(r => r.AnimalName)
                 .Select(g => new AnimalCount { AnimalName = g.Key, Count = g.Count() })
                 .OrderByDescending(a => a.Count)
                 .ThenBy(a => a.AnimalName)
                 .Take(count)
+                .ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<string>> GetAnimalsInHistoryAsync(string userId, IEnumerable<string> animalNames, IEnumerable<string> extensions, CancellationToken cancellationToken) =>
+            await context.Recognitions.AsNoTracking()
+                .InHistoryOf(userId, extensions)
+                .Where(r => animalNames.Contains(r.AnimalName))
+                .Select(r => r.AnimalName)
+                .Distinct()
                 .ToListAsync(cancellationToken);
 
         public async Task<IReadOnlyList<DateTime>> GetDatesSinceAsync(string userId, DateTime since, CancellationToken cancellationToken) =>

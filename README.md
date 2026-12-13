@@ -419,7 +419,9 @@ answers `204 No Content`.
 the term among the signed-in user's own images, and answers each with how many
 of them it was recognised in and links to the 12 most recent. No other user's
 images are ever found. A term such as `a` matches nearly every animal, so one
-recognised less than 70% as often as the match recognised most is left out.
+recognised less than 70% as often as the match recognised most is left out. The
+animal the term names in full is always shown, and first, as `cat` would
+otherwise be hidden by enough images of a `caterpillar`.
 Videos are left out, as the page shows images, and so are recognitions cleared
 from the history. When nothing
 matches, the answer is `404 Not Found`.
@@ -433,8 +435,13 @@ recognition. No other user's recognitions change them.
 | Endpoint | Answers |
 | -------- | ------- |
 | `GET /api/statistics/total` | How many recognitions the user has made, as a number. |
-| `GET /api/statistics/top-animals` | The 3 animals they recognised most, most first, as `[{ animalName, count }]`. |
+| `GET /api/statistics/top-animals` | The 3 animals they recognised most, most first, as `[{ animalName, count, hasImages }]`. |
 | `GET /api/statistics/activity?days=30&timeZone=Europe/Sofia` | How many they made on each of the last days, up to and including today, as `[{ date, count }]`, oldest first. |
+
+A video nothing was recognised in counts towards the total, but is no animal, so
+it is never among the top ones. An animal has images when a search for it would
+find any: one seen only in videos, or only in recognitions since cleared, has
+none.
 
 A day of the activity starts and ends as it does in the time zone, which is
 UTC unless given; one the server does not know is answered

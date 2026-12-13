@@ -131,6 +131,23 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(3, result.ImagePaths.Count);
         }
 
+        // A cat is asked for, however many more caterpillars there are.
+        [Fact]
+        public async Task Search_ShowsTheAnimalNamedInFull_First_HoweverRare()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            await AddRecognitionAsync(account.Id, "cat");
+            for (var i = 0; i < 3; i++)
+            {
+                await AddRecognitionAsync(account.Id, "caterpillar");
+            }
+
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term=%20Cat");
+
+            Assert.Equal([("cat", 1), ("caterpillar", 3)], results!.Select(result => (result.AnimalName, result.ImagePaths.Count)).ToArray());
+        }
+
         // Every image is counted, but only so many are linked to, and a video
         // is neither.
         [Fact]
