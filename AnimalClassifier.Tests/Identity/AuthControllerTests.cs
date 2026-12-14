@@ -8,9 +8,14 @@
     using AnimalClassifier.Core.Identity.EmailConfirmation.Models;
     using AnimalClassifier.Core.Identity.Passwords;
     using AnimalClassifier.Core.Identity.Passwords.Models;
+    using AnimalClassifier.Identity;
     using AnimalClassifier.RateLimiting;
     using AnimalClassifier.Tests.Support;
+    using Microsoft.AspNetCore.Identity;
+    using Microsoft.AspNetCore.Mvc.Testing;
+    using Microsoft.AspNetCore.TestHost;
     using Microsoft.AspNetCore.WebUtilities;
+    using Microsoft.Extensions.DependencyInjection;
     using System.Globalization;
     using System.Net;
     using System.Net.Http.Json;
@@ -192,6 +197,30 @@
             var response = await ConfirmEmailAsync(account.Email, "not-a-real-token");
 
             await AssertInvalidConfirmationLinkAsync(response);
+        }
+
+        // The two kinds of link last for different times, so one running out
+        // must not depend on the other.
+        [Fact]
+        public async Task ConfirmEmail_WithAnExpiredToken_IsRefused()
+        {
+            using var expiring = WithExpiredLinks<EmailConfirmationTokenProviderOptions>();
+            var account = await RegisterAsync();
+
+            var response = await ConfirmEmailThroughAsync(expiring, account.Email);
+
+            await AssertInvalidConfirmationLinkAsync(response);
+        }
+
+        [Fact]
+        public async Task ConfirmEmail_OnceAPasswordResetLinkWouldHaveExpired_StillConfirmsIt()
+        {
+            using var expiring = WithExpiredLinks<DataProtectionTokenProviderOptions>();
+            var account = await RegisterAsync();
+
+            var response = await ConfirmEmailThroughAsync(expiring, account.Email);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
         [Fact]
@@ -407,6 +436,18 @@
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Contains(InvalidEmailConfirmationLink, await response.Content.ReadAsStringAsync());
         }
+
+        private Task<HttpResponseMessage> ConfirmEmailThroughAsync(WebApplicationFactory<Program> app, string email) =>
+            app.CreateClient().PostAsJsonAsync(ConfirmEmailPath, new ConfirmEmailRequest
+            {
+                Email = email,
+                Token = TokenSentTo(email)
+            });
+
+        // A copy of the app to which every link of one kind is already too old.
+        private WebApplicationFactory<Program> WithExpiredLinks<TOptions>() where TOptions : DataProtectionTokenProviderOptions =>
+            Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+                services.Configure<TOptions>(options => options.TokenLifespan = TimeSpan.FromMinutes(-1))));
 
         private Task<HttpResponseMessage> ResetPasswordAsync(string email, string token, string newPassword) =>
             Factory.CreateClient().PostAsJsonAsync(ResetPasswordPath, new ResetPasswordRequest

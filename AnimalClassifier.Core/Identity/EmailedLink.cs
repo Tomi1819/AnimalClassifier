@@ -16,13 +16,6 @@ namespace AnimalClassifier.Core.Identity
         private const string TokenParameter = "token";
 
         /// <summary>
-        /// How long a link stays valid. It is emailed, so it has to outlive
-        /// the delivery while still expiring long before the message is
-        /// forgotten in an inbox. Identity's own default is a day.
-        /// </summary>
-        public static readonly TimeSpan Lifespan = TimeSpan.FromHours(1);
-
-        /// <summary>
         /// The token travels in a query string, and the form Identity hands it
         /// over in contains characters that would not survive the journey, so
         /// it is encoded on the way out and decoded by <see cref="DecodeToken"/>.
@@ -57,7 +50,7 @@ namespace AnimalClassifier.Core.Identity
         /// <summary>
         /// How long a link lasts, as an email tells the user.
         /// </summary>
-        public static string DescribeLifespan() =>
-            Lifespan.TotalHours == 1 ? "an hour" : $"{Lifespan.TotalHours:0} hours";
+        public static string DescribeLifespan(TimeSpan lifespan) =>
+            lifespan.TotalHours == 1 ? "an hour" : $"{lifespan.TotalHours:0} hours";
     }
 }
