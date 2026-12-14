@@ -291,7 +291,7 @@ The messages go out over SMTP wherever one is configured. Development may leave 
 | Setting | Meaning |
 | ------- | ------- |
 | `Email:Host`, `Email:Port` | The SMTP server. Port 465 is treated as implicit TLS, and any other port has to upgrade with STARTTLS, so a server that cannot is refused rather than sent the credentials and links in the clear. A server on this machine, such as a mail catcher, may go without. |
-| `Email:UserName`, `Email:Password` | Credentials, left empty for a server that wants none. |
+| `Email:UserName`, `Email:Password` | Credentials, left empty for a server that wants none. `compose.yaml` takes them from `EMAIL_USERNAME` and `EMAIL_PASSWORD` in `.env`. |
 | `Email:SenderEmail`, `Email:SenderName` | Who the messages come from. Providers deliver reliably only for a domain they have been given permission to send for. |
 | `Frontend:BaseUrl` | Where the frontend is served from. The emailed links are built from this rather than from the request, whose host header is chosen by its caller. |
 | `Frontend:ResetPasswordPath` | The page that receives the token, which has to match the frontend. |
