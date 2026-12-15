@@ -49,6 +49,7 @@ namespace AnimalClassifier.Extensions
                     // below it Identity refuses to keep them at all.
                     options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
                     options.SignIn.RequireConfirmedAccount = false;
+                    options.Tokens.EmailConfirmationTokenProvider = EmailConfirmationTokenProvider.ProviderName;
 
                     // Without it Identity never checks that an email is one.
                     options.User.RequireUniqueEmail = true;
@@ -68,10 +69,11 @@ namespace AnimalClassifier.Extensions
                 .AddPasswordValidator<EmailAsPasswordValidator>()
                 // Nothing generates the one-time tokens an emailed link needs
                 // until these are registered.
-                .AddDefaultTokenProviders();
+                .AddDefaultTokenProviders()
+                .AddTokenProvider<EmailConfirmationTokenProvider>(EmailConfirmationTokenProvider.ProviderName);
 
             services.Configure<DataProtectionTokenProviderOptions>(options =>
-                options.TokenLifespan = EmailedLink.Lifespan);
+                options.TokenLifespan = PasswordResetEmail.LinkLifespan);
 
             return services.AddIdentityServices();
         }

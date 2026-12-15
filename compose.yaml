@@ -61,6 +61,9 @@ services:
       Jwt__SecretKey: ${JWT_SECRET_KEY:?set it in .env}
       Email__Host: ${EMAIL_HOST:?set it in .env}
       Email__SenderEmail: ${EMAIL_SENDER:?set it in .env}
+      # Empty for a server that wants no credentials.
+      Email__UserName: ${EMAIL_USERNAME:-}
+      Email__Password: ${EMAIL_PASSWORD:-}
       Frontend__BaseUrl: ${FRONTEND_BASE_URL:?set it in .env}
       FileUploadSettings__UploadPath: /data/uploads
       DataProtection__KeysPath: /data/keys
