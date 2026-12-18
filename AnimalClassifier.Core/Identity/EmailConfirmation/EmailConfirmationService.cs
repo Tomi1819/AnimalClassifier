@@ -41,7 +41,8 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
         }
 
         // Unlike at registration, a failure is reported, as sending the link
-        // is all the user asked for.
+        // is all the user asked for. What went wrong is the mail server's
+        // business, so the user hears only that it can be tried again.
         public async Task ResendLinkAsync(string userId)
         {
             var user = await userManager.GetByIdAsync(userId);
@@ -51,7 +52,16 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
                 throw new RequestRefusedException(EmailAlreadyConfirmed);
             }
 
-            await SendAsync(user);
+            try
+            {
+                await SendAsync(user);
+            }
+            catch (Exception exception)
+            {
+                LogLinkNotSent(exception, user.Id);
+
+                throw new ServiceUnavailableException(EmailConfirmationLinkNotSent);
+            }
         }
 
         public async Task ConfirmAsync(ConfirmEmailRequest request)

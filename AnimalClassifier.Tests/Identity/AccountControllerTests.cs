@@ -117,6 +117,20 @@ namespace AnimalClassifier.Tests.Identity
             Assert.Contains(EmailAlreadyConfirmed, await response.Content.ReadAsStringAsync());
         }
 
+        // Sending the link is all the user asked for, so they are told, in
+        // words that say trying later may help.
+        [Fact]
+        public async Task ResendConfirmationEmail_WhenTheMailServerFails_SaysSo()
+        {
+            using var failing = WithFailingEmail();
+            var client = await SignInAsync(failing, (await RegisterAsync()).Email, Password);
+
+            var response = await client.PostAsync(ResendConfirmationEmailPath, null);
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Contains(EmailConfirmationLinkNotSent, await response.Content.ReadAsStringAsync());
+        }
+
         // The address is not known to be the caller's until it is confirmed.
         [Fact]
         public async Task ResendConfirmationEmail_BeyondTheLimit_IsRefused()

@@ -77,7 +77,9 @@ since it lets no one in and nobody is waiting on it.
 Signing in does not wait for the confirmation. What does is anything that
 trusts the address, such as `Admin:Email`. `GET /api/account` says whether the
 email is confirmed, and `POST /api/account/resend-confirmation-email` mails a
-signed-in user another link.
+signed-in user another link. If the mail server fails it, the answer is
+`503 Service Unavailable`, where at registration the failure is only logged,
+since the account is there either way.
 
 Each registration mails an address its caller picks, so one address may
 register only so many accounts, and one account may ask for only so many
@@ -728,7 +730,7 @@ Every failure is answered with a message for the user, in one shape:
 | `415 Unsupported Media Type` | The request's body is of a type the endpoint does not read. |
 | `429 Too Many Requests` | A rate limit was reached. |
 | `500 Internal Server Error` | Something failed inside the app. It is logged, and the message says only that something went wrong. |
-| `503 Service Unavailable` | Too many uploads are waiting to be worked on already. Trying again shortly may well succeed. |
+| `503 Service Unavailable` | Too many uploads are waiting to be worked on already, or the mail server failed to take a message the request was for. Trying again later may well succeed. |
 
 ### Settings
 

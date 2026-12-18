@@ -26,6 +26,9 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
         /// <exception cref="RequestRefusedException">
         /// When the email is confirmed already.
         /// </exception>
+        /// <exception cref="ServiceUnavailableException">
+        /// When the mail server fails to take the message.
+        /// </exception>
         Task ResendLinkAsync(string userId);
 
         /// <summary>
