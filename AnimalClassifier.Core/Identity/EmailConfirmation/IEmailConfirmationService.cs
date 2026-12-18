@@ -26,6 +26,9 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
         /// <exception cref="RequestRefusedException">
         /// When the email is confirmed already.
         /// </exception>
+        /// <exception cref="ServiceUnavailableException">
+        /// When the mail server fails to take the message.
+        /// </exception>
         Task ResendLinkAsync(string userId);
 
         /// <summary>
@@ -36,5 +39,12 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
         /// When the link cannot be used.
         /// </exception>
         Task ConfirmAsync(ConfirmEmailRequest request);
+
+        /// <summary>
+        /// Confirms the email of an account whose owner has just used another
+        /// link mailed to it, such as a password reset one. That shows the
+        /// address is theirs as well as a confirmation link would.
+        /// </summary>
+        Task ConfirmByOtherLinkAsync(ApplicationUser user);
     }
 }

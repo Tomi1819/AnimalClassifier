@@ -1,6 +1,5 @@
 namespace AnimalClassifier.Tests.Identity
 {
-    using AnimalClassifier.Core.Common.Email;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity.SecurityAlerts;
     using AnimalClassifier.Tests.Support;
@@ -38,12 +37,6 @@ namespace AnimalClassifier.Tests.Identity
             var body = Assert.Single(emails.BodiesSentTo(user.Email));
             Assert.DoesNotContain("<b>Laptop</b>", body);
             Assert.Contains("&lt;b&gt;Laptop&lt;/b&gt;", body);
-        }
-
-        private sealed class FailingEmailSender : IEmailSender
-        {
-            public Task SendAsync(string recipient, string subject, string htmlBody) =>
-                throw new InvalidOperationException("The mail server is down.");
         }
     }
 }

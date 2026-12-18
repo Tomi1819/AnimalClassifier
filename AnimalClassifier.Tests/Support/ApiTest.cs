@@ -1,5 +1,6 @@
 namespace AnimalClassifier.Tests.Support
 {
+    using AnimalClassifier.Core.Common.Email;
     using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Identity;
     using AnimalClassifier.Core.Identity.Authentication.Models;
@@ -7,8 +8,10 @@ namespace AnimalClassifier.Tests.Support
     using AnimalClassifier.Infrastructure.Data;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.AspNetCore.Mvc.Testing;
+    using Microsoft.AspNetCore.TestHost;
     using Microsoft.AspNetCore.WebUtilities;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.DependencyInjection.Extensions;
     using Microsoft.Extensions.Options;
     using System.Net.Http.Headers;
     using System.Net.Http.Json;
@@ -44,12 +47,33 @@ namespace AnimalClassifier.Tests.Support
             await ReadAsync<AccountProfile>(await RegisterAsync(UniqueEmail(), Password));
 
         protected Task<HttpResponseMessage> RegisterAsync(string email, string password, string fullName = FullName) =>
-            Factory.CreateClient().PostAsJsonAsync(RegisterPath, new RegisterRequest
+            RegisterAsync(Factory, email, password, fullName);
+
+        /// <summary>
+        /// Registers through a copy of the app, such as one whose mail server
+        /// is down. The copy shares the database, so the account is there for
+        /// the usual one as well.
+        /// </summary>
+        protected static Task<HttpResponseMessage> RegisterAsync(WebApplicationFactory<Program> app,
+                                                                string email,
+                                                                string password,
+                                                                string fullName = FullName) =>
+            app.CreateClient().PostAsJsonAsync(RegisterPath, new RegisterRequest
             {
                 FullName = fullName,
                 Email = email,
                 Password = password
             });
+
+        /// <summary>
+        /// A copy of the app whose mail server fails every message.
+        /// </summary>
+        protected WebApplicationFactory<Program> WithFailingEmail() =>
+            Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IEmailSender>();
+                services.AddSingleton<IEmailSender, FailingEmailSender>();
+            }));
 
         protected Task<HttpResponseMessage> LogInAsync(string email, string password = Password) =>
             Factory.CreateClient().PostAsJsonAsync(LoginPath, new LoginRequest
