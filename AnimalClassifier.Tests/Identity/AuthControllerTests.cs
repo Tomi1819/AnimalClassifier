@@ -386,6 +386,32 @@
             Assert.Contains(PasswordChangedSubject, Factory.Emails.SubjectsSentTo(account.Email));
         }
 
+        // The link was mailed to the address, so using it shows the address is
+        // the user's, as a confirmation link would.
+        [Fact]
+        public async Task ResetPassword_ConfirmsTheEmail()
+        {
+            var account = await RegisterAsync();
+            var token = await RequestResetTokenAsync(account.Email);
+
+            (await ResetPasswordAsync(account.Email, token, NewPassword)).EnsureSuccessStatusCode();
+
+            var client = await SignInAsync(account.Email, NewPassword);
+            Assert.True((await client.GetFromJsonAsync<AccountProfile>(AccountPath))!.EmailConfirmed);
+        }
+
+        [Fact]
+        public async Task ResetPassword_WithAnotherAccountsToken_LeavesTheEmailUnconfirmed()
+        {
+            var account = await RegisterAsync();
+            var othersToken = await RequestResetTokenAsync((await RegisterAsync()).Email);
+
+            await ResetPasswordAsync(account.Email, othersToken, NewPassword);
+
+            var client = await SignInAsync(account.Email, Password);
+            Assert.False((await client.GetFromJsonAsync<AccountProfile>(AccountPath))!.EmailConfirmed);
+        }
+
         [Fact]
         public async Task ResetPassword_WithTheSameTokenTwice_IsRefused()
         {

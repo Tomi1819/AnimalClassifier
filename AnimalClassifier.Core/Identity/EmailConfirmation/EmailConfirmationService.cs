@@ -77,6 +77,17 @@ namespace AnimalClassifier.Core.Identity.EmailConfirmation
             }
         }
 
+        public async Task ConfirmByOtherLinkAsync(ApplicationUser user)
+        {
+            if (user.EmailConfirmed)
+            {
+                return;
+            }
+
+            user.EmailConfirmed = true;
+            (await userManager.UpdateAsync(user)).ThrowIfFailed();
+        }
+
         private async Task SendAsync(ApplicationUser user)
         {
             if (user.Email is null)

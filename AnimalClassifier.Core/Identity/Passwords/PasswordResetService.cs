@@ -4,6 +4,7 @@
     using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Common.Settings;
     using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Identity.EmailConfirmation;
     using AnimalClassifier.Core.Identity.Passwords.Models;
     using AnimalClassifier.Core.Identity.SecurityAlerts;
     using Microsoft.AspNetCore.Identity;
@@ -18,18 +19,21 @@
         private readonly UserManager<ApplicationUser> userManager;
         private readonly IEmailSender emailSender;
         private readonly ISecurityAlertSender securityAlertSender;
+        private readonly IEmailConfirmationService emailConfirmationService;
         private readonly FrontendSettings frontendSettings;
         private readonly ILogger<PasswordResetService> logger;
 
         public PasswordResetService(UserManager<ApplicationUser> userManager,
                                     IEmailSender emailSender,
                                     ISecurityAlertSender securityAlertSender,
+                                    IEmailConfirmationService emailConfirmationService,
                                     IOptions<FrontendSettings> frontendOptions,
                                     ILogger<PasswordResetService> logger)
         {
             this.userManager = userManager;
             this.emailSender = emailSender;
             this.securityAlertSender = securityAlertSender;
+            this.emailConfirmationService = emailConfirmationService;
             this.frontendSettings = frontendOptions.Value;
             this.logger = logger;
         }
@@ -86,6 +90,8 @@
             // user can do something about once they are told what went wrong.
             result.ThrowIfFailed();
 
+            // The link reached the user at this address, so it is theirs.
+            await emailConfirmationService.ConfirmByOtherLinkAsync(user);
             await securityAlertSender.PasswordChangedAsync(user);
         }
 

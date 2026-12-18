@@ -81,6 +81,9 @@ signed-in user another link. If the mail server fails it, the answer is
 `503 Service Unavailable`, where at registration the failure is only logged,
 since the account is there either way.
 
+Resetting a forgotten password confirms the email too, since its link was
+mailed to the address as well and shows the same thing.
+
 Each registration mails an address its caller picks, so one address may
 register only so many accounts, and one account may ask for only so many
 links. Using a link is limited per address too. Beyond any of these, the answer
