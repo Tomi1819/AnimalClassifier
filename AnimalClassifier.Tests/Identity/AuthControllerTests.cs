@@ -164,6 +164,20 @@
             Assert.Equal(account.Email, QueryHelpers.ParseQuery(new Uri(link).Query)["email"]);
         }
 
+        // The account is there either way, and its owner can ask for another
+        // link once signed in.
+        [Fact]
+        public async Task Register_WhenTheMailServerFails_StillCreatesTheAccount()
+        {
+            using var failing = WithFailingEmail();
+            var email = UniqueEmail();
+
+            var response = await RegisterAsync(failing, email, Password);
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await LogInAsync(email)).StatusCode);
+        }
+
         [Fact]
         public async Task ConfirmEmail_WithTheEmailedToken_ConfirmsIt()
         {
