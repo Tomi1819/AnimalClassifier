@@ -36,7 +36,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
             // Only an image can be shown on a card; a video is left out. The
             // database picks one for each animal at most.
             var bestImages = (await recognitionCollection.GetBestFindsAsync(userId, found, MediaFile.ImageExtensions, settings.MinimumScore, cancellationToken))
-                .ToLookup(image => image.AnimalName, image => image.FileName, StringComparer.OrdinalIgnoreCase);
+                .ToLookup(find => find.AnimalName, find => find.Recognition, StringComparer.OrdinalIgnoreCase);
 
             return new CollectionProgress
             {
@@ -53,7 +53,7 @@ namespace AnimalClassifier.Core.Recognitions.Collection
                             AnimalName = animalName,
                             Count = counts.Sum(animal => animal.Count),
                             DateFirstRecognized = counts.Min(animal => (DateTime?)animal.FirstFound),
-                            ImagePath = bestImage is null ? null : mediaLinks.CreateLink(userId, bestImage)
+                            BestImage = bestImage?.ToDetails(mediaLinks)
                         };
                     })
                     .ToList()

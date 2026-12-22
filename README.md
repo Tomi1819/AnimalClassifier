@@ -464,8 +464,8 @@ order, as a collection the signed-in user fills in by finding them:
   "knownCount": 90,
   "foundCount": 23,
   "animals": [
-    { "animalName": "antelope", "count": 0, "dateFirstRecognized": null, "imagePath": null },
-    { "animalName": "badger", "count": 4, "dateFirstRecognized": "2026-10-02T09:15:00Z", "imagePath": "/api/media/..." }
+    { "animalName": "antelope", "count": 0, "dateFirstRecognized": null, "bestImage": null },
+    { "animalName": "badger", "count": 4, "dateFirstRecognized": "2026-10-02T09:15:00Z", "bestImage": { "id": 42, "mediaPath": "/api/media/...", ... } }
   ]
 }
 ```
@@ -493,11 +493,13 @@ model was right. Its `count` and `dateFirstRecognized` are read from all of the
 user's recognitions that found it, and are none and null while it is not
 found. No other user's recognitions change it.
 
-Its `imagePath` links to the image that shows it best, among those still in
-the history that found it: one the user said shows it comes before one only the
-model was sure of, then the one the model was surest of, and of those equally
-sure, the most recent. It is null when there is none: for an animal not found
-yet, or found only in videos or in images since cleared.
+Its `bestImage` is the recognition of the image that shows it best, as an
+upload's answer shows one, so that a page can open it with its feedback. It is
+picked among those still in the history that found it: one the user said shows
+it comes before one only the model was sure of, then the one the model was
+surest of, and of those equally sure, the most recent. It is null when there is
+none: for an animal not found yet, or found only in videos or in images since
+cleared.
 
 The animals are read from the model, as the feedback's are, so a model trained
 on more has more to find. A recognition of an animal the model does not know,
@@ -705,8 +707,8 @@ and are named for what they do.
 - A request that makes something is answered `201 Created`, and a delete
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's
-  answer, the history, the search, the feedback list and an administrator's
-  view of a user's history.
+  answer, the history, the search, the collection, the feedback list and an
+  administrator's view of a user's history.
 - A thing's own id is `id`. An animal is `animalName`, except where two are
   told apart, as `recognizedAnimal` and `actualAnimal` are.
 - A score is a number from 0 to 1, and a date is UTC, ending in `Z`.

@@ -1,12 +1,21 @@
 namespace AnimalClassifier.Core.Data.Queries
 {
+    using AnimalClassifier.Core.Data.Entities;
+
     /// <summary>
-    /// The file of the recognition that shows an animal best.
+    /// The recognition that shows an animal best.
     /// </summary>
     public sealed record BestFind
     {
-        public string AnimalName { get; init; } = string.Empty;
+        /// <summary>
+        /// The animal it finds, which is not the one the model named when
+        /// the user named another.
+        /// </summary>
+        public required string AnimalName { get; init; }
 
-        public string FileName { get; init; } = string.Empty;
+        /// <summary>
+        /// With its feedback.
+        /// </summary>
+        public required Recognition Recognition { get; init; }
     }
 }
