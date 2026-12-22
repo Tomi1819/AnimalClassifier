@@ -1,6 +1,8 @@
 namespace AnimalClassifier.Tests.Recognitions
 {
     using AnimalClassifier.Core.Common.Models;
+    using AnimalClassifier.Core.Data.Entities;
+    using AnimalClassifier.Core.Recognitions.Feedback.Models;
     using AnimalClassifier.Core.Recognitions.Search;
     using AnimalClassifier.Core.Recognitions.Search.Models;
     using AnimalClassifier.Tests.Support;
@@ -56,7 +58,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var result = Assert.Single(results!);
             Assert.Equal(1, result.Count);
-            Assert.Single(result.ImagePaths);
+            Assert.Single(result.Images);
         }
 
         [Fact]
@@ -128,7 +130,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var result = Assert.Single(results!);
             Assert.Equal($"{term}-often", result.AnimalName);
-            Assert.Equal(3, result.ImagePaths.Count);
+            Assert.Equal(3, result.Images.Count);
         }
 
         // A cat is asked for, however many more caterpillars there are.
@@ -145,7 +147,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term=%20Cat");
 
-            Assert.Equal([("cat", 1), ("caterpillar", 3)], results!.Select(result => (result.AnimalName, result.ImagePaths.Count)).ToArray());
+            Assert.Equal([("cat", 1), ("caterpillar", 3)], results!.Select(result => (result.AnimalName, result.Images.Count)).ToArray());
         }
 
         // Every image is counted, but only so many are linked to, and a video
@@ -166,7 +168,29 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var result = Assert.Single(results!);
             Assert.Equal(AnimalSearchService.MaxImagesPerAnimal + 1, result.Count);
-            Assert.Equal(AnimalSearchService.MaxImagesPerAnimal, result.ImagePaths.Count);
+            Assert.Equal(AnimalSearchService.MaxImagesPerAnimal, result.Images.Count);
+        }
+
+        // As every answer shows one, so that the page can open it, along with
+        // what the user said of it.
+        [Fact]
+        public async Task Search_AnswersEachImageAsItsRecognition_WithItsFeedback()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            var animalName = $"animal{Guid.NewGuid():N}";
+            var recognition = await AddRecognitionAsync(account.Id, animalName, predictionScore: 0.8f);
+            var feedback = new FeedbackRequest { Verdict = FeedbackVerdict.Correct };
+            (await user.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/feedback", feedback)).EnsureSuccessStatusCode();
+
+            var results = await user.GetFromJsonAsync<List<AnimalSearchResult>>($"{SearchPath}?term={animalName}");
+
+            var image = Assert.Single(Assert.Single(results!).Images);
+            Assert.Equal(recognition.Id, image.Id);
+            Assert.Equal(animalName, image.RecognizedAnimal);
+            Assert.Equal(0.8f, image.PredictionScore);
+            Assert.False(image.IsVideo);
+            Assert.Equal(FeedbackVerdict.Correct, image.Feedback?.Verdict);
         }
     }
 }

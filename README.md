@@ -422,9 +422,10 @@ user's the same way, from `GET /api/admin/users/{id}/history?page=1`.
 answers `204 No Content`.
 
 `GET /api/history/search?term=cat` finds the animals whose name contains
-the term among the signed-in user's own images, and answers each with how many
-of them it was recognised in and links to the 12 most recent. No other user's
-images are ever found. A term such as `a` matches nearly every animal, so one
+the term among the signed-in user's own images, and answers each as
+`{ animalName, count, images }`: how many of them it was recognised in, and
+the 12 most recent, each a recognition as an upload's answer shows it, so that
+a page can open one with its feedback. No other user's images are ever found. A term such as `a` matches nearly every animal, so one
 recognised less than 70% as often as the match recognised most is left out. The
 animal the term names in full is always shown, and first, as `cat` would
 otherwise be hidden by enough images of a `caterpillar`.
@@ -704,8 +705,8 @@ and are named for what they do.
 - A request that makes something is answered `201 Created`, and a delete
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's
-  answer, the history, the feedback list and an administrator's view of a
-  user's history.
+  answer, the history, the search, the feedback list and an administrator's
+  view of a user's history.
 - A thing's own id is `id`. An animal is `animalName`, except where two are
   told apart, as `recognizedAnimal` and `actualAnimal` are.
 - A score is a number from 0 to 1, and a date is UTC, ending in `Z`.

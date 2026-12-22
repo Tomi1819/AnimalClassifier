@@ -15,10 +15,11 @@
         public required int Count { get; init; }
 
         /// <summary>
-        /// A link to each of the most recent images, as many as
+        /// The recognitions of the most recent images, as many as
         /// <see cref="AnimalSearchService.MaxImagesPerAnimal"/>, most recent
-        /// first. Each runs out after an hour; see <see cref="IMediaLinkService"/>.
+        /// first, each as every answer shows one, so that the page can open
+        /// it. Each link runs out after an hour; see <see cref="IMediaLinkService"/>.
         /// </summary>
-        public required IReadOnlyList<string> ImagePaths { get; init; }
+        public required IReadOnlyList<RecognitionDetails> Images { get; init; }
     }
 }
