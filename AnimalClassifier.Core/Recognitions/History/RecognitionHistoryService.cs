@@ -3,7 +3,6 @@ namespace AnimalClassifier.Core.Recognitions.History
     using AnimalClassifier.Core.Common.Exceptions;
     using AnimalClassifier.Core.Common.Models;
     using AnimalClassifier.Core.Common.Storage;
-    using AnimalClassifier.Core.Data.Entities;
     using AnimalClassifier.Core.Data.Repositories;
     using AnimalClassifier.Core.Recognitions.Media;
     using Microsoft.Extensions.Logging;
@@ -36,7 +35,7 @@ namespace AnimalClassifier.Core.Recognitions.History
         {
             var history = await recognitions.GetHistoryPageAsync(userId, page, PageSize, cancellationToken);
 
-            return history.Map(ToDetails);
+            return history.Map(recognition => recognition.ToDetails(mediaLinks));
         }
 
         public async Task<RecognitionDetails> GetRecognitionAsync(string userId, int recognitionId, CancellationToken cancellationToken)
@@ -44,7 +43,7 @@ namespace AnimalClassifier.Core.Recognitions.History
             var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)
                 ?? throw new NotFoundException(RecognitionNotFound);
 
-            return ToDetails(recognition);
+            return recognition.ToDetails(mediaLinks);
         }
 
         public async Task ClearHistoryAsync(string userId)
@@ -82,9 +81,6 @@ namespace AnimalClassifier.Core.Recognitions.History
                 LogFileNotDeleted(exception, fileName, userId);
             }
         }
-
-        private RecognitionDetails ToDetails(Recognition recognition) =>
-            RecognitionDetails.From(recognition, mediaLinks.CreateLink(recognition.UserId, recognition.FileName));
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Cleared {Count} recognition(s) from the history of user {UserId}.")]
         private partial void LogHistoryCleared(int count, string userId);
