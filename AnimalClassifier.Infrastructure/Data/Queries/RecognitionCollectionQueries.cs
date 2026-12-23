@@ -34,7 +34,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
 
             // Among the finds, one with feedback is one whose user said it
             // shows the animal.
-            return await matching
+            var best = await matching
                 .Select(f => f.FoundAnimal)
                 .Distinct()
                 .SelectMany(animalName => matching
@@ -44,8 +44,21 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
                     .ThenByDescending(f => f.DateRecognized)
                     .ThenByDescending(f => f.Id)
                     .Take(1))
-                .Select(f => new BestFind { AnimalName = f.FoundAnimal!, FileName = f.FileName })
+                .Select(f => new { AnimalName = f.FoundAnimal!, f.Id })
                 .ToListAsync(cancellationToken);
+
+            // The facts are not the recognitions themselves, so those picked
+            // are read whole afterwards, a row for each animal at most. One
+            // deleted in between is left out, as though it had not been picked.
+            var ids = best.Select(find => find.Id).ToList();
+            var recognitions = await Recognitions
+                .Where(r => ids.Contains(r.Id))
+                .Include(r => r.Feedback)
+                .ToListAsync(cancellationToken);
+
+            return best
+                .Join(recognitions, find => find.Id, r => r.Id, (find, r) => new BestFind { AnimalName = find.AnimalName, Recognition = r })
+                .ToList();
         }
 
         public Task<RecognitionFind?> GetFindAsync(string userId, int recognitionId, float minimumScore, CancellationToken cancellationToken)

@@ -25,13 +25,14 @@ namespace AnimalClassifier.Core.Recognitions.Collection.Models
         public DateTime? DateFirstRecognized { get; init; }
 
         /// <summary>
-        /// A link to the image that shows it best, among those still in the
-        /// user's history that found it: one the user said shows it before one
-        /// only the model was sure of, and then the one the model was surest
-        /// of. It runs out after an hour; see <see cref="IMediaLinkService"/>.
-        /// Null when there is none, as for an animal found only in videos, or
-        /// in images since cleared.
+        /// The recognition of the image that shows it best, among those still
+        /// in the user's history that found it: one the user said shows it
+        /// before one only the model was sure of, and then the one the model
+        /// was surest of. It is as every answer shows one, so that the page
+        /// can open it, and its link runs out after an hour; see
+        /// <see cref="IMediaLinkService"/>. Null when there is none, as for an
+        /// animal found only in videos, or in images since cleared.
         /// </summary>
-        public string? ImagePath { get; init; }
+        public RecognitionDetails? BestImage { get; init; }
     }
 }

@@ -51,7 +51,7 @@ namespace AnimalClassifier.Tests.Recognitions
             {
                 Assert.Equal(0, animal.Count);
                 Assert.Null(animal.DateFirstRecognized);
-                Assert.Null(animal.ImagePath);
+                Assert.Null(animal.BestImage);
             });
         }
 
@@ -87,7 +87,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var wolf = FindAnimal(collection, "Wolf");
             Assert.Equal(1, collection.FoundCount);
             Assert.Equal(2, wolf.Count);
-            Assert.Null(wolf.ImagePath);
+            Assert.Null(wolf.BestImage);
         }
 
         [Fact]
@@ -101,7 +101,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var dog = FindAnimal(collection, "Dog");
             Assert.Equal(0, collection.FoundCount);
             Assert.Equal(0, dog.Count);
-            Assert.Null(dog.ImagePath);
+            Assert.Null(dog.BestImage);
         }
 
         // A video in which no animal showed clearly is recorded as Unknown,
@@ -131,7 +131,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var coyote = FindAnimal(collection, "Coyote");
             Assert.Equal(1, coyote.Count);
-            Assert.Equal(image.FileName, LinkedFileName(coyote.ImagePath));
+            Assert.Equal(image.FileName, LinkedFileName(coyote.BestImage?.MediaPath));
         }
 
         // The surest image would be the cleared one, and then the video.
@@ -147,7 +147,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var collection = await GetCollectionAsync(user);
 
-            Assert.Equal(surest.FileName, LinkedFileName(FindAnimal(collection, "Cat").ImagePath));
+            Assert.Equal(surest.FileName, LinkedFileName(FindAnimal(collection, "Cat").BestImage?.MediaPath));
         }
 
         [Fact]
@@ -160,7 +160,7 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var collection = await GetCollectionAsync(user);
 
-            Assert.Equal(latest.FileName, LinkedFileName(FindAnimal(collection, "Fox").ImagePath));
+            Assert.Equal(latest.FileName, LinkedFileName(FindAnimal(collection, "Fox").BestImage?.MediaPath));
         }
 
         [Fact]
@@ -175,7 +175,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var fox = FindAnimal(collection, "Fox");
             Assert.Equal(0, collection.FoundCount);
             Assert.Equal(0, fox.Count);
-            Assert.Null(fox.ImagePath);
+            Assert.Null(fox.BestImage);
         }
 
         [Fact]
@@ -203,7 +203,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var fox = FindAnimal(collection, "Fox");
             Assert.Equal(1, collection.FoundCount);
             Assert.Equal(1, fox.Count);
-            Assert.Equal(image.FileName, LinkedFileName(fox.ImagePath));
+            Assert.Equal(image.FileName, LinkedFileName(fox.BestImage?.MediaPath));
         }
 
         [Fact]
@@ -219,7 +219,7 @@ namespace AnimalClassifier.Tests.Recognitions
             var dog = FindAnimal(collection, "Dog");
             Assert.Equal(1, collection.FoundCount);
             Assert.Equal(1, dog.Count);
-            Assert.Equal(image.FileName, LinkedFileName(dog.ImagePath));
+            Assert.Equal(image.FileName, LinkedFileName(dog.BestImage?.MediaPath));
             Assert.Equal(0, FindAnimal(collection, "Wolf").Count);
         }
 
@@ -249,7 +249,29 @@ namespace AnimalClassifier.Tests.Recognitions
 
             var collection = await GetCollectionAsync(user);
 
-            Assert.Equal(confirmed.FileName, LinkedFileName(FindAnimal(collection, "Cat").ImagePath));
+            Assert.Equal(confirmed.FileName, LinkedFileName(FindAnimal(collection, "Cat").BestImage?.MediaPath));
+        }
+
+        // As every answer shows one, so that the page can open it, along with
+        // what the user said of it.
+        [Fact]
+        public async Task GetCollection_AnswersTheBestImageAsItsRecognition_WithItsFeedback()
+        {
+            var account = await RegisterAsync();
+            var user = await SignInAsync(account.Email);
+            var image = await AddImageAsync(account.Id, "Wolf", predictionScore: 0.7f);
+            await GiveFeedbackAsync(user, image, new FeedbackRequest { Verdict = FeedbackVerdict.WrongAnimal, ActualAnimal = "Dog" });
+
+            var collection = await GetCollectionAsync(user);
+
+            var bestImage = FindAnimal(collection, "Dog").BestImage;
+            Assert.NotNull(bestImage);
+            Assert.Equal(image.Id, bestImage.Id);
+            Assert.Equal("Wolf", bestImage.RecognizedAnimal);
+            Assert.Equal(0.7f, bestImage.PredictionScore);
+            Assert.False(bestImage.IsVideo);
+            Assert.Equal(FeedbackVerdict.WrongAnimal, bestImage.Feedback?.Verdict);
+            Assert.Equal("Dog", bestImage.Feedback?.ActualAnimal);
         }
 
         [Fact]
@@ -406,13 +428,13 @@ namespace AnimalClassifier.Tests.Recognitions
         }
 
         // Read back the way the media controller reads a link it is sent.
-        private string LinkedFileName(string? imagePath)
+        private string LinkedFileName(string? mediaPath)
         {
-            Assert.NotNull(imagePath);
-            Assert.StartsWith($"/{MediaLinkService.Route}/", imagePath);
+            Assert.NotNull(mediaPath);
+            Assert.StartsWith($"/{MediaLinkService.Route}/", mediaPath);
 
             using var scope = Factory.Services.CreateScope();
-            var token = imagePath[($"/{MediaLinkService.Route}/".Length)..];
+            var token = mediaPath[($"/{MediaLinkService.Route}/".Length)..];
 
             return Path.GetFileName(scope.ServiceProvider.GetRequiredService<IMediaLinkService>().GetPath(token));
         }

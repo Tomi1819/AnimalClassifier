@@ -15,8 +15,8 @@ namespace AnimalClassifier.Core.Data.Queries
         Task<IReadOnlyList<AnimalFinds>> CountFindsByAnimalAsync(string userId, float minimumScore, CancellationToken cancellationToken);
 
         /// <summary>
-        /// For each of the animals, the file of the user's recognition that
-        /// shows it best, among those that found it in a file with one of the
+        /// For each of the animals, the user's recognition that shows it best,
+        /// with its feedback, among those that found it in a file with one of the
         /// extensions, leaving out the cleared ones. One the user said shows
         /// the animal comes before one only the model was sure of; then the
         /// one the model was surest of, and of those equally sure, the most

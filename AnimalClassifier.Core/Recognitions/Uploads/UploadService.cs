@@ -55,7 +55,7 @@
             var recognition = await RemovingOnFailureAsync(storedFile, () =>
                 RecordAsync(userId, storedFile, prediction.Animal, prediction.Score, framesProcessed: null));
 
-            return RecognitionDetails.From(recognition, mediaLinks.CreateLink(userId, recognition.FileName));
+            return recognition.ToDetails(mediaLinks);
         }
 
         public async Task<VideoRecognitionDetails> UploadVideoAsync(string userId, UploadedFile file, CancellationToken cancellationToken)

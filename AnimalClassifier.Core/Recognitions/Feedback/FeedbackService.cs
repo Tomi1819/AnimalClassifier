@@ -42,7 +42,9 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
         {
             var feedback = await feedbackRepository.GetPageForUserAsync(userId, page, PageSize, cancellationToken);
 
-            return feedback.Map(ToDetails);
+            // Each recognition, as every list shows one, with the feedback it
+            // was read with.
+            return feedback.Map(item => item.Recognition.ToDetails(mediaLinks));
         }
 
         // A caller who goes away stops it before anything is written.
@@ -104,10 +106,5 @@ namespace AnimalClassifier.Core.Recognitions.Feedback
 
             return FeedbackDetails.From(feedback);
         }
-
-        // The recognition, as every list shows one, with the feedback it was
-        // read with.
-        private RecognitionDetails ToDetails(RecognitionFeedback feedback) =>
-            RecognitionDetails.From(feedback.Recognition, mediaLinks.CreateLink(feedback.Recognition.UserId, feedback.Recognition.FileName));
     }
 }

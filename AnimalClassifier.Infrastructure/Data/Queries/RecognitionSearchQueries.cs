@@ -44,6 +44,7 @@ namespace AnimalClassifier.Infrastructure.Data.Queries
                     .OrderByDescending(r => r.DateRecognized)
                     .ThenByDescending(r => r.Id)
                     .Take(countPerAnimal))
+                .Include(r => r.Feedback)
                 .OrderBy(r => r.AnimalName)
                 .ThenByDescending(r => r.DateRecognized)
                 .ThenByDescending(r => r.Id)

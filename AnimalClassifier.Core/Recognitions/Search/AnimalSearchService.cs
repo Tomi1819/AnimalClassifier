@@ -70,8 +70,8 @@
                 {
                     AnimalName = match.AnimalName,
                     Count = match.Count,
-                    ImagePaths = imagesByAnimal[match.AnimalName]
-                        .Select(recognition => mediaLinks.CreateLink(recognition.UserId, recognition.FileName))
+                    Images = imagesByAnimal[match.AnimalName]
+                        .Select(recognition => recognition.ToDetails(mediaLinks))
                         .ToList()
                 })
                 .ToList();
