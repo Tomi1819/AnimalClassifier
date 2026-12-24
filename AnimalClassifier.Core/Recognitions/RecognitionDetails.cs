@@ -7,7 +7,7 @@ namespace AnimalClassifier.Core.Recognitions
     /// One of a user's recognitions, as every answer about one shows it: an
     /// upload's, the history's, the feedback list's, and its own.
     /// </summary>
-    public class RecognitionDetails
+    public record RecognitionDetails
     {
         public required int Id { get; init; }
 
@@ -44,6 +44,12 @@ namespace AnimalClassifier.Core.Recognitions
         /// </summary>
         public FeedbackDetails? Feedback { get; init; }
 
+        /// <summary>
+        /// Where its user found the animal; null when that is not known. Meant
+        /// for its user alone, so an answer to anyone else leaves it out.
+        /// </summary>
+        public PlaceDetails? Place { get; init; }
+
         /// <param name="mediaPath">The link its file is loaded by.</param>
         public static RecognitionDetails From(Recognition recognition, string mediaPath) => new()
         {
@@ -54,7 +60,8 @@ namespace AnimalClassifier.Core.Recognitions
             PredictionScore = recognition.PredictionScore,
             FramesProcessed = recognition.FramesProcessed,
             DateRecognized = recognition.DateRecognized,
-            Feedback = recognition.Feedback is null ? null : FeedbackDetails.From(recognition.Feedback)
+            Feedback = recognition.Feedback is null ? null : FeedbackDetails.From(recognition.Feedback),
+            Place = recognition.Place is null ? null : PlaceDetails.From(recognition.Place)
         };
     }
 }

@@ -245,6 +245,10 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.NotNull(archive.GetEntry($"unlisted/capybara/{unlisted}.jpg"));
             var manifest = Encoding.UTF8.GetString(await ReadEntryAsync(archive, "manifest.csv"));
             Assert.Contains($"dataset/Fox/{corrected}.jpg,Fox,{Factory.Classifier.Animal},", manifest);
+
+            // These alone: nothing in it tells whose image it is, or where it
+            // was taken.
+            Assert.Equal("file,label,recognizedAnimal,predictionScore,verdict", manifest.Split(Environment.NewLine)[0]);
         }
 
         [Fact]

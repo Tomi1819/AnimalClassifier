@@ -4,7 +4,7 @@
     /// An uploaded video's recognition, and the animals seen in it, which
     /// only its upload can tell, as they are not kept.
     /// </summary>
-    public class VideoRecognitionDetails : RecognitionDetails
+    public record VideoRecognitionDetails : RecognitionDetails
     {
         /// <summary>
         /// The animals seen clearly enough to count, strongest first. None for

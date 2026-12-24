@@ -10,6 +10,7 @@ namespace AnimalClassifier.Tests.Identity
     using AnimalClassifier.Core.Identity.EmailConfirmation;
     using AnimalClassifier.Core.Identity.Passwords;
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
+    using AnimalClassifier.Core.Recognitions.Places.Models;
     using AnimalClassifier.Infrastructure.Data;
     using AnimalClassifier.Infrastructure.Storage;
     using AnimalClassifier.RateLimiting;
@@ -570,6 +571,22 @@ namespace AnimalClassifier.Tests.Identity
             Assert.Equal(FeedbackVerdict.WrongAnimal, exported.Feedback!.Verdict);
             Assert.Equal("Dog", exported.Feedback.ActualAnimal);
             Assert.True(exported.Feedback.AllowsTraining);
+        }
+
+        [Fact]
+        public async Task ExportData_ContainsWhereTheAnimalWasFound()
+        {
+            var account = await RegisterAsync();
+            var recognition = await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            var client = await SignInAsync(account.Email, Password);
+            var place = new PlaceRequest { Latitude = 42.6977, Longitude = 23.3219 };
+            (await client.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/place", place)).EnsureSuccessStatusCode();
+
+            using var archive = await ExportDataAsync(client);
+
+            var exported = Assert.Single(await ReadJsonEntryAsync<List<ExportedRecognition>>(archive, RecognitionsEntry));
+            Assert.Equal(place.Latitude, exported.Place!.Latitude);
+            Assert.Equal(place.Longitude, exported.Place.Longitude);
         }
 
         [Fact]
