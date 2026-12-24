@@ -108,7 +108,8 @@ namespace AnimalClassifier.Core.Identity.Account
             DateRecognized = recognition.DateRecognized,
             IsCleared = recognition.IsCleared,
             File = ToArchivePath(recognition.FileName),
-            Feedback = recognition.Feedback is null ? null : ToExportedFeedback(recognition.Feedback)
+            Feedback = recognition.Feedback is null ? null : ToExportedFeedback(recognition.Feedback),
+            Place = recognition.Place is null ? null : ToExportedPlace(recognition.Place)
         };
 
         private static ExportedFeedback ToExportedFeedback(RecognitionFeedback feedback) => new()
@@ -119,6 +120,12 @@ namespace AnimalClassifier.Core.Identity.Account
             AllowsTraining = feedback.AllowsTraining,
             ReviewStatus = feedback.ReviewStatus,
             DateSubmitted = feedback.DateSubmitted
+        };
+
+        private static ExportedPlace ToExportedPlace(Place place) => new()
+        {
+            Latitude = place.Latitude,
+            Longitude = place.Longitude
         };
 
         // A recognition names its file, and an upload's physical path ends in

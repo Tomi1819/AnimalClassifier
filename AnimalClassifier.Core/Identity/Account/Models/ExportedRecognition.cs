@@ -31,5 +31,10 @@ namespace AnimalClassifier.Core.Identity.Account.Models
         /// What the owner said of it; null when they said nothing.
         /// </summary>
         public ExportedFeedback? Feedback { get; init; }
+
+        /// <summary>
+        /// Where the owner found the animal; null when that is not known.
+        /// </summary>
+        public ExportedPlace? Place { get; init; }
     }
 }
