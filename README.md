@@ -243,7 +243,7 @@ holds, named after the day it was made, such as
 | Entry | Contents |
 | ----- | -------- |
 | `account.json` | The name, email and registration date, and each passkey's name and the date it was added |
-| `recognitions.json` | Every recognition, most recent first, with the animal, score, date, frames for a video, the file it was made from, and any feedback given on it |
+| `recognitions.json` | Every recognition, most recent first, with the animal, score, date, frames for a video, the file it was made from, any feedback given on it, and where the animal was found, if that is known |
 | `uploads/` | The images as they were stored, and the videos as they were uploaded |
 
 Recognitions cleared from the history are included with `isCleared` set, since
@@ -355,7 +355,7 @@ An upload is answered `201 Created`, with a `Location` header pointing to the
 recognition it made, and the recognition as every answer shows one:
 
 ```json
-{ "id": 42, "mediaPath": "/api/media/...", "isVideo": false, "recognizedAnimal": "fox", "predictionScore": 0.93, "framesProcessed": null, "dateRecognized": "2026-12-11T09:15:00Z", "feedback": null }
+{ "id": 42, "mediaPath": "/api/media/...", "isVideo": false, "recognizedAnimal": "fox", "predictionScore": 0.93, "framesProcessed": null, "dateRecognized": "2026-12-11T09:15:00Z", "feedback": null, "place": null }
 ```
 
 A score is a number from 0 to 1. A video's `recognizedAnimal` is the animal
@@ -416,7 +416,9 @@ recognitions, most recent first, 20 to a page, as
 `{ items, page, pageSize, totalCount }`, each a recognition as an upload's
 answer shows it. The page counts from 1, and is the
 first unless given; one past the last has no items. An administrator reads any
-user's the same way, from `GET /api/admin/users/{id}/history?page=1`.
+user's the same way, from `GET /api/admin/users/{id}/history?page=1`, but for
+the places, which are left out; see
+[Where an animal was found](#where-an-animal-was-found).
 `DELETE /api/history` clears the signed-in user's history, as described under
 [Loading uploaded images and videos](#loading-uploaded-images-and-videos), and
 answers `204 No Content`.
@@ -649,6 +651,30 @@ keeps what it learnt, as there is no taking that back.
 Clearing the history leaves the feedback where it is, so that it can still be
 withdrawn, and the account's copy of its data includes it.
 
+### Where an animal was found
+
+A user can say where they found the animal of any of their recognitions, image
+or video. `PUT /api/recognitions/{id}/place` takes a position in degrees, as GPS
+and the maps give it:
+
+```json
+{ "latitude": 42.6977, "longitude": 23.3219 }
+```
+
+The answer is the place as it is kept, rounded to six decimals, about ten
+centimetres. A recognition has one place at most, so setting it again replaces
+it, and `DELETE /api/recognitions/{id}/place` forgets it, whether or not there
+was one. A latitude beyond 90 or a longitude beyond 180 either way is refused,
+and so is exactly 0, 0, which is what a device writes when it does not know
+where it is. `Place.TryCreate` holds that rule.
+
+Every answer that shows a user their recognition has its `place`, which is null
+until one is set. It can show where they live, so nobody else is told it: an
+administrator reading the user's history gets no places, and neither the
+feedback they review nor the training export names any. The place goes with its
+recognition when that is deleted, stays when the history is cleared, and is in
+the account's copy of its data.
+
 ### Reviewing feedback and retraining the model
 
 An administrator reviews the feedback users allowed training on, under
@@ -708,7 +734,7 @@ and are named for what they do.
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's
   answer, the history, the search, the collection, the feedback list and an
-  administrator's view of a user's history.
+  administrator's view of a user's history, which alone leaves `place` out.
 - A thing's own id is `id`. An animal is `animalName`, except where two are
   told apart, as `recognizedAnimal` and `actualAnimal` are.
 - A score is a number from 0 to 1, and a date is UTC, ending in `Z`.
@@ -793,7 +819,9 @@ to, and `IndexRecognitionDates` indexes when each recognition was made, which
 the activity chart reads by. `StoreRecognitionFileNames` keeps each
 recognition's file by its name alone, where it kept the path it was served
 under, as nothing serves that path any more. `AddRecognitionFeedback` adds the
-table of feedback, whose rows go with their recognition.
+table of feedback, whose rows go with their recognition. `AddRecognitionPlaces`
+adds where the animal was found to each recognition, which is null for every one
+made before.
 
 ### Running the tests
 
@@ -862,6 +890,7 @@ AnimalClassifier.Core/             What the app does
     Classification/                What the model and the video reader are asked for, and the turns uploads wait for
     Uploads/                       Checking and storing an upload, and recording what was recognised in it
     Feedback/                      What users say of their recognitions, and checking it against the animals the model knows
+    Places/                        Where a user found the animals, which only they are told
     History/                       A user's own recognitions, and clearing them
     Search/                        Finding animals by name
     Statistics/                    The totals, the animals recognised most, and the daily activity
