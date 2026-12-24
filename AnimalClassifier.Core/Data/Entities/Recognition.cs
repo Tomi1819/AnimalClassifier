@@ -55,5 +55,11 @@
         /// What its user said of it, if they said anything.
         /// </summary>
         public RecognitionFeedback? Feedback { get; private set; }
+
+        /// <summary>
+        /// Where its user found the animal, if that is known. Only its user is
+        /// ever told, since it can show where they live.
+        /// </summary>
+        public Place? Place { get; private set; }
     }
 }

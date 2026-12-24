@@ -30,6 +30,13 @@
                 .HasColumnName("IsDeleted")
                 .HasDefaultValue(false);
 
+            // In the recognition's own row, both columns null for one without.
+            builder.ComplexProperty(r => r.Place, place =>
+            {
+                place.Property(p => p.Latitude).HasColumnName("Latitude");
+                place.Property(p => p.Longitude).HasColumnName("Longitude");
+            });
+
             builder.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)

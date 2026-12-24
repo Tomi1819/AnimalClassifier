@@ -50,6 +50,11 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
                 .Where(r => r.UserId == userId && !r.IsCleared)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.IsCleared, true));
 
+        public async Task<bool> SetPlaceAsync(string userId, int id, Place? place) =>
+            await context.Recognitions
+                .Where(r => r.Id == id && r.UserId == userId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.Place, place)) > 0;
+
         public Task DeleteAsync(int id) =>
             context.Recognitions
                 .Where(r => r.Id == id)

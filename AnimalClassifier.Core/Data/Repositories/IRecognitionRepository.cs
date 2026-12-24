@@ -51,6 +51,14 @@ namespace AnimalClassifier.Core.Data.Repositories
         Task<int> ClearHistoryAsync(string userId);
 
         /// <summary>
+        /// Keeps where the animal of one of the user's recognitions was found,
+        /// or forgets it when there is no place. Takes effect at once, without
+        /// a save.
+        /// </summary>
+        /// <returns>Whether the user has such a recognition.</returns>
+        Task<bool> SetPlaceAsync(string userId, int id, Place? place);
+
+        /// <summary>
         /// Removes one recognition, and the feedback given on it with it.
         /// Unlike clearing, this cannot be undone, and the statistics no longer
         /// count it. Takes effect at once, without a save.
