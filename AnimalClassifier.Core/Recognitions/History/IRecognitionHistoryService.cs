@@ -16,6 +16,14 @@ namespace AnimalClassifier.Core.Recognitions.History
         Task<PagedResult<RecognitionDetails>> GetHistoryAsync(string userId, int page, CancellationToken cancellationToken);
 
         /// <summary>
+        /// One page of one user's history as <see cref="GetHistoryAsync"/>
+        /// gives it, but as anyone other than that user may see it, which
+        /// leaves out where they found each animal.
+        /// </summary>
+        /// <param name="page">Which page, counted from 1.</param>
+        Task<PagedResult<RecognitionDetails>> GetHistoryForOthersAsync(string userId, int page, CancellationToken cancellationToken);
+
+        /// <summary>
         /// One of a user's recognitions, whether or not it was cleared.
         /// </summary>
         /// <exception cref="NotFoundException">

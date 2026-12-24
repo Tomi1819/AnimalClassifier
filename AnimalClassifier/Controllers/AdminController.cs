@@ -37,7 +37,7 @@
             string id,
             [FromQuery, Range(1, int.MaxValue)] int page = 1,
             CancellationToken cancellationToken = default) =>
-            Ok(await historyService.GetHistoryAsync(id, page, cancellationToken));
+            Ok(await historyService.GetHistoryForOthersAsync(id, page, cancellationToken));
 
         [HttpPost("users/{id}/lock")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

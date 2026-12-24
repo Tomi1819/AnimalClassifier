@@ -76,7 +76,7 @@
                 var recognition = await RecordAsync(userId, storedFile, strongest?.Animal ?? UnrecognisedAnimal, strongest?.Score ?? 0, frames.Count);
 
                 // As RecognitionDetails.From shows it; a new recognition has
-                // no feedback yet.
+                // no feedback and no place yet.
                 return new VideoRecognitionDetails
                 {
                     Id = recognition.Id,

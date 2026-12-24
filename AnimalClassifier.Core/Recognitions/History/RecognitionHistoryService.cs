@@ -38,6 +38,13 @@ namespace AnimalClassifier.Core.Recognitions.History
             return history.Map(recognition => recognition.ToDetails(mediaLinks));
         }
 
+        public async Task<PagedResult<RecognitionDetails>> GetHistoryForOthersAsync(string userId, int page, CancellationToken cancellationToken)
+        {
+            var history = await GetHistoryAsync(userId, page, cancellationToken);
+
+            return history.Map(recognition => recognition with { Place = null });
+        }
+
         public async Task<RecognitionDetails> GetRecognitionAsync(string userId, int recognitionId, CancellationToken cancellationToken)
         {
             var recognition = await recognitions.GetForUserAsync(userId, recognitionId, cancellationToken)

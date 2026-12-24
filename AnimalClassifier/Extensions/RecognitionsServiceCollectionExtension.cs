@@ -6,6 +6,7 @@ namespace AnimalClassifier.Extensions
     using AnimalClassifier.Core.Recognitions.Feedback;
     using AnimalClassifier.Core.Recognitions.History;
     using AnimalClassifier.Core.Recognitions.Media;
+    using AnimalClassifier.Core.Recognitions.Places;
     using AnimalClassifier.Core.Recognitions.Search;
     using AnimalClassifier.Core.Recognitions.Statistics;
     using AnimalClassifier.Core.Recognitions.Training;
@@ -17,9 +18,9 @@ namespace AnimalClassifier.Extensions
 
     /// <summary>
     /// Recognising animals in what users upload, and everything read back from
-    /// those recognitions: a user's history, the feedback they give on it, the
-    /// search, the statistics, the collection and the achievements, and the
-    /// review of that feedback for training.
+    /// those recognitions: a user's history, the feedback they give on it, where
+    /// they found the animals, the search, the statistics, the collection and
+    /// the achievements, and the review of that feedback for training.
     /// </summary>
     public static class RecognitionsServiceCollectionExtension
     {
@@ -30,6 +31,7 @@ namespace AnimalClassifier.Extensions
             services.AddScoped<IUploadClassifier, UploadClassifier>();
             services.AddScoped<IRecognitionHistoryService, RecognitionHistoryService>();
             services.AddScoped<IFeedbackService, FeedbackService>();
+            services.AddScoped<IPlaceService, PlaceService>();
             services.AddScoped<IStatisticsService, StatisticsService>();
             services.AddScoped<IAnimalSearchService, AnimalSearchService>();
             services.AddScoped<IAnimalCollectionService, AnimalCollectionService>();
