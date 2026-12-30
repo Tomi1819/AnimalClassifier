@@ -109,7 +109,8 @@ namespace AnimalClassifier.Core.Identity.Account
             IsCleared = recognition.IsCleared,
             File = ToArchivePath(recognition.FileName),
             Feedback = recognition.Feedback is null ? null : ToExportedFeedback(recognition.Feedback),
-            Place = recognition.Place is null ? null : ToExportedPlace(recognition.Place)
+            Place = recognition.Place is null ? null : ToExportedPlace(recognition.Place),
+            Note = recognition.Note
         };
 
         private static ExportedFeedback ToExportedFeedback(RecognitionFeedback feedback) => new()
