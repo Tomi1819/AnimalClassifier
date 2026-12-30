@@ -48,7 +48,10 @@ namespace AnimalClassifier.Infrastructure.Data.Repositories
         public Task<int> ClearHistoryAsync(string userId) =>
             context.Recognitions
                 .Where(r => r.UserId == userId && !r.IsCleared)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.IsCleared, true));
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(r => r.IsCleared, true)
+                    .SetProperty(r => r.Place, (Place?)null)
+                    .SetProperty(r => r.Note, (string?)null));
 
         public async Task<bool> SetPlaceAsync(string userId, int id, Place? place) =>
             await context.Recognitions

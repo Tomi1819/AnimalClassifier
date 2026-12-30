@@ -7,6 +7,8 @@ namespace AnimalClassifier.Tests.Recognitions
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
     using AnimalClassifier.Core.Recognitions.History;
     using AnimalClassifier.Core.Recognitions.Media;
+    using AnimalClassifier.Core.Recognitions.Notes.Models;
+    using AnimalClassifier.Core.Recognitions.Places.Models;
     using AnimalClassifier.Core.Recognitions.Uploads;
     using AnimalClassifier.Core.Recognitions.Uploads.Models;
     using AnimalClassifier.Infrastructure.Imaging;
@@ -577,6 +579,25 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Empty((await user.GetFromJsonAsync<PagedResult<RecognitionDetails>>(HistoryPath))!.Items);
         }
 
+        // Only the user ever read them, and nothing counts them, so keeping
+        // them would be keeping what the user thinks is gone.
+        [Fact]
+        public async Task ClearHistory_ForgetsThePlacesAndNotes_OfThatUserAlone()
+        {
+            var (user, recognition) = await SignInWithPlaceAndNoteAsync();
+            var (otherUser, otherRecognition) = await SignInWithPlaceAndNoteAsync();
+
+            (await user.DeleteAsync(HistoryPath)).EnsureSuccessStatusCode();
+
+            var cleared = await user.GetFromJsonAsync<RecognitionDetails>(RecognitionPath(recognition.Id));
+            Assert.Null(cleared!.Place);
+            Assert.Null(cleared.Note);
+
+            var kept = await otherUser.GetFromJsonAsync<RecognitionDetails>(RecognitionPath(otherRecognition.Id));
+            Assert.NotNull(kept!.Place);
+            Assert.NotNull(kept.Note);
+        }
+
         [Fact]
         public async Task DeleteRecognition_WithoutToken_ReturnsUnauthorized()
         {
@@ -657,6 +678,18 @@ namespace AnimalClassifier.Tests.Recognitions
             Assert.Equal(RecognitionMessages.RecognitionNotFound, (await response.Content.ReadFromJsonAsync<MessageResponse>())!.Message);
             var owner = await SignInAsync(other.Email);
             Assert.Equal(1, await owner.GetFromJsonAsync<int>(StatisticsTotalPath));
+        }
+
+        private async Task<(HttpClient User, Recognition Recognition)> SignInWithPlaceAndNoteAsync()
+        {
+            var account = await RegisterAsync();
+            var recognition = await AddRecognitionAsync(account.Id);
+            var user = await SignInAsync(account.Email);
+
+            (await user.PutAsJsonAsync($"{RecognitionPath(recognition.Id)}/place", new PlaceRequest { Latitude = 42.6977, Longitude = 23.3219 })).EnsureSuccessStatusCode();
+            (await user.PutAsJsonAsync($"{RecognitionPath(recognition.Id)}/note", new NoteRequest { Note = "Behind the shed." })).EnsureSuccessStatusCode();
+
+            return (user, recognition);
         }
 
         private static string RecognitionPath(int id) => $"/api/recognitions/{id}";

@@ -52,7 +52,8 @@
         /// <summary>
         /// Set when the user clears their history. The recognition still
         /// happened, so the statistics keep counting it; the owner's history
-        /// and the search leave it out.
+        /// and the search leave it out. Its place and its note, which count
+        /// for nothing, are forgotten.
         /// </summary>
         public bool IsCleared { get; private set; }
 

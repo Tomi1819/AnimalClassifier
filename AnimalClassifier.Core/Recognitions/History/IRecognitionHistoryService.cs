@@ -36,6 +36,8 @@ namespace AnimalClassifier.Core.Recognitions.History
         /// Clears one user's history. The recognitions are kept, so the
         /// statistics still count them, but they leave the history and the
         /// search, and their files stay in the owner's copy of their data.
+        /// Where each animal was found and what the user noted are forgotten,
+        /// as only the user ever read them.
         /// </summary>
         Task ClearHistoryAsync(string userId);
 
