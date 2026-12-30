@@ -37,6 +37,9 @@
                 place.Property(p => p.Longitude).HasColumnName("Longitude");
             });
 
+            builder.Property(r => r.Note)
+                .HasMaxLength(Recognition.MaxNoteLength);
+
             builder.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)

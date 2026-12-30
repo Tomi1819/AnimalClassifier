@@ -59,6 +59,14 @@ namespace AnimalClassifier.Core.Data.Repositories
         Task<bool> SetPlaceAsync(string userId, int id, Place? place);
 
         /// <summary>
+        /// Keeps what the user noted about one of their recognitions, or
+        /// forgets it when there is no note. Takes effect at once, without a
+        /// save.
+        /// </summary>
+        /// <returns>Whether the user has such a recognition.</returns>
+        Task<bool> SetNoteAsync(string userId, int id, string? note);
+
+        /// <summary>
         /// Removes one recognition, and the feedback given on it with it.
         /// Unlike clearing, this cannot be undone, and the statistics no longer
         /// count it. Takes effect at once, without a save.

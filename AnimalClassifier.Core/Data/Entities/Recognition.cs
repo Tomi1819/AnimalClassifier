@@ -5,6 +5,11 @@
     /// </summary>
     public class Recognition
     {
+        /// <summary>
+        /// The longest <see cref="Note"/> kept.
+        /// </summary>
+        public const int MaxNoteLength = 500;
+
         public Recognition(string userId, string fileName, string animalName, float predictionScore, int? framesProcessed, DateTime dateRecognized)
         {
             UserId = userId;
@@ -61,5 +66,12 @@
         /// ever told, since it can show where they live.
         /// </summary>
         public Place? Place { get; private set; }
+
+        /// <summary>
+        /// What its user wrote down about it for themselves, if anything. Only
+        /// they are ever told. What they tell the administrators of it is its
+        /// <see cref="Feedback"/>.
+        /// </summary>
+        public string? Note { get; private set; }
     }
 }

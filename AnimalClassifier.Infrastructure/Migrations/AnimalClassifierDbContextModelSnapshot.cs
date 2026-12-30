@@ -156,6 +156,10 @@ namespace AnimalClassifier.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("IsDeleted");
 
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<float>("PredictionScore")
                         .HasColumnType("real");
 
