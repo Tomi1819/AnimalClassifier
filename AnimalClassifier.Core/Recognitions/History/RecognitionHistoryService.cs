@@ -42,7 +42,7 @@ namespace AnimalClassifier.Core.Recognitions.History
         {
             var history = await GetHistoryAsync(userId, page, cancellationToken);
 
-            return history.Map(recognition => recognition with { Place = null });
+            return history.Map(recognition => recognition with { Place = null, Note = null });
         }
 
         public async Task<RecognitionDetails> GetRecognitionAsync(string userId, int recognitionId, CancellationToken cancellationToken)

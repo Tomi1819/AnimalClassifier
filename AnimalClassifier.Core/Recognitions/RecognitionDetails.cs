@@ -50,6 +50,12 @@ namespace AnimalClassifier.Core.Recognitions
         /// </summary>
         public PlaceDetails? Place { get; init; }
 
+        /// <summary>
+        /// What its user wrote down about it; null when they wrote nothing.
+        /// Meant for its user alone, as <see cref="Place"/> is.
+        /// </summary>
+        public string? Note { get; init; }
+
         /// <param name="mediaPath">The link its file is loaded by.</param>
         public static RecognitionDetails From(Recognition recognition, string mediaPath) => new()
         {
@@ -61,7 +67,8 @@ namespace AnimalClassifier.Core.Recognitions
             FramesProcessed = recognition.FramesProcessed,
             DateRecognized = recognition.DateRecognized,
             Feedback = recognition.Feedback is null ? null : FeedbackDetails.From(recognition.Feedback),
-            Place = recognition.Place is null ? null : PlaceDetails.From(recognition.Place)
+            Place = recognition.Place is null ? null : PlaceDetails.From(recognition.Place),
+            Note = recognition.Note
         };
     }
 }
