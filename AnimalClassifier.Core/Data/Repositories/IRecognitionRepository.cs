@@ -45,8 +45,9 @@ namespace AnimalClassifier.Core.Data.Repositories
         Task<Dictionary<string, int>> CountHistoryByUserAsync(IEnumerable<string> userIds, CancellationToken cancellationToken);
 
         /// <summary>
-        /// Marks one user's recognitions as cleared, and returns how many were
-        /// affected. Nothing is removed. Takes effect at once, without a save.
+        /// Marks one user's recognitions as cleared, forgetting the place and
+        /// the note of each, and returns how many were affected. The
+        /// recognitions themselves stay. Takes effect at once, without a save.
         /// </summary>
         Task<int> ClearHistoryAsync(string userId);
 
@@ -57,6 +58,14 @@ namespace AnimalClassifier.Core.Data.Repositories
         /// </summary>
         /// <returns>Whether the user has such a recognition.</returns>
         Task<bool> SetPlaceAsync(string userId, int id, Place? place);
+
+        /// <summary>
+        /// Keeps what the user noted about one of their recognitions, or
+        /// forgets it when there is no note. Takes effect at once, without a
+        /// save.
+        /// </summary>
+        /// <returns>Whether the user has such a recognition.</returns>
+        Task<bool> SetNoteAsync(string userId, int id, string? note);
 
         /// <summary>
         /// Removes one recognition, and the feedback given on it with it.

@@ -39,7 +39,8 @@ namespace AnimalClassifier.Controllers
 
         /// <summary>
         /// Clears the history. The recognitions are kept, so the statistics
-        /// still count them, but they leave the history and the search.
+        /// still count them, but they leave the history and the search, and
+        /// their places and notes are forgotten.
         /// </summary>
         [HttpDelete]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

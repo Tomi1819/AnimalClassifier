@@ -243,7 +243,7 @@ holds, named after the day it was made, such as
 | Entry | Contents |
 | ----- | -------- |
 | `account.json` | The name, email and registration date, and each passkey's name and the date it was added |
-| `recognitions.json` | Every recognition, most recent first, with the animal, score, date, frames for a video, the file it was made from, any feedback given on it, and where the animal was found, if that is known |
+| `recognitions.json` | Every recognition, most recent first, with the animal, score, date, frames for a video, the file it was made from, any feedback given on it, where the animal was found, if that is known, and the user's note, if they wrote one |
 | `uploads/` | The images as they were stored, and the videos as they were uploaded |
 
 Recognitions cleared from the history are included with `isCleared` set, since
@@ -355,7 +355,7 @@ An upload is answered `201 Created`, with a `Location` header pointing to the
 recognition it made, and the recognition as every answer shows one:
 
 ```json
-{ "id": 42, "mediaPath": "/api/media/...", "isVideo": false, "recognizedAnimal": "fox", "predictionScore": 0.93, "framesProcessed": null, "dateRecognized": "2026-12-11T09:15:00Z", "feedback": null, "place": null }
+{ "id": 42, "mediaPath": "/api/media/...", "isVideo": false, "recognizedAnimal": "fox", "predictionScore": 0.93, "framesProcessed": null, "dateRecognized": "2026-12-11T09:15:00Z", "feedback": null, "place": null, "note": null }
 ```
 
 A score is a number from 0 to 1. A video's `recognizedAnimal` is the animal
@@ -400,7 +400,9 @@ point.
 
 Clearing the history keeps the recognitions, which the statistics still count,
 but takes them out of the history and the search, so no new link is made to
-them. Their files stay, private, in the owner's copy of their data.
+them. Their files stay, private, in the owner's copy of their data. Where each
+animal was found and what the user noted are forgotten, which cannot be undone,
+as nothing but the user ever read them.
 
 `DELETE /api/recognitions/{id}` deletes one of the signed-in user's
 recognitions for good, image or video, cleared or not, and answers
@@ -417,8 +419,9 @@ recognitions, most recent first, 20 to a page, as
 answer shows it. The page counts from 1, and is the
 first unless given; one past the last has no items. An administrator reads any
 user's the same way, from `GET /api/admin/users/{id}/history?page=1`, but for
-the places, which are left out; see
-[Where an animal was found](#where-an-animal-was-found).
+the places and the notes, which are left out; see
+[Where an animal was found](#where-an-animal-was-found) and
+[Notes on a recognition](#notes-on-a-recognition).
 `DELETE /api/history` clears the signed-in user's history, as described under
 [Loading uploaded images and videos](#loading-uploaded-images-and-videos), and
 answers `204 No Content`.
@@ -672,8 +675,34 @@ Every answer that shows a user their recognition has its `place`, which is null
 until one is set. It can show where they live, so nobody else is told it: an
 administrator reading the user's history gets no places, and neither the
 feedback they review nor the training export names any. The place goes with its
-recognition when that is deleted, stays when the history is cleared, and is in
-the account's copy of its data.
+recognition when that is deleted, is forgotten when the history is cleared, and
+is in the account's copy of its data.
+
+### Notes on a recognition
+
+A user can write a note about any of their recognitions, image or video, for
+themselves. `PUT /api/recognitions/{id}/note` takes it:
+
+```json
+{ "note": "Sofia Zoo, with the kids." }
+```
+
+The answer is the note as it is kept, in the same shape, without the space
+around it. It can be at most 500 characters, on as many lines as the user likes,
+and one with nothing in it is refused. A recognition has one note at most, so
+writing it again replaces it, and `DELETE /api/recognitions/{id}/note` forgets
+it, whether or not there was one.
+
+Every answer that shows a user their recognition has its `note`, which is null
+until one is written. As with the place, nobody else is told it, neither an
+administrator reading the user's history nor one reviewing their feedback, and
+the training export leaves it out. What a user means an administrator to read is
+the comment on their feedback instead. The note goes with its recognition when
+that is deleted, is forgotten when the history is cleared, and is in the
+account's copy of its data.
+
+It is kept exactly as written and may hold anything, markup included, so whoever
+shows it has to show it as text.
 
 ### Reviewing feedback and retraining the model
 
@@ -734,7 +763,8 @@ and are named for what they do.
   `204 No Content`, with nothing in the body.
 - A recognition is answered in one shape wherever it appears: an upload's
   answer, the history, the search, the collection, the feedback list and an
-  administrator's view of a user's history, which alone leaves `place` out.
+  administrator's view of a user's history, which alone leaves `place` and
+  `note` out.
 - A thing's own id is `id`. An animal is `animalName`, except where two are
   told apart, as `recognizedAnimal` and `actualAnimal` are.
 - A score is a number from 0 to 1, and a date is UTC, ending in `Z`.
@@ -820,8 +850,8 @@ the activity chart reads by. `StoreRecognitionFileNames` keeps each
 recognition's file by its name alone, where it kept the path it was served
 under, as nothing serves that path any more. `AddRecognitionFeedback` adds the
 table of feedback, whose rows go with their recognition. `AddRecognitionPlaces`
-adds where the animal was found to each recognition, which is null for every one
-made before.
+adds where the animal was found to each recognition, and `AddRecognitionNotes`
+the user's note, both null for every one made before.
 
 ### Running the tests
 
@@ -891,6 +921,7 @@ AnimalClassifier.Core/             What the app does
     Uploads/                       Checking and storing an upload, and recording what was recognised in it
     Feedback/                      What users say of their recognitions, and checking it against the animals the model knows
     Places/                        Where a user found the animals, which only they are told
+    Notes/                         What a user wrote down about a recognition, which only they are told
     History/                       A user's own recognitions, and clearing them
     Search/                        Finding animals by name
     Statistics/                    The totals, the animals recognised most, and the daily activity

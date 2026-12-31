@@ -10,6 +10,7 @@ namespace AnimalClassifier.Tests.Identity
     using AnimalClassifier.Core.Identity.EmailConfirmation;
     using AnimalClassifier.Core.Identity.Passwords;
     using AnimalClassifier.Core.Recognitions.Feedback.Models;
+    using AnimalClassifier.Core.Recognitions.Notes.Models;
     using AnimalClassifier.Core.Recognitions.Places.Models;
     using AnimalClassifier.Infrastructure.Data;
     using AnimalClassifier.Infrastructure.Storage;
@@ -587,6 +588,20 @@ namespace AnimalClassifier.Tests.Identity
             var exported = Assert.Single(await ReadJsonEntryAsync<List<ExportedRecognition>>(archive, RecognitionsEntry));
             Assert.Equal(place.Latitude, exported.Place!.Latitude);
             Assert.Equal(place.Longitude, exported.Place.Longitude);
+        }
+
+        [Fact]
+        public async Task ExportData_ContainsTheNoteOnARecognition()
+        {
+            const string note = "Sofia Zoo, with the kids.";
+            var account = await RegisterAsync();
+            var recognition = await AddRecognitionAsync(account.Id, fileName: UploadedFileName);
+            var client = await SignInAsync(account.Email, Password);
+            (await client.PutAsJsonAsync($"/api/recognitions/{recognition.Id}/note", new NoteRequest { Note = note })).EnsureSuccessStatusCode();
+
+            using var archive = await ExportDataAsync(client);
+
+            Assert.Equal(note, Assert.Single(await ReadJsonEntryAsync<List<ExportedRecognition>>(archive, RecognitionsEntry)).Note);
         }
 
         [Fact]

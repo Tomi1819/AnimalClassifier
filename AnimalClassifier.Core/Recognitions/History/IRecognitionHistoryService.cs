@@ -18,7 +18,7 @@ namespace AnimalClassifier.Core.Recognitions.History
         /// <summary>
         /// One page of one user's history as <see cref="GetHistoryAsync"/>
         /// gives it, but as anyone other than that user may see it, which
-        /// leaves out where they found each animal.
+        /// leaves out where they found each animal and what they noted.
         /// </summary>
         /// <param name="page">Which page, counted from 1.</param>
         Task<PagedResult<RecognitionDetails>> GetHistoryForOthersAsync(string userId, int page, CancellationToken cancellationToken);
@@ -36,6 +36,8 @@ namespace AnimalClassifier.Core.Recognitions.History
         /// Clears one user's history. The recognitions are kept, so the
         /// statistics still count them, but they leave the history and the
         /// search, and their files stay in the owner's copy of their data.
+        /// Where each animal was found and what the user noted are forgotten,
+        /// as only the user ever read them.
         /// </summary>
         Task ClearHistoryAsync(string userId);
 

@@ -36,5 +36,10 @@ namespace AnimalClassifier.Core.Identity.Account.Models
         /// Where the owner found the animal; null when that is not known.
         /// </summary>
         public ExportedPlace? Place { get; init; }
+
+        /// <summary>
+        /// What the owner wrote down about it; null when they wrote nothing.
+        /// </summary>
+        public string? Note { get; init; }
     }
 }
